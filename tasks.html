@@ -254,6 +254,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 }
 
+.kindtag{font-weight:700;color:var(--muted)}.kindtag.hh{color:var(--accent)}
 /* H1.41: top priority, give and take */
 .toppill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:3px;padding:2px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:700}
 .oact{flex:none;display:flex;flex-direction:column;gap:2px;margin:0 4px}
@@ -941,7 +942,7 @@ function taskRow(t,showAct,opts){
   var owner=opts.owner&&opts.owner!==t?opts.owner:null;
   var slot=owner?owner.id:t.id;
   var a=t.activityId?act(t.activityId):null;
-  var sub=owner?h('small',{class:'ptag',text:'Part of: '+owner.text}):(showAct&&a?h('small',{text:a.name}):null);
+  var sub=owner?h('small',{class:'ptag',text:'Part of: '+owner.text}):(showAct&&a?h('small',{text:a.name+((getScope()==='all'&&a.id.indexOf('hh')===0)?' · Household':'')}):null);
   var tp=topPill(owner||t);
   var hasNotes=!!(t.notes&&t.notes.trim()),isOpen=hasNotes&&!!ui.open[t.id];
   var big=isBig(t),ps=childrenOf(t),pOpen=!!ui.partsOpen[t.id],child=isChild(t);
@@ -1035,11 +1036,13 @@ function viewActivity(){
     h('div',{class:'acts'},[
       h('button',{class:'btn',onclick:function(){ui.sheet={type:'rename'};render();}},['Rename']),
       h('button',{class:'btn',onclick:function(){archiveActivity(a.id);}},[svg(ICON.box,20),h('span',{text:'Archive'})])])]);
-  var giveAll=(a.id.indexOf('hh')===0&&hhCanOther())?h('div',{class:'meta',style:'padding-top:0'},[
-    h('span',{class:'count',text:'Shared with '+HH.NAMES[1-hhMe()]}),
-    h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
-      var n=hhOpenMine(a.id);if(!n){alert('There are no open tasks here to give.');return;}
-      if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]])]):null;
+  var isHHcat=a.id.indexOf('hh')===0;
+  var giveAll=isHHcat?h('div',{class:'meta',style:'padding-top:0'},[
+      h('span',{class:'count',style:'font-weight:700;color:var(--accent)',text:'🏠 Household'+(hhCanOther()?' · shared with '+HH.NAMES[1-hhMe()]:'')}),
+      hhCanOther()?h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
+        var n=hhOpenMine(a.id);if(!n){alert('There are no open tasks here to give.');return;}
+        if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]]):null].filter(Boolean))
+    :h('div',{class:'meta',style:'padding-top:0'},[h('span',{class:'count',style:'font-weight:700',text:'🔒 Personal · only on your devices'})]);
   var openTs=ts.filter(function(t){return !t.done;}),hid=openTs.filter(function(t){return t.nm;}).length;
   var mrow=openTs.length?h('div',{class:'meta',style:'padding-top:0'},[
     h('span',{class:'count',text:hid?hid+' of '+openTs.length+' open hidden from the Small and Master lists':'All open tasks show in the Small and Master lists'}),
@@ -1056,11 +1059,12 @@ function pageHeader(title){
     h('h2',{class:'title',text:title})]);
 }
 
+function kindTag(a){var hh=a.id.indexOf('hh')===0;return h('small',{class:'kindtag'+(hh?' hh':''),text:hh?'🏠 Household · shared':'🔒 Personal · private'});}
 function viewActivities(){
   var rows=live().map(function(a){
     return h('div',{class:'arow','data-id':a.id},[
       h('button',{class:'navrow',onclick:function(){openActivity(a.id);}},[
-        h('span',{class:'t'},[h('b',{text:a.name}),h('small',{text:summary(a)})]),svg(ICON.right,20)]),
+        h('span',{class:'t'},[h('b',{text:a.name}),h('small',{text:summary(a)}),kindTag(a)]),svg(ICON.right,20)]),
       h('button',{class:'handle','data-handle':a.id,'aria-label':'Reorder category: '+a.name+'. Drag, or use the up and down arrow keys.',
         onpointerdown:function(e){startDrag(e,a.id,'.arow',applyActOrder);},onkeydown:function(e){nudge(e,a.id,'.arow',applyActOrder);}},
         [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
@@ -1108,7 +1112,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.43';
+var APP_VERSION='H1.44';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
