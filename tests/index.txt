@@ -31,3 +31,4 @@ owner-needed:
 qr-link:
 ventures:
 other-tasks:
+new-activity:
