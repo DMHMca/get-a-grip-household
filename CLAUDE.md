@@ -168,7 +168,7 @@ Open questions (ask when they arise): keep made-up example notes while it is a d
 - Always give web addresses as CLICKABLE markdown links with the full address and a few words on what each opens.
 - Never ask him to paste secrets into chat. Use a secure credential form or the tool's own sign-in.
 - He dictates by speech-to-text, so messages can be garbled. When a request is ambiguous or he is thinking aloud, first restate in one or two sentences what you understand and wait for a yes. When it is clear, just do it. Never remove or rename something he has not clearly asked to remove.
-- No red or green anywhere (colour-blind). Blue and amber are safe; the app accent is plum.
+- Avoid red and green as design colours: the owner's TASTE for a Material-style app, NOT an accessibility need (he is not colour-blind; an earlier version of this note wrongly said he was). Blue and amber are fine; the app accent is plum.
 - Tell him what changed after each piece of work, and how to see it (wait for the green tick on the repository's Actions page, then reload once or twice).
 - Test in a scripted browser (Playwright, Chromium is pre-installed) before pushing, and say honestly what was and was not tested.
 
