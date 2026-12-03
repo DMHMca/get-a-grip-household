@@ -254,6 +254,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 }
 
+/* H1.41: top priority, give and take */
+.toppill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:3px;padding:2px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:700}
+.oact{flex:none;display:flex;flex-direction:column;gap:2px;margin:0 4px}
+.oact button{min-height:30px;padding:0 10px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--text);font-size:13px;font-weight:700}
+.oact button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.oadd select{flex:1 1 100%;min-height:48px;padding:6px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:16px}
 /* H1.39: the other person's household tasks */
 .otop{padding:4px 16px 0}.ohead{display:flex;align-items:center;gap:10px;margin:18px 16px 6px;font-size:19px;font-weight:700}
 .ohead small{font-size:14px;font-weight:600;color:var(--muted)}
@@ -342,10 +348,16 @@ function dueSoon(t){
   function near(x){var n=daysTo(x.due);return !x.done&&n!==null&&n<=7;}
   return near(t)||childrenOf(t).some(near);
 }
+/* TOP PRIORITY (H1.41): a household task marked `top` goes above everything else in its owner's lists and is picked first for Today (Automatic and Refresh).
+   At most three per person. */
+function topOf(t){if(!t||t.done)return false;if(t.top)return true;var p=isChild(t)?task(t.parent):null;return !!(p&&p.top&&!p.done);}
+function topFirst(list,get){var a=[],b=[];list.forEach(function(x){(topOf(get(x))?a:b).push(x);});return a.concat(b);}
+function topCountMine(exceptId){return S.tasks.filter(function(f){return isHH(f)&&!f.parent&&f.top&&!f.done&&f.id!==exceptId;}).length;}
+function topPill(t){return topOf(t)?h('span',{class:'toppill'},['★ Top priority']):null;}
 function dueFirst(list,get){
-  var a=[],b=[];list.forEach(function(x){(dueSoon(get(x))?a:b).push(x);});
+  var z=[],a=[],b=[];list.forEach(function(x){var t=get(x);(topOf(t)?z:dueSoon(t)?a:b).push(x);});
   a.sort(function(x,y){return (daysTo(get(x).due)||0)-(daysTo(get(y).due)||0);});
-  return a.concat(b);
+  return z.concat(a,b);
 }
 /* ---------- persistence ---------- */
 function commit(fromSync){
@@ -501,7 +513,7 @@ function smallRows(){
     if(t.done||isChild(t)||isBig(t)||t.nm||!inScope(t))return;
     out.push({t:t,owner:t});
   });
-  return out;
+  return topFirst(out,function(r){return r.owner;});
 }
 /* MASTER: the one list of things to DO. Small tasks that have no subtasks, plus the next unfinished subtask of every parent, big or small.
    A parent is never listed itself (you tick it off yourself in its own list). Order follows the order of the parents. */
@@ -518,7 +530,7 @@ function masterRows(){
     if(isBig(t))return;
     out.push({t:t,owner:t});
   });
-  return out;
+  return topFirst(out,function(r){return r.owner;});
 }
 function valueOf(t){return isChild(t)?'P:'+t.parent+':'+t.id:'T:'+t.id;}
 /* ---------- "I've got a slot": time and equipment tags, and a filter ---------- */
@@ -732,6 +744,7 @@ function setSize(t,big){if(big)t.size='big';else delete t.size;t.updated=iso();}
 /* ---------- actions ---------- */
 function addTask(text,activityId){
   text=(text||'').trim();if(!text)return false;
+  if(activityId&&String(activityId).indexOf('hh')===0&&ui.forOther&&hhCanOther())return hhGiveNew(text,'small',activityId);
   S.tasks.unshift({id:uid(),text:text,activityId:activityId||null,created:iso(),done:null,updated:iso()});
   commit();return true;
 }
@@ -803,7 +816,7 @@ function createHHActivity(name){
 }
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
 var MAIN={today:1,master:1,small:1,big:1,activities:1};
-function go(view){if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
+function go(view){ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
 /* open a page that sits on top of the one you were on (Settings, Archive, Sync) so Back returns to it */
 function goSub(view){
   ui.back=ui.back||[];
@@ -856,16 +869,16 @@ function topbar(){
   var a=act(ui.activityId);
   var kids=[];
   if(a){
-    kids.push(h('button',{class:'btn tab on','aria-label':'Switch activity: '+a.name,onclick:function(){ui.sheet={type:'switch'};render();}},
+    kids.push(h('button',{class:'btn tab on','aria-label':'Switch category: '+a.name,onclick:function(){ui.sheet={type:'switch'};render();}},
       [h('span',{text:a.name}),svg(ICON.down,18)]));
   }
-  kids.push(h('button',{class:'btn icon','aria-label':'New activity',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus)]));
+  kids.push(h('button',{class:'btn icon','aria-label':'New category',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus)]));
   return h('div',{class:'topbar'},kids);
 }
 
 /* the bottom bar: three buttons now. Labels wrap, and if more buttons are ever added it scrolls sideways
    with a small arrow at each end that shows only when there is more that way */
-var NAVS=[['today','Today'],['big','Big'],['small','Small'],['master','Master'],['activities','Activities']];
+var NAVS=[['today','Today'],['big','Big'],['small','Small'],['master','Master'],['activities','Categories']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
     return h('button',{'aria-current':n[0]===cur?'page':null,onclick:function(){go(n[0]);}},[h('span',{text:n[1]})]);
@@ -929,12 +942,13 @@ function taskRow(t,showAct,opts){
   var slot=owner?owner.id:t.id;
   var a=t.activityId?act(t.activityId):null;
   var sub=owner?h('small',{class:'ptag',text:'Part of: '+owner.text}):(showAct&&a?h('small',{text:a.name}):null);
+  var tp=topPill(owner||t);
   var hasNotes=!!(t.notes&&t.notes.trim()),isOpen=hasNotes&&!!ui.open[t.id];
   var big=isBig(t),ps=childrenOf(t),pOpen=!!ui.partsOpen[t.id],child=isChild(t);
   var kids=[
     h('button',{class:'tick','aria-label':(t.done?'Untick: ':'Tick: ')+t.text,onclick:function(){toggle(t.id);}},[tickIcon(!!t.done)]),
     h('button',{class:'rowtext','aria-label':(big?'Big. ':'')+'Edit task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[
-      h('span',{class:'rtl'},[house(big),h('span',{text:t.text})]),sub,
+      h('span',{class:'rtl'},[house(big),h('span',{text:t.text})]),sub,tp,
       waitLabel(t)?h('small',{text:waitLabel(t)}):null]),
     hasNotes?h('button',{class:'more','aria-expanded':isOpen?'true':'false','aria-label':(isOpen?'Hide details: ':'Show details: ')+t.text,
       onclick:function(){if(ui.open[t.id])delete ui.open[t.id];else ui.open[t.id]=true;render();}},[svg(isOpen?ICON.chevup:ICON.down,22)]):null,
@@ -976,11 +990,16 @@ function addBox(placeholder,aria,onAdd,withPicker,actId){
   if(withPicker){
     var a=ui.pick?act(ui.pick):null;
     if(ui.pick&&(!a||a.archived))ui.pick=null,a=null;
-    chips.push(h('button',{class:'chip','aria-label':'Choose activity for this task',onclick:function(){ui.sheet={type:'pick'};render();}},[
-      'Activity:',h('b',{text:a?a.name:'No activity'}),svg(ICON.down,16)]));
+    chips.push(h('button',{class:'chip','aria-label':'Choose category for this task',onclick:function(){ui.sheet={type:'pick'};render();}},[
+      'Category:',h('b',{text:a?a.name:'No category'}),svg(ICON.down,16)]));
   }
+  var tgt=withPicker?(ui.pick||scopeAct()):actId,hhT=!!(hhCanOther()&&tgt&&String(tgt).indexOf('hh')===0);
+  if(hhT){var oN=HH.NAMES[1-hhMe()];
+    chips.push(h('button',{class:'chip','aria-pressed':!ui.forOther?'true':'false','aria-label':'This task is for me',style:!ui.forOther?'background:var(--accent);color:var(--on-accent)':'',onclick:function(){ui.forOther=false;ui.flash='';render();}},['For me']));
+    chips.push(h('button',{class:'chip','aria-pressed':ui.forOther?'true':'false','aria-label':'This task is for '+oN,style:ui.forOther?'background:var(--accent);color:var(--on-accent)':'',onclick:function(){ui.forOther=true;ui.flash='';render();}},['For '+oN]));}
   chips.push(h('button',{class:'chip','aria-label':'Add several tasks at once',onclick:function(){ui.sheet={type:'bulk',actId:withPicker?(ui.pick||null):(actId||null)};render();}},['Add several']));
   kids.push(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},chips));
+  if(ui.flash)kids.push(h('p',{class:'note',style:'padding:6px 0 0',text:ui.flash}));
   return h('div',{class:'addwrap'},kids);
 }
 
@@ -1010,17 +1029,22 @@ function viewActivity(){
   if(!a||a.archived){ui.view='activities';return viewActivities();}
   var ts=tasksOf(a.id),done=ts.filter(function(t){return t.done;}).length;
   var list=h('div',{class:'list'},ts.length?ts.filter(topLevel).map(function(t){return taskRow(t,false);}):[
-    h('div',{class:'empty',text:'No tasks in this activity yet. Add the first one above.'})]);
+    h('div',{class:'empty',text:'No tasks in this category yet. Add the first one above.'})]);
   var meta=h('div',{class:'meta'},[
     h('span',{class:'count',text:done+' of '+ts.length+' done'}),
     h('div',{class:'acts'},[
       h('button',{class:'btn',onclick:function(){ui.sheet={type:'rename'};render();}},['Rename']),
       h('button',{class:'btn',onclick:function(){archiveActivity(a.id);}},[svg(ICON.box,20),h('span',{text:'Archive'})])])]);
+  var giveAll=(a.id.indexOf('hh')===0&&hhCanOther())?h('div',{class:'meta',style:'padding-top:0'},[
+    h('span',{class:'count',text:'Shared with '+HH.NAMES[1-hhMe()]}),
+    h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
+      var n=hhOpenMine(a.id);if(!n){alert('There are no open tasks here to give.');return;}
+      if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]])]):null;
   var openTs=ts.filter(function(t){return !t.done;}),hid=openTs.filter(function(t){return t.nm;}).length;
   var mrow=openTs.length?h('div',{class:'meta',style:'padding-top:0'},[
     h('span',{class:'count',text:hid?hid+' of '+openTs.length+' open hidden from the Small and Master lists':'All open tasks show in the Small and Master lists'}),
     h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){setActivityMaster(a.id,hid===openTs.length);}},[hid===openTs.length?'Show in lists':'Hide from lists'])]):null;
-  var kids=[topbar(),addBox('Add a task to this activity','New task in '+a.name,function(txt){return addTask(txt,a.id);},false,a.id),meta,mrow,list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
+  var kids=[topbar(),addBox('Add a task to this category','New task in '+a.name,function(txt){return addTask(txt,a.id);},false,a.id),meta,giveAll,mrow,list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&lt.activityId===a.id){/* ticked tasks stay visible here, no strip needed */}
   return kids;
@@ -1037,15 +1061,15 @@ function viewActivities(){
     return h('div',{class:'arow','data-id':a.id},[
       h('button',{class:'navrow',onclick:function(){openActivity(a.id);}},[
         h('span',{class:'t'},[h('b',{text:a.name}),h('small',{text:summary(a)})]),svg(ICON.right,20)]),
-      h('button',{class:'handle','data-handle':a.id,'aria-label':'Reorder activity: '+a.name+'. Drag, or use the up and down arrow keys.',
+      h('button',{class:'handle','data-handle':a.id,'aria-label':'Reorder category: '+a.name+'. Drag, or use the up and down arrow keys.',
         onpointerdown:function(e){startDrag(e,a.id,'.arow',applyActOrder);},onkeydown:function(e){nudge(e,a.id,'.arow',applyActOrder);}},
         [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
   });
   var body=h('div',{style:'flex:1;min-height:0;overflow-y:auto'},[
-    h('div',{class:'pad'},[h('button',{class:'btn primary',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{text:'New activity'})])]),
-    h('div',{style:'border-top:1px solid var(--line)'},rows.length?rows:[h('div',{class:'empty',text:'No activities yet. Create one to group related tasks.'})])
+    h('div',{class:'pad'},[h('button',{class:'btn primary',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{text:'New category'})])]),
+    h('div',{style:'border-top:1px solid var(--line)'},rows.length?rows:[h('div',{class:'empty',text:'No categories yet. Create one to group related tasks.'})])
   ]);
-  return [titleBar('Activities'),body,navBar('activities')];
+  return [titleBar('Categories'),body,navBar('activities')];
 }
 
 function footEl(){
@@ -1084,7 +1108,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.40';
+var APP_VERSION='H1.41';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -1206,7 +1230,7 @@ function viewImport(){
     if(I.busy)parts.push(h('p',{class:'note',text:'Loading your lists…'}));
     else{
       parts.push(h('p',{class:'note',text:I.lists.length?'Choose a Google Tasks list to import from.':'No lists were found in your Google Tasks.'}));
-      parts.push(h('div',{style:'padding:0 16px 12px'},[h('button',{class:'btn ghost',style:'margin-top:10px;width:100%',onclick:function(){ui.afterCreate='stay';ui.sheet={type:'new'};render();}},['New activity'])]));
+      parts.push(h('div',{style:'padding:0 16px 12px'},[h('button',{class:'btn ghost',style:'margin-top:10px;width:100%',onclick:function(){ui.afterCreate='stay';ui.sheet={type:'new'};render();}},['New category'])]));
       I.lists.forEach(function(l){
         parts.push(h('button',{class:'navrow',onclick:function(){fetchTasks(l);}},[
           h('span',{class:'t'},[h('b',{text:l.title||'Untitled list'})]),svg(ICON.right,20)]));
@@ -1217,9 +1241,9 @@ function viewImport(){
     else{
       var n=I.items.filter(function(x){return willImport(I,x);}).length;
       function opts(){
-        var o=[h('option',{value:'',text:'No activity'})];
+        var o=[h('option',{value:'',text:'No category'})];
         live().forEach(function(a){o.push(h('option',{value:a.id,text:a.name}));});
-        o.push(h('option',{value:'__create',text:'+ New activity…'}));
+        o.push(h('option',{value:'__create',text:'+ New category…'}));
         return o;
       }
       parts.push(h('p',{class:'note',text:'“'+I.listName+'” has '+I.items.length+' open task'+(I.items.length===1?'':'s')+'. '+(I.only?'Only tasks you give an activity will be imported.':'Every ticked task will be imported.')}));
@@ -1248,7 +1272,7 @@ function viewImport(){
       });
       bar=h('div',{class:'bar'},[
         h('button',{class:'btn',onclick:function(){I.stage='lists';I.err='';render();}},['Back']),
-        h('button',{class:'btn',onclick:function(){ui.afterCreate='stay';ui.sheet={type:'new'};render();}},['New activity']),
+        h('button',{class:'btn',onclick:function(){ui.afterCreate='stay';ui.sheet={type:'new'};render();}},['New category']),
         h('button',{class:'btn primary',disabled:n===0,onclick:doImport},['Import '+n])]);
     }
   }
@@ -1292,9 +1316,9 @@ function viewArchive(){
     return h('div',{class:'navrow static'},[h('span',{class:'t'},t),
       h('button',{class:'btn ghost',style:'min-width:88px','aria-label':'Restore '+a.name,onclick:function(){unarchive(a.id);}},['Restore'])]);
   });
-  var empty=archived().length?'Nothing in the archive matches that search.':'Nothing archived yet. Archive an activity from its own screen.';
+  var empty=archived().length?'Nothing in the archive matches that search.':'Nothing archived yet. Archive a category from its own screen.';
   var body=h('div',{id:'archbody',style:'flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--line)'},rows.length?rows:[h('div',{class:'empty',text:empty})]);
-  var note=h('div',{class:'foot',text:'Open tasks from archived activities stay in your lists.'});
+  var note=h('div',{class:'foot',text:'Open tasks from archived categories stay in your lists.'});
   return [pageHeader('Archive'),search,sorts,body,note,navBar(null)];
 }
 
@@ -2526,6 +2550,7 @@ function quietSave(){
 function quietSaveNow(){S.updatedAt=Date.now();try{LS.setItem(KEY,JSON.stringify(S));ui.status='device';}catch(e){ui.status='failed';}scheduleSync();}
 function addBigTask(txt,actId){
   txt=(txt||'').trim();if(!txt)return false;
+  if(actId&&String(actId).indexOf('hh')===0&&ui.forOther&&hhCanOther())return hhGiveNew(txt,'big',actId);
   S.tasks.unshift({id:uid(),text:txt,activityId:actId||null,created:iso(),done:null,updated:iso(),size:'big'});
   commit();return true;
 }
@@ -2538,7 +2563,7 @@ function bigCard(t){
     onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[house(true),h('span',{text:t.text})]);
   var tgl=h('button',{class:'tgl','aria-expanded':open?'true':'false','aria-label':(open?'Close ':'Open ')+'big task: '+t.text,style:'display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font-family:inherit;cursor:pointer',
     onclick:function(){if(ui.bigCards[t.id])delete ui.bigCards[t.id];else ui.bigCards[t.id]=true;render();}},[
-    a?h('small',{text:a.name}):null,
+    a?h('small',{text:a.name}):null,topPill(t),
     waitLabel(t)?h('small',{style:'font-weight:600;color:var(--accent)',text:waitLabel(t)}):null,
     ps.length>1?h('div',{class:'pb'},[h('i',{style:'width:'+Math.round(100*dn/ps.length)+'%'})]):null,
     h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px'},[h('small',{text:info}),svg(open?ICON.chevup:ICON.down,18)]),
@@ -2564,7 +2589,7 @@ function bigCard(t){
   return h('div',{class:'bcard','data-id':t.id},kids);
 }
 function viewBig(){
-  var bigs=S.tasks.filter(function(t){return isBig(t)&&!t.done&&!isChild(t)&&inScope(t);});
+  var bigs=topFirst(S.tasks.filter(function(t){return isBig(t)&&!t.done&&!isChild(t)&&inScope(t);}),function(t){return t;});
   var lk=[];
   if(bigs.length){
     lk.push(h('p',{class:'note',text:'In your order. Drag the grip to sort them: Automatic on Today starts from the top one.'}));
@@ -2635,7 +2660,7 @@ function viewSettings(){
     return h('button',{class:'btn','aria-pressed':lay===x[0]?'true':'false',onclick:function(){setLayout(x[0]);}},[x[1]]);
   })));
   parts.push(h('h3',{class:'sect',text:'Your tasks'}));
-  parts.push(row('Archive',arch===1?'1 archived activity':arch+' archived activities',function(){goSub('archive');}));
+  parts.push(row('Archive',arch===1?'1 archived category':arch+' archived categories',function(){goSub('archive');}));
   parts.push(row('Personal sync',pSummary(),function(){if(hhLoc().pcode){pSync();}else location.href='./#set-link';}));
   parts.push(row('Sync',syncSummary(),openSync));
   parts.push(h('h3',{class:'sect',text:'Backup'}));
@@ -2654,15 +2679,24 @@ function sheetEl(){
   var inner=[h('div',{class:'grab'})];
   if(s.type==='pick'){
     inner.push(h('h2',{text:'Add this task to'}));
-    function opt(label,id,sub){
+    function opt(label,id,sub,pick){
       var sel=(ui.pick||null)===id;
-      return h('button',{class:'opt'+(sel?' sel':''),onclick:function(){ui.pick=id;ui.sheet=null;render();}},[
+      return h('button',{class:'opt'+(sel?' sel':''),onclick:function(){
+        var isH=id&&String(id).indexOf('hh')===0;
+        if(pick)id=pick();ui.pick=id;ui.sheet=null;
+        try{var sc=getScope();if((isH&&sc==='me')||(!isH&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
+        if(pick)commit();else render();}},[
         sel?svg(ICON.check,22):null,h('span',{class:'l',text:label}),sub?h('small',{text:sub}):null]);
     }
-    inner.push(opt('No activity',null,''));
-    live().forEach(function(a){inner.push(opt(a.name,a.id,openCount(a.id)+' open'));});
+    inner.push(opt('No category',null,''));
+    inner.push(h('p',{class:'note',style:'padding:10px 4px 2px;font-weight:700',text:'Personal (only on your devices)'}));
+    live().filter(function(a){return a.id.indexOf('hh')!==0;}).forEach(function(a){inner.push(opt(a.name,a.id,openCount(a.id)+' open'));});
+    if(!hhNoOwner()){
+      inner.push(h('p',{class:'note',style:'padding:10px 4px 2px;font-weight:700',text:'Household (shared)'}));
+      hhAreaList().forEach(function(x){var id='hh:'+x[0],a=act(id);inner.push(opt(hhAreaName(x[0]),id,a?openCount(id)+' open':'',function(){return hhActFor(x[0]);}));});
+    }
     inner.push(h('div',{class:'sep'}));
-    inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='pick';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New activity'})]));
+    inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='pick';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New category'})]));
   }else if(s.type==='bulk'){
     var ba=s.actId?act(s.actId):null;
     inner.push(h('h2',{text:'Add several tasks'}));
@@ -2671,7 +2705,7 @@ function sheetEl(){
       inner.push(h('div',{class:'field'},[h('div',{class:'btns'},[h('button',{class:'btn primary',onclick:closeSheet},['Done'])])]));
     }else{
       var bta=h('textarea',{id:'bulkin','aria-label':'Tasks, one per line',placeholder:'One task per line',style:'min-height:180px',autocapitalize:'sentences'});
-      inner.push(h('p',{class:'note',text:'One task per line. They go at the top of '+(ba?'“'+ba.name+'”':'the Small list, with no activity')+', in the order you type them. Nothing already there is changed.'}));
+      inner.push(h('p',{class:'note',text:'One task per line. They go at the top of '+(ba?'“'+ba.name+'”':'the Small list, with no category')+', in the order you type them. Nothing already there is changed.'}));
       var qcb=null,bigcb=h('input',{type:'checkbox','aria-label':'Make these big'});
       if(ba){
         var qv=false;try{qv=LS.getItem('gag.bulkQuiet')==='1';}catch(e){}
@@ -2841,11 +2875,11 @@ function sheetEl(){
   }else if(s.type==='newsmall'){
     var nsIn=h('input',{type:'text',id:'sheetin','aria-label':'New small task',placeholder:'What needs doing?',autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
       onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();nsGo();}}});
-    var nsSel=h('select',{'aria-label':'Activity'},[h('option',{value:'',text:'No activity'})].concat(live().map(function(a){return h('option',{value:a.id,text:a.name});})));
+    var nsSel=h('select',{'aria-label':'Category'},[h('option',{value:'',text:'No category'})].concat(live().map(function(a){return h('option',{value:a.id,text:a.name});})));
     function nsGo(){var v=nsIn.value.trim();if(!v)return;ui.sheet=null;addNewSmall(v,nsSel.value||null);}
     inner.push(h('h2',{text:'New small task'}));
     inner.push(h('p',{class:'note',text:'It goes to the top of your Small list and to the front of today. If you already have six small ones still to do, the last one moves out of the day (it stays in your Small list).'}));
-    inner.push(h('div',{class:'field'},[nsIn,h('label',null,['Activity',nsSel]),h('div',{class:'btns'},[h('button',{class:'btn',onclick:closeSheet},['Cancel']),h('button',{class:'btn primary',onclick:nsGo},['Add to my day'])])]));
+    inner.push(h('div',{class:'field'},[nsIn,h('label',null,['Category',nsSel]),h('div',{class:'btns'},[h('button',{class:'btn',onclick:closeSheet},['Cancel']),h('button',{class:'btn primary',onclick:nsGo},['Add to my day'])])]));
   }else if(s.type==='slot'){
     var sl=ui.slot=ui.slot||{mins:'',dev:''};
     inner.push(h('h2',{text:'I’ve got a slot'}));
@@ -2965,19 +2999,19 @@ function sheetEl(){
     inner.push(h('p',{class:'note',style:'padding:8px 20px 0',text:'Version '+APP_VERSION}));
     inner.push(restoreIn);
   }else if(s.type==='switch'){
-    inner.push(h('h2',{text:'Go to activity'}));
+    inner.push(h('h2',{text:'Go to category'}));
     live().forEach(function(a){
       var sel=a.id===ui.activityId;
       inner.push(h('button',{class:'opt'+(sel?' sel':''),onclick:function(){openActivity(a.id);}},[
         sel?svg(ICON.check,22):null,h('span',{class:'l',text:a.name}),h('small',{text:openCount(a.id)?openCount(a.id)+' open':'All done'})]));
     });
     inner.push(h('div',{class:'sep'}));
-    inner.push(h('button',{class:'opt link',onclick:function(){go('activities');}},[svg(ICON.list),h('span',{class:'l',text:'All activities'})]));
-    inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New activity'})]));
+    inner.push(h('button',{class:'opt link',onclick:function(){go('activities');}},[svg(ICON.list),h('span',{class:'l',text:'All categories'})]));
+    inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New category'})]));
   }else if(s.type==='new'||s.type==='rename'){
     var renaming=s.type==='rename',a=renaming?act(ui.activityId):null;
     var canHH=!renaming&&!hhNoOwner(),kind=!canHH?'me':(ui.newKind||(getScope()==='hh'?'hh':'me'));
-    var inp=h('input',{type:'text',id:'sheetin','aria-label':renaming?'Activity name':'New activity name',placeholder:'Activity name',value:renaming&&a?a.name:(ui.newName||''),autocomplete:'off',
+    var inp=h('input',{type:'text',id:'sheetin','aria-label':renaming?'Category name':'New category name',placeholder:'Category name',value:renaming&&a?a.name:(ui.newName||''),autocomplete:'off',
       oninput:function(e){if(!renaming)ui.newName=e.target.value;},
       onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();save();}}});
     function save(){
@@ -2985,7 +3019,7 @@ function sheetEl(){
       if(renaming){if(a){a.name=v;a.updated=iso();}ui.sheet=null;commit();return;}
       var n=kind==='hh'?createHHActivity(v):createActivity(v);if(!n)return;
       ui.newName='';ui.newKind=null;
-      /* so the new task or activity does not vanish behind the Household / Personal filter */
+      /* so the new task or category does not vanish behind the Household / Personal filter */
       try{var sc=getScope();if((kind==='hh'&&sc==='me')||(kind==='me'&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
       var mode=ui.afterCreate;ui.afterCreate=null;ui.sheet=null;
       if(mode&&mode.assign){var I=impState();if(mode.assign==='bulk'){I.bulk=n.id;I.items.forEach(function(it){if(!it.dup)it.act=n.id;});}else{I.items.forEach(function(it){if(it.gid===mode.assign)it.act=n.id;});}saveDraft();commit();}
@@ -2993,9 +3027,9 @@ function sheetEl(){
       else if(mode==='stay'){commit();}
       else{ui.view='activity';ui.activityId=n.id;ui.lastActivityId=n.id;commit();}
     }
-    inner.push(h('h2',{text:renaming?'Rename activity':'New activity'}));
+    inner.push(h('h2',{text:renaming?'Rename category':'New category'}));
     if(canHH){
-      inner.push(h('div',{class:'sorts',role:'group','aria-label':'Is this activity personal or household?',style:'padding:0 0 6px'},
+      inner.push(h('div',{class:'sorts',role:'group','aria-label':'Is this category personal or household?',style:'padding:0 0 6px'},
         [['me','Personal'],['hh','Household']].map(function(x){return h('button',{class:'btn',type:'button','aria-pressed':kind===x[0]?'true':'false',onclick:function(){ui.newKind=x[0];render();}},[x[1]]);})));
       inner.push(h('p',{class:'note',style:'padding:0 0 8px',text:kind==='hh'?'Household: shared with '+HH.NAMES[1-hhMe()]+'. It becomes a new area in the household planning too, and its tasks are on the shared list.':'Personal: only on your own devices.'}));
     }
@@ -3008,8 +3042,9 @@ function sheetEl(){
       oninput:function(e){grow(e.target);},
       onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();saveEdit();}}});
     ti.value=t.text;setTimeout(function(){grow(ti);},0);
-    var sel=h('select',{'aria-label':'Activity'},[h('option',{value:'',text:'No activity'})].concat(
-      S.activities.filter(function(a){return !a.archived||a.id===t.activityId;}).map(function(a){return h('option',{value:a.id,text:a.name+(a.archived?' (archived)':'')});})));
+    var sel=h('select',{'aria-label':'Category'},[h('option',{value:'',text:'No category'}),
+      h('optgroup',{label:'Personal'},S.activities.filter(function(a){return a.id.indexOf('hh')!==0&&(!a.archived||a.id===t.activityId);}).map(function(a){return h('option',{value:a.id,text:a.name+(a.archived?' (archived)':'')});})),
+      hhNoOwner()?null:h('optgroup',{label:'Household (shared)'},hhAreaList().map(function(x){return h('option',{value:'hh:'+x[0],text:hhAreaName(x[0])});}))].filter(Boolean));
     sel.value=t.activityId||'';
     var shownCb=h('input',{type:'checkbox',checked:!t.nm,'aria-label':'Show in the Small and Master lists'});
     shownCb.disabled=!sel.value;
@@ -3022,7 +3057,7 @@ function sheetEl(){
       var v=ti.value.trim();if(!v)return false;
       if(nowBig!==wasBig)setSize(t,nowBig);
       if(openParts===true)ui.partsOpen[t.id]=true;
-      t.text=v;t.activityId=sel.value||null;t.updated=iso();
+      t.text=v;t.activityId=(sel.value&&sel.value.indexOf('hh:')===0)?hhActFor(sel.value.slice(3)):(sel.value||null);t.updated=iso();
       if(durRadio.value())t.dur=durRadio.value();else delete t.dur;
       if(devRadio.value())t.dev=devRadio.value();else delete t.dev;
       if(isChild(t)&&t.activityId!==task(t.parent).activityId)t.activityId=task(t.parent).activityId||null;
@@ -3106,7 +3141,16 @@ function sheetEl(){
       if(w==='d')setTimeout(function(){grow(nt);},0);
     }
     showPanel('');
-    inner.push(h('div',{class:'field'},[partOf,h('label',null,['Activity',sel]),ti,h('div',{class:'seg',role:'group','aria-label':'Size'},[bSmall,bBig]),subBox||addP,doneBtn,
+    var hhBtns=[];
+    if(isHH(t)&&!isChild(t)&&!t.done){
+      hhBtns.push(h('button',{class:'btn',type:'button','aria-pressed':t.top?'true':'false',onclick:function(){
+        if(!applyFields())return;
+        if(!t.top&&topCountMine(t.id)>=3){ui.topMsg='Three tasks are already top priority. Take one off first.';render();return;}
+        if(t.top)delete t.top;else t.top=true;t.updated=iso();ui.topMsg='';ui.sheet=null;commit();}},[t.top?'★ Top priority. Tap to remove':'Make this top priority']));
+      if(hhCanOther())hhBtns.push(h('button',{class:'btn',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;hhGive(t.id,1-hhMe());}},['Give to '+HH.NAMES[1-hhMe()]]));
+    }
+    if(ui.topMsg)hhBtns.unshift(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
+    inner.push(h('div',{class:'field'},[partOf,h('label',null,['Category',sel]),ti,h('div',{class:'seg',role:'group','aria-label':'Size'},[bSmall,bBig]),subBox||addP,doneBtn].concat(hhBtns,[
       h('div',{class:'seg',role:'group','aria-label':'Panels'},[bT,bD]),panel,
       h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text)'},[shownCb,h('span',{text:'Show in the Small and Master lists'})]),toOwn,partSel(t,applyFields),wBtn,dueRow(t),
       h('div',{class:'btns'},[
@@ -3115,7 +3159,7 @@ function sheetEl(){
           S.gone.push({id:t.id,at:iso()});
           S.tasks=S.tasks.filter(function(x){return x.id!==t.id;});delete ui.open[t.id];if(ui.lastTicked===t.id)ui.lastTicked=null;ui.sheet=null;commit();}},['Delete']),
         h('button',{class:'btn',onclick:closeSheet},['Cancel']),
-        h('button',{class:'btn primary',onclick:function(){saveEdit();}},['Save'])])]));
+        h('button',{class:'btn primary',onclick:function(){saveEdit();}},['Save'])])])));
   }
   return h('div',null,[h('div',{class:'scrim',onclick:closeSheet}),h('div',{class:'sheet',role:'dialog','aria-modal':'true'},inner)]);
 }
@@ -3345,7 +3389,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.sheet)cl
 /* H1.12: remember which side this device was last on. */
 function hhSetLoc(patch){try{var l=hhLoc();for(var k in patch)l[k]=patch[k];localStorage.setItem(HH.LKEY,JSON.stringify(l));}catch(e){}}
 var HH={SERVER:'https://household-store.dmhmca-apps.workers.dev',DKEY:'household.doc.v2',LKEY:'household.local.v2',ACT:'hh',
-  NAMES:['Lauren','Josh'],FIELDS:['wait','wf','wh','dur','dev','notes','nm','ad','due','rep','lead','alt'],busy:false,t:0,on:false};
+  NAMES:['Lauren','Josh'],FIELDS:['wait','wf','wh','dur','dev','notes','nm','ad','due','rep','lead','alt','top'],busy:false,t:0,on:false};
 function hhLoc(){try{return JSON.parse(localStorage.getItem(HH.LKEY)||'{}')||{};}catch(e){return {};}}
 function hhMe(){var m=hhLoc().me;return m===1?1:0;}
 function hhDoc(){var d=null;try{d=JSON.parse(localStorage.getItem(HH.DKEY)||'null');}catch(e){}d=d||{};
@@ -3365,7 +3409,8 @@ function hhSetOrd(a){try{LS.setItem('hh.order',JSON.stringify(a));}catch(e){}}
 function hhRanked(list){
   var un=list.filter(function(t){return t.r===undefined||t.r===null;}).sort(function(a,b){return (b.n||0)-(a.n||0);});
   var rk=list.filter(function(t){return !(t.r===undefined||t.r===null);}).sort(function(a,b){return a.r-b.r;});
-  return un.concat(rk);
+  var all=un.concat(rk),tp=all.filter(function(t){return t.top&&!t.done;}),rest=all.filter(function(t){return !(t.top&&!t.done);});
+  return tp.concat(rest);
 }
 function hhDone(t){return t.done?(typeof t.done==='string'?t.done:(t.updated||iso())):null;}
 function hhEnsureAct(){
@@ -3611,6 +3656,32 @@ function pSummary(){
    Lauren can open Josh's household Big and Small lists (and Josh Lauren's) from the fourth button beside Household / Personal / Everything:
    in his priority order, with a Waiting marker, finished ones kept in view, and the power to tick, reorder (up and down) and add a task for them.
    It works straight on the shared household document (never on this device's own tasks), then syncs. Personal tasks never appear. */
+/* every household category: the planning areas plus the custom ones in the shared document */
+function hhAreaList(){
+  var out=Object.keys(HH_AREAS).map(function(k){return [k];}),seen={};Object.keys(HH_AREAS).forEach(function(k){seen[k]=1;});
+  (hhDoc().cats||[]).forEach(function(c){if(!c.gone&&!seen[c.k]){seen[c.k]=1;out.push([c.k]);}});
+  return out;
+}
+/* give a household task (and its steps) to a person; it leaves this phone's own list if it is no longer mine, and appears on theirs */
+function hhGive(id,toIdx){
+  var d=hhDoc(),t=d.tasks.filter(function(x){return x.id===id;})[0];if(!t||t.parent)return;
+  var now=iso(),cnt=d.tasks.filter(function(x){return !x.parent&&x.to===toIdx&&x.top&&!x.done&&x.id!==id;}).length;
+  if(t.top&&cnt>=3)delete t.top;
+  d.tasks.forEach(function(x){if(x.id===id||x.parent===id){x.to=toIdx;x.updated=now;}});
+  hhPutDoc(d);if(hhPull())commit(true);else render();hhSync();
+}
+function hhOpenMine(actId){return S.tasks.filter(function(f){return f.activityId===actId&&!f.parent&&!f.done&&!f.nm;}).length;}
+function hhGiveAll(actId,toIdx){
+  var area=hhAreaOf({activityId:actId}),d=hhDoc(),now=iso(),n=0;
+  d.tasks.forEach(function(x){if(!x.parent&&x.to===1-toIdx&&x.area===area&&!x.done&&!x.nn){x.to=toIdx;x.updated=now;n++;d.tasks.forEach(function(k){if(k.parent===x.id){k.to=toIdx;k.updated=now;}});}});
+  hhPutDoc(d);if(hhPull())commit(true);else render();hhSync();return n;
+}
+/* a new task made for the other person, straight into the shared list under a chosen category */
+function hhGiveNew(text,size,actId){
+  var o=1-hhMe(),d=hhDoc();
+  d.tasks.push({id:uid(),text:text,size:size,area:hhAreaOf({activityId:actId}),tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
+  hhPutDoc(d);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text;hhSync();render();return true;
+}
 function hhCanOther(){return !!hhLoc().code&&!hhNoOwner();}
 function otherOn(){try{return LS.getItem('other')==='1';}catch(e){return false;}}
 function otherActive(){return hhCanOther()&&otherOn()&&(ui.view==='big'||ui.view==='small'||ui.view==='master');}
@@ -3633,17 +3704,27 @@ function oMove(id,dir){
   list.forEach(function(x,k){if(x.r!==k*10){x.r=k*10;x.updated=iso();}});
   oSave(d);
 }
+function oTop(id){
+  var d=hhDoc(),t=d.tasks.filter(function(x){return x.id===id;})[0];if(!t||t.parent)return;
+  var n=d.tasks.filter(function(x){return !x.parent&&x.to===t.to&&x.top&&!x.done&&x.id!==id;}).length;
+  if(!t.top&&n>=3){ui.omsg='Three of '+HH.NAMES[t.to]+'’s tasks are already top priority. Take one off first.';render();return;}
+  ui.omsg='';if(t.top)delete t.top;else t.top=true;t.updated=iso();oSave(d);
+}
 function oAdd(size){
   var tx=(ui.odraft||'').replace(/\n/g,' ').trim();if(!tx)return;
   var o=1-hhMe(),d=hhDoc();
-  d.tasks.push({id:uid(),text:tx,size:size,area:'wild',tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
+  d.tasks.push({id:uid(),text:tx,size:size,area:ui.ocat||'wild',tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
   ui.odraft='';oSave(d);
 }
+function me0(){return hhMe();}
 function oRow(d,t,pos,n){
   var o=1-hhMe(),w=oWait(d,t),ks=d.tasks.filter(function(x){return x.parent===t.id;});
   var kids=[h('button',{class:'tick','aria-label':(t.done?'Untick: ':'Tick: ')+t.text,onclick:function(){oToggle(t.id);}},[tickIcon(!!t.done)]),
-    h('div',{class:'otext'},[h('span',{text:t.text}),w?h('span',{class:'owait'},[svg('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',15),w]):null,
+    h('div',{class:'otext'},[h('span',{text:t.text}),topPill(t),w?h('span',{class:'owait'},[svg('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',15),w]):null,
       t.done?h('small',{style:'color:var(--muted)',text:'Done '+oShort(String(t.done).slice(0,10))}):null])];
+  if(!t.done)kids.push(h('div',{class:'oact'},[
+    h('button',{'aria-pressed':t.top?'true':'false','aria-label':(t.top?'Remove top priority: ':'Make top priority: ')+t.text,onclick:function(){oTop(t.id);}},['★ Top']),
+    h('button',{'aria-label':'Take over: '+t.text,onclick:function(){hhGive(t.id,me0());}},['Mine'])]));
   if(!t.done&&n>1)kids.push(h('div',{class:'omove'},[
     h('button',{'aria-label':'Move up: '+t.text,disabled:pos===0?'':null,onclick:function(){oMove(t.id,-1);}},[svg(ICON.chevup,20)]),
     h('button',{'aria-label':'Move down: '+t.text,disabled:pos===n-1?'':null,onclick:function(){oMove(t.id,1);}},[svg(ICON.down,20)])]));
@@ -3665,7 +3746,10 @@ function viewOther(){
   var inp=h('input',{type:'text',id:'oaddin','aria-label':'Add a task for '+nm,placeholder:'Add a task for '+nm,autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
     oninput:function(e){ui.odraft=e.target.value;},onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();oAdd('small');}}});
   inp.value=ui.odraft||'';
-  lk.push(h('div',{class:'oadd'},[inp,h('button',{class:'btn',onclick:function(){oAdd('small');}},['Add small task']),h('button',{class:'btn',onclick:function(){oAdd('big');}},['Add big task'])]));
+  var csel=h('select',{'aria-label':'Category for the new task'},hhAreaList().map(function(x){return h('option',{value:x[0],text:hhAreaName(x[0])});}));
+  csel.value=ui.ocat||'wild';csel.addEventListener('change',function(){ui.ocat=csel.value;});
+  if(ui.omsg)lk.push(h('p',{class:'note',text:ui.omsg}));
+  lk.push(h('div',{class:'oadd'},[inp,csel,h('button',{class:'btn',onclick:function(){oAdd('small');}},['Add small task']),h('button',{class:'btn',onclick:function(){oAdd('big');}},['Add big task'])]));
   function section(title,list){
     lk.push(h('div',{class:'ohead'},[title,h('small',{text:String(list.length)})]));
     if(!list.length)lk.push(h('div',{class:'empty',style:'padding:6px 20px 10px',text:'None yet.'}));

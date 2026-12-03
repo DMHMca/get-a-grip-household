@@ -10,16 +10,16 @@ const doc=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('household.doc.v2')
 await p.goto(B+'?home=1');await p.waitForTimeout(300);
 await p.evaluate(()=>{localStorage.setItem('household.local.v2',JSON.stringify({kind:'phone',whoSet:true,me:0,code:'TESTCODE1234'}));});
 await p.goto(B+'tasks.html');await p.waitForTimeout(1000);
-await p.locator('nav button, .navscroll button',{hasText:'Activities'}).first().click();await p.waitForTimeout(300);
-await p.locator('button',{hasText:'New activity'}).first().click();await p.waitForTimeout(300);
-const seg=await p.locator('[aria-label="Is this activity personal or household?"] .btn').allTextContents();
-console.log('1 the sheet asks:',seg.join(' | '),'| default Personal:',await p.locator('[aria-label="Is this activity personal or household?"] .btn[aria-pressed=true]').innerText());
+await p.locator('nav button, .navscroll button',{hasText:'Categories'}).first().click();await p.waitForTimeout(300);
+await p.locator('button',{hasText:'New category'}).first().click();await p.waitForTimeout(300);
+const seg=await p.locator('[aria-label="Is this category personal or household?"] .btn').allTextContents();
+console.log('1 the sheet asks:',seg.join(' | '),'| default Personal:',await p.locator('[aria-label="Is this category personal or household?"] .btn[aria-pressed=true]').innerText());
 // Household
-await p.locator('[aria-label="Is this activity personal or household?"] .btn',{hasText:'Household'}).click();await p.waitForTimeout(200);
+await p.locator('[aria-label="Is this category personal or household?"] .btn',{hasText:'Household'}).click();await p.waitForTimeout(200);
 await p.fill('#sheetin','Allotment');
-await p.locator('[aria-label="Is this activity personal or household?"] .btn',{hasText:'Personal'}).click();await p.waitForTimeout(200);
+await p.locator('[aria-label="Is this category personal or household?"] .btn',{hasText:'Personal'}).click();await p.waitForTimeout(200);
 console.log('2 the typed name survives switching:',await p.inputValue('#sheetin'));
-await p.locator('[aria-label="Is this activity personal or household?"] .btn',{hasText:'Household'}).click();await p.waitForTimeout(200);
+await p.locator('[aria-label="Is this category personal or household?"] .btn',{hasText:'Household'}).click();await p.waitForTimeout(200);
 await p.locator('button.btn.primary',{hasText:'Create'}).click();await p.waitForTimeout(700);
 let d=await doc();const cat=(d.cats||[]).find(x=>x.n==='Allotment');
 const acts=await p.evaluate(()=>GAGH.S.activities.map(a=>a.id+'='+a.name));
@@ -30,8 +30,8 @@ await p.waitForTimeout(900);d=await doc();const t=d.tasks.find(x=>x.text==='Dig 
 console.log('4 its task reaches the shared list in that area, to me:',!!t&&t.area===(cat&&cat.k)&&t.to===0);
 // Personal
 await p.goto(B+'tasks.html');await p.waitForTimeout(800);
-await p.locator('.navscroll button',{hasText:'Activities'}).first().click();await p.waitForTimeout(300);
-await p.locator('button',{hasText:'New activity'}).first().click();await p.waitForTimeout(300);
+await p.locator('.navscroll button',{hasText:'Categories'}).first().click();await p.waitForTimeout(300);
+await p.locator('button',{hasText:'New category'}).first().click();await p.waitForTimeout(300);
 await p.fill('#sheetin','Conference work');
 await p.locator('button.btn.primary',{hasText:'Create'}).click();await p.waitForTimeout(600);
 d=await doc();const acts2=await p.evaluate(()=>GAGH.S.activities.map(a=>a.id+'='+a.name));
