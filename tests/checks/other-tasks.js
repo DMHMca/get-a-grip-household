@@ -55,6 +55,7 @@ console.log('12 Household button returns to own list:',(await p.locator('h2.titl
 // no code, no button
 await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('household.local.v2'));delete l.code;localStorage.setItem('household.local.v2',JSON.stringify(l));});
 await p.goto(B+'tasks.html');await p.waitForTimeout(800);
-console.log('13 no household code: no Josh button:',!(await p.locator('.sorts .btn',{hasText:'Josh'}).count()));
+console.log('13 no household code: the Josh button is still there, with a note that the phone is not linked:',!!(await p.locator('.sorts .btn',{hasText:'Josh'}).count()));
+await p.locator('.sorts .btn',{hasText:'Josh'}).click();await p.waitForTimeout(400);console.log('   note:',(await p.locator('.list .note').first().innerText()).slice(0,60));
 console.log('errors',JSON.stringify(errs));
 await b.close();})();

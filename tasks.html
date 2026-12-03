@@ -1108,7 +1108,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.42';
+var APP_VERSION='H1.43';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3147,7 +3147,8 @@ function sheetEl(){
         if(!applyFields())return;
         if(!t.top&&topCountMine(t.id)>=3){ui.topMsg='Three tasks are already top priority. Take one off first.';render();return;}
         if(t.top)delete t.top;else t.top=true;t.updated=iso();ui.topMsg='';ui.sheet=null;commit();}},[t.top?'★ Top priority. Tap to remove':'Make this top priority']));
-      if(hhCanOther())hhBtns.push(h('button',{class:'btn',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;hhGive(t.id,1-hhMe());}},['Give to '+HH.NAMES[1-hhMe()]]));
+      if(hhCanOther()){hhBtns.push(h('button',{class:'btn',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;hhGive(t.id,1-hhMe());}},['Give to '+HH.NAMES[1-hhMe()]]));
+        if(!hhLinked())hhBtns.push(h('p',{class:'note',style:'padding:0',text:HH_UNLINKED}));}
     }
     if(ui.topMsg)hhBtns.unshift(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
     inner.push(h('div',{class:'field'},[partOf,h('label',null,['Category',sel]),ti,h('div',{class:'seg',role:'group','aria-label':'Size'},[bSmall,bBig]),subBox||addP,doneBtn].concat(hhBtns,[
@@ -3685,9 +3686,11 @@ function hhGiveAll(actId,toIdx){
 function hhGiveNew(text,size,actId){
   var o=1-hhMe(),d=hhDoc();
   d.tasks.push({id:uid(),text:text,size:size,area:hhAreaOf({activityId:actId}),tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
-  hhPutDoc(d);hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',text);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text;hhSync();render();return true;
+  hhPutDoc(d);hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',text);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text+(hhLinked()?'':'. '+HH_UNLINKED);hhSync();render();return true;
 }
-function hhCanOther(){return !!hhLoc().code&&!hhNoOwner();}
+function hhCanOther(){return !hhNoOwner();}
+function hhLinked(){return !!hhLoc().code;}
+var HH_UNLINKED='This phone is not linked to the household yet, so it will only reach the other phone once you link it (Settings, Link).';
 function otherOn(){try{return LS.getItem('other')==='1';}catch(e){return false;}}
 function otherActive(){return hhCanOther()&&otherOn()&&(ui.view==='big'||ui.view==='small'||ui.view==='master');}
 function oFinished(d,b){if(b.done)return true;var k=d.tasks.filter(function(x){return x.parent===b.id;});return k.length>0&&k.every(function(c){return c.done;});}
@@ -3747,6 +3750,7 @@ function viewOther(){
   var big=open('big'),small=open('small');
   var done=tops.filter(function(t){return t.done;}).sort(function(a,b){return (hhDone(b)||'')<(hhDone(a)||'')?-1:1;});
   var lk=[];
+  if(!hhLinked())lk.push(h('p',{class:'note',style:'font-weight:700;color:var(--accent)',text:HH_UNLINKED}));
   lk.push(h('p',{class:'note',text:nm+'’s household tasks, in '+nm+'’s order. Ticking, moving and adding here change '+nm+'’s list. Personal tasks are private and never shown.'}));
   var inp=h('input',{type:'text',id:'oaddin','aria-label':'Add a task for '+nm,placeholder:'Add a task for '+nm,autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
     oninput:function(e){ui.odraft=e.target.value;},onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();oAdd('small');}}});

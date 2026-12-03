@@ -77,5 +77,11 @@ await p.locator('.row, .arow, [class*=row]',{hasText:'Major bills'}).first().cli
 await p.locator('button',{hasText:'Give everything here to Josh'}).click();await p.waitForTimeout(700);
 d=await doc();console.log('12 whole category given:',d.tasks.find(t=>t.id==='a1').to===1);
 console.log('13 Josh was told (give, add for him, whole category, top priority):',notes.length,'|',notes.map(n=>n.to+':'+n.title+' / '+n.body).join(' ; '));
+// a phone that is NOT linked still offers the choice, with a note
+await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('household.local.v2'));delete l.code;localStorage.setItem('household.local.v2',JSON.stringify(l));});
+await p.goto(B+'tasks.html');await p.waitForTimeout(900);
+await p.locator('.navscroll button',{hasText:'Small'}).first().click();await p.waitForTimeout(300);
+await p.locator('.rowtext',{hasText:'Book the boiler service'}).click();await p.waitForTimeout(300);
+console.log('14 unlinked phone: Give button present:',await p.locator('.sheet button',{hasText:'Give to Josh'}).count(),'| note:',(await p.locator('.sheet .note').last().innerText()).slice(0,50));
 console.log('errors',JSON.stringify(errs));
 await b.close();})();
