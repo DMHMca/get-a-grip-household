@@ -808,7 +808,7 @@ function hhOnly(){return false;}
 function ranked(list){
  var un=list.filter(function(t){return t.r===undefined||t.r===null;}).sort(function(a,b){return (b.n||0)-(a.n||0);});
  var rk=list.filter(function(t){return !(t.r===undefined||t.r===null);}).sort(function(a,b){return a.r-b.r;});
- return un.concat(rk);
+ var all=un.concat(rk);return all.filter(function(t){return t.top&&!t.done;}).concat(all.filter(function(t){return !(t.top&&!t.done);}));
 }
 function colList(i){return ranked(live().filter(function(t){return t.to===i&&!t.done;}));}
 function moveJob(t,i,beforeId){
@@ -957,7 +957,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagh.gag.theme). ---- */
-var APP_VERSION='H1.40';
+var APP_VERSION='H1.41';
 function getTheme(){try{return localStorage.getItem('gagh.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();

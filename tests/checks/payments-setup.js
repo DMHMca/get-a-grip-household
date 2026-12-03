@@ -32,5 +32,5 @@ await p.click('.gpanel [data-act=gclose].on');
 // phone edit sheet
 for(const x of ['Renew Car insurance','Pay TV licence','Pay Car tax','Renew Travel insurance']){await p.locator('article.card',{hasText:x}).locator('[aria-label="Give to Lauren"]').click();await p.waitForTimeout(80);}
 await p.goto(B+'tasks.html');await p.waitForTimeout(1200);
-await p.getByRole('button',{name:'Activities',exact:true}).last().click();await p.waitForTimeout(200);
+await p.getByRole('button',{name:'Categories',exact:true}).last().click();await p.waitForTimeout(200);
 console.log('errors',errs);await b.close();})();

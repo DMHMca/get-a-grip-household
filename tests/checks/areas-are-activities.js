@@ -19,7 +19,7 @@ await p.evaluate(()=>{localStorage.setItem('household.doc.v2',JSON.stringify({ta
 await p.goto(B+'tasks.html');await p.waitForTimeout(1200);
 console.log('activities:',await p.evaluate(()=>GAGH.S.activities.map(a=>a.id+'='+a.name).join(' | ')));
 console.log('where jobs are:',await p.evaluate(()=>GAGH.S.tasks.map(t=>t.text+'→'+t.activityId).join(' | ')));
-await p.getByRole('button',{name:'Activities',exact:true}).last().click();await p.waitForTimeout(300);await p.screenshot({path:'acts.png'});
+await p.getByRole('button',{name:'Categories',exact:true}).last().click();await p.waitForTimeout(300);await p.screenshot({path:'acts.png'});
 // move MOT into Health activity on phone -> area changes in doc
 await p.evaluate(()=>{var t=GAGH.S.tasks.find(x=>x.text==='Book the MOT');t.activityId='hh:health';t.updated=GAGH.iso();GAGH.commit();});await p.waitForTimeout(1200);
 let d=await doc();console.log('MOT area now:',d.tasks.find(t=>t.id==='j1').area);
