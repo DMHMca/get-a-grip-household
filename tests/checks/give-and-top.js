@@ -7,6 +7,7 @@ const B='http://localhost:8765/get-a-grip-household/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:1000}});const p=await c.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 const doc=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('household.doc.v2')));
+const notes=[];await p.route('**/notify/**',r=>{try{notes.push(JSON.parse(r.request().postData()));}catch(e){}r.fulfill({status:200,body:'{}'});});
 await p.goto(B+'?home=1');await p.waitForTimeout(300);
 await p.evaluate(()=>{
   localStorage.setItem('household.local.v2',JSON.stringify({kind:'phone',whoSet:true,me:0,code:'TESTCODE1234'}));
@@ -75,5 +76,6 @@ await p.locator('.navscroll button',{hasText:'Categories'}).first().click();awai
 await p.locator('.row, .arow, [class*=row]',{hasText:'Major bills'}).first().click();await p.waitForTimeout(400);
 await p.locator('button',{hasText:'Give everything here to Josh'}).click();await p.waitForTimeout(700);
 d=await doc();console.log('12 whole category given:',d.tasks.find(t=>t.id==='a1').to===1);
+console.log('13 Josh was told (give, add for him, whole category, top priority):',notes.length,'|',notes.map(n=>n.to+':'+n.title+' / '+n.body).join(' ; '));
 console.log('errors',JSON.stringify(errs));
 await b.close();})();

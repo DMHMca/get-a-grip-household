@@ -195,7 +195,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav{flex:none;position:relative;display:flex;border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
 .navscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
 .navscroll::-webkit-scrollbar{display:none}
-.navscroll button{flex:1 0 70px;height:64px;border:0;border-top:3px solid transparent;background:transparent;font-size:14px;line-height:1.15;color:var(--muted);padding:0 8px;display:flex;align-items:center;justify-content:center;text-align:center}
+.navscroll button{flex:1 0 76px;height:64px;border:0;border-top:3px solid transparent;background:transparent;font-size:13.5px;line-height:1.15;color:var(--muted);padding:0 3px;display:flex;align-items:center;justify-content:center;text-align:center}
 .navscroll button span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .navscroll button[aria-current="page"]{color:var(--accent);font-weight:700;border-top-color:var(--accent);background:var(--tint)}
 .navarrow{flex:none;width:40px;height:64px;border:0;border-top:3px solid transparent;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;padding:0}
@@ -1108,7 +1108,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.41';
+var APP_VERSION='H1.42';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3663,24 +3663,29 @@ function hhAreaList(){
   return out;
 }
 /* give a household task (and its steps) to a person; it leaves this phone's own list if it is no longer mine, and appears on theirs */
+/* tell the other person's phone (if they turned reminders on) that something came their way (H1.42; Worker route /notify) */
+function hhNotify(to,title,body){
+  var code=hhLoc().code;if(!code||(to!==0&&to!==1)||to===hhMe())return;
+  try{fetch(HH.SERVER+'/notify/'+code,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:to,title:String(title).slice(0,80),body:String(body).slice(0,160)}),keepalive:true}).catch(function(){});}catch(e){}
+}
 function hhGive(id,toIdx){
   var d=hhDoc(),t=d.tasks.filter(function(x){return x.id===id;})[0];if(!t||t.parent)return;
   var now=iso(),cnt=d.tasks.filter(function(x){return !x.parent&&x.to===toIdx&&x.top&&!x.done&&x.id!==id;}).length;
   if(t.top&&cnt>=3)delete t.top;
   d.tasks.forEach(function(x){if(x.id===id||x.parent===id){x.to=toIdx;x.updated=now;}});
-  hhPutDoc(d);if(hhPull())commit(true);else render();hhSync();
+  hhPutDoc(d);hhNotify(toIdx,HH.NAMES[hhMe()]+' gave you a task',t.text);if(hhPull())commit(true);else render();hhSync();
 }
 function hhOpenMine(actId){return S.tasks.filter(function(f){return f.activityId===actId&&!f.parent&&!f.done&&!f.nm;}).length;}
 function hhGiveAll(actId,toIdx){
   var area=hhAreaOf({activityId:actId}),d=hhDoc(),now=iso(),n=0;
   d.tasks.forEach(function(x){if(!x.parent&&x.to===1-toIdx&&x.area===area&&!x.done&&!x.nn){x.to=toIdx;x.updated=now;n++;d.tasks.forEach(function(k){if(k.parent===x.id){k.to=toIdx;k.updated=now;}});}});
-  hhPutDoc(d);if(hhPull())commit(true);else render();hhSync();return n;
+  hhPutDoc(d);if(n)hhNotify(toIdx,HH.NAMES[hhMe()]+' gave you '+n+' task'+(n===1?'':'s'),hhAreaName(area));if(hhPull())commit(true);else render();hhSync();return n;
 }
 /* a new task made for the other person, straight into the shared list under a chosen category */
 function hhGiveNew(text,size,actId){
   var o=1-hhMe(),d=hhDoc();
   d.tasks.push({id:uid(),text:text,size:size,area:hhAreaOf({activityId:actId}),tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
-  hhPutDoc(d);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text;hhSync();render();return true;
+  hhPutDoc(d);hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',text);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text;hhSync();render();return true;
 }
 function hhCanOther(){return !!hhLoc().code&&!hhNoOwner();}
 function otherOn(){try{return LS.getItem('other')==='1';}catch(e){return false;}}
@@ -3708,13 +3713,13 @@ function oTop(id){
   var d=hhDoc(),t=d.tasks.filter(function(x){return x.id===id;})[0];if(!t||t.parent)return;
   var n=d.tasks.filter(function(x){return !x.parent&&x.to===t.to&&x.top&&!x.done&&x.id!==id;}).length;
   if(!t.top&&n>=3){ui.omsg='Three of '+HH.NAMES[t.to]+'’s tasks are already top priority. Take one off first.';render();return;}
-  ui.omsg='';if(t.top)delete t.top;else t.top=true;t.updated=iso();oSave(d);
+  ui.omsg='';var on=!t.top;if(t.top)delete t.top;else t.top=true;t.updated=iso();if(on)hhNotify(t.to,HH.NAMES[hhMe()]+' made a task top priority',t.text);oSave(d);
 }
 function oAdd(size){
   var tx=(ui.odraft||'').replace(/\n/g,' ').trim();if(!tx)return;
   var o=1-hhMe(),d=hhDoc();
   d.tasks.push({id:uid(),text:tx,size:size,area:ui.ocat||'wild',tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
-  ui.odraft='';oSave(d);
+  hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',tx);ui.odraft='';oSave(d);
 }
 function me0(){return hhMe();}
 function oRow(d,t,pos,n){

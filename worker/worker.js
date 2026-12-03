@@ -5,6 +5,7 @@
 // POST /sub/<code> {who,sub}     -> this phone wants reminders for person `who` (0 Lauren, 1 Josh)
 // POST /unsub/<code> {endpoint}  -> stop reminders on that phone
 // POST /test/<code> {endpoint}   -> send that phone a test reminder now
+// POST /notify/<code> {to,title,body} -> tell the phones of person `to` something now (a task was given to them, made top priority); the same text twice within a minute is sent once (H1.42)
 // POST /msg {endpoint}           -> the service worker collects the waiting reminder text (then it is deleted)
 // GET/PUT /p/<64 hex>            -> a person's ENCRYPTED personal-task blob {iv,ct}, same version check as /h (H1.15)
 //
@@ -85,7 +86,7 @@ export default {
       if (list.length) await env.HOUSEHOLD.delete(k);
       return j(list);
     }
-    m = path.match(/^\/(sub|unsub|test)\/([A-Z0-9]{12})$/);
+    m = path.match(/^\/(sub|unsub|test|notify)\/([A-Z0-9]{12})$/);
     if (!m) return j({ error: 'not found' }, 404);
     const code = m[2], sk = 'subs:' + code;
     let b; try { b = await body(); } catch (e) { return j({ error: 'bad body' }, 400); }
@@ -103,6 +104,22 @@ export default {
       subs = subs.filter(s => s.endpoint !== (b && b.endpoint));
       await env.HOUSEHOLD.put(sk, JSON.stringify(subs));
       return j({ ok: true });
+    }
+    if (m[1] === 'notify') {
+      const to = b && b.to, title = b && typeof b.title === 'string' ? b.title.slice(0, 80) : '', text = b && typeof b.body === 'string' ? b.body.slice(0, 160) : '';
+      if ((to !== 0 && to !== 1) || !title) return j({ error: 'bad message' }, 400);
+      const dk = 'nd:' + code + ':' + await hash(to + '|' + title + '|' + text);
+      if (await env.HOUSEHOLD.get(dk)) return j({ ok: true, sent: 0, duplicate: true });
+      await env.HOUSEHOLD.put(dk, '1', { expirationTtl: 60 });
+      let keep = subs, sent = 0;
+      for (const s of subs.filter(x => x.who === to)) {
+        await queue(env, s.endpoint, { title, body: text });
+        const r = await push(env, s.endpoint);
+        if (r.ok) sent++;
+        if (r.status === 404 || r.status === 410) keep = keep.filter(x => x.endpoint !== s.endpoint);
+      }
+      if (keep.length !== subs.length) await env.HOUSEHOLD.put(sk, JSON.stringify(keep));
+      return j({ ok: true, sent });
     }
     // test
     const s = subs.find(x => x.endpoint === (b && b.endpoint));
