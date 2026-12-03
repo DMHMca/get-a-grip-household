@@ -35,3 +35,4 @@ new-activity:
 give-and-top:
 build-before-link:
 convert-category:
+tutorial-page:
