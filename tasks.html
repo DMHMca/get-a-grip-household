@@ -795,6 +795,12 @@ function createActivity(name){
   var a={id:uid(),name:name,created:iso(),archived:null,updated:iso()};
   S.activities.push(a);return a;
 }
+/* a new HOUSEHOLD activity is a new custom area (key 'c…') in the shared document's cats, so the planning pages and the other phone get it too */
+function createHHActivity(name){
+  name=(name||'').trim().slice(0,40);if(!name)return null;
+  var d=hhDoc(),k='c'+uid();d.cats.push({k:k,n:name,u:iso()});hhPutDoc(d);
+  var a=act(hhActFor(k));hhSync();return a;
+}
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
 var MAIN={today:1,master:1,small:1,big:1,activities:1};
 function go(view){if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
@@ -1078,7 +1084,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.39';
+var APP_VERSION='H1.40';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2970,12 +2976,17 @@ function sheetEl(){
     inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New activity'})]));
   }else if(s.type==='new'||s.type==='rename'){
     var renaming=s.type==='rename',a=renaming?act(ui.activityId):null;
-    var inp=h('input',{type:'text',id:'sheetin','aria-label':renaming?'Activity name':'New activity name',placeholder:'Activity name',value:renaming&&a?a.name:'',autocomplete:'off',
+    var canHH=!renaming&&!hhNoOwner(),kind=!canHH?'me':(ui.newKind||(getScope()==='hh'?'hh':'me'));
+    var inp=h('input',{type:'text',id:'sheetin','aria-label':renaming?'Activity name':'New activity name',placeholder:'Activity name',value:renaming&&a?a.name:(ui.newName||''),autocomplete:'off',
+      oninput:function(e){if(!renaming)ui.newName=e.target.value;},
       onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();save();}}});
     function save(){
       var v=inp.value.trim();if(!v)return;
       if(renaming){if(a){a.name=v;a.updated=iso();}ui.sheet=null;commit();return;}
-      var n=createActivity(v);if(!n)return;
+      var n=kind==='hh'?createHHActivity(v):createActivity(v);if(!n)return;
+      ui.newName='';ui.newKind=null;
+      /* so the new task or activity does not vanish behind the Household / Personal filter */
+      try{var sc=getScope();if((kind==='hh'&&sc==='me')||(kind==='me'&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
       var mode=ui.afterCreate;ui.afterCreate=null;ui.sheet=null;
       if(mode&&mode.assign){var I=impState();if(mode.assign==='bulk'){I.bulk=n.id;I.items.forEach(function(it){if(!it.dup)it.act=n.id;});}else{I.items.forEach(function(it){if(it.gid===mode.assign)it.act=n.id;});}saveDraft();commit();}
       else if(mode==='pick'){ui.pick=n.id;commit();}
@@ -2983,8 +2994,13 @@ function sheetEl(){
       else{ui.view='activity';ui.activityId=n.id;ui.lastActivityId=n.id;commit();}
     }
     inner.push(h('h2',{text:renaming?'Rename activity':'New activity'}));
+    if(canHH){
+      inner.push(h('div',{class:'sorts',role:'group','aria-label':'Is this activity personal or household?',style:'padding:0 0 6px'},
+        [['me','Personal'],['hh','Household']].map(function(x){return h('button',{class:'btn',type:'button','aria-pressed':kind===x[0]?'true':'false',onclick:function(){ui.newKind=x[0];render();}},[x[1]]);})));
+      inner.push(h('p',{class:'note',style:'padding:0 0 8px',text:kind==='hh'?'Household: shared with '+HH.NAMES[1-hhMe()]+'. It becomes a new area in the household planning too, and its tasks are on the shared list.':'Personal: only on your own devices.'}));
+    }
     inner.push(h('div',{class:'field'},[inp,h('div',{class:'btns'},[
-      h('button',{class:'btn',onclick:closeSheet},['Cancel']),
+      h('button',{class:'btn',onclick:function(){ui.newName='';ui.newKind=null;closeSheet();}},['Cancel']),
       h('button',{class:'btn primary',onclick:save},[renaming?'Save':'Create'])])]));
   }else if(s.type==='edit'){
     var t=task(ui.editId);if(!t)return null;
