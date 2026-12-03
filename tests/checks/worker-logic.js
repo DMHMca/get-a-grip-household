@@ -65,6 +65,17 @@ const fs = require('fs'), os = require('os'), path = require('path'), crypto = r
   check('the push signature verifies', sigOk);
   check('the test reminder text is queued', (await (await call('/msg', { endpoint: epL })).json())[0]?.body === 'Reminders are working on this phone.');
 
+  // notify (H1.42): something was given to Josh
+  pushes.length = 0;
+  const nr = await (await call('/notify/' + code, { to: 1, title: 'Lauren gave you a task', body: 'Sort the loft' })).json();
+  check('a notification goes to the phones of the person it is for', nr.sent === 1 && pushes.length === 1 && pushes[0].u.endsWith('JOSH'));
+  const nj = await (await call('/msg', { endpoint: epJ })).json(), nl = await (await call('/msg', { endpoint: epL })).json();
+  check('Josh gets the text, Lauren gets nothing', nj.length === 1 && nj[0].title === 'Lauren gave you a task' && nj[0].body === 'Sort the loft' && nl.length === 0);
+  check('the same notification twice in a minute is sent once', (await (await call('/notify/' + code, { to: 1, title: 'Lauren gave you a task', body: 'Sort the loft' })).json()).duplicate === true && pushes.length === 1);
+  check('a notification needs a person and a title', (await call('/notify/' + code, { to: 2, title: 'x' })).status === 400 && (await call('/notify/' + code, { to: 0 })).status === 400);
+  check('an unknown household cannot notify', (await call('/notify/ZZZZZZZZZZZZ', { to: 1, title: 'x', body: 'y' })).status === 404);
+  check('long text is cut', (await call('/notify/' + code, { to: 0, title: 'T'.repeat(500), body: 'b'.repeat(900) })).status === 200 && (await (await call('/msg', { endpoint: epL })).json())[0].title.length === 80);
+
   // personal store (H1.15)
   const pid = 'a'.repeat(64), pcall = (m, body, id) => worker.fetch(new Request('https://x/p/' + (id || pid), { method: m, headers: { Origin: 'https://dmhmca.github.io' }, body: body ? JSON.stringify(body) : undefined }), env);
   check('an unknown personal blob is 404', (await pcall('GET')).status === 404);
