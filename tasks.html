@@ -815,6 +815,21 @@ function createHHActivity(name){
   var d=hhDoc(),k='c'+uid();d.cats.push({k:k,n:name,u:iso()});hhPutDoc(d);
   var a=act(hhActFor(k));hhSync();return a;
 }
+/* switch a category between Household and Personal (H1.45). Only THIS person's own tasks in it move: a household category also holds the other
+   person's tasks, which stay with them. To household: a new custom area is shared and this category's tasks go into it (owned by me). To personal:
+   a new private category takes this person's tasks, which leave the household list. */
+function stripEmoji(n){return String(n).replace(/^[^\p{L}\p{N}]+/u,'').trim()||String(n);}
+function convertCategory(actId,toHH){
+  var a=act(actId);if(!a)return null;
+  var mine=S.tasks.filter(function(t){return t.activityId===actId;}),now=iso(),dest;
+  if(toHH){var d=hhDoc(),k='c'+uid();d.cats.push({k:k,n:a.name.slice(0,40),u:now});hhPutDoc(d);dest=act(hhActFor(k));}
+  else dest=createActivity(stripEmoji(a.name));
+  mine.forEach(function(t){t.activityId=dest.id;t.updated=now;});
+  if(toHH)S.activities=S.activities.filter(function(x){return x.id!==actId;});
+  ui.activityId=dest.id;ui.lastActivityId=dest.id;
+  try{var sc=getScope();if((toHH&&sc==='me')||(!toHH&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
+  commit();hhSync();return dest;
+}
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
 var MAIN={today:1,master:1,small:1,big:1,activities:1};
 function go(view){ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
@@ -1036,18 +1051,24 @@ function viewActivity(){
     h('div',{class:'acts'},[
       h('button',{class:'btn',onclick:function(){ui.sheet={type:'rename'};render();}},['Rename']),
       h('button',{class:'btn',onclick:function(){archiveActivity(a.id);}},[svg(ICON.box,20),h('span',{text:'Archive'})])])]);
-  var isHHcat=a.id.indexOf('hh')===0;
-  var giveAll=isHHcat?h('div',{class:'meta',style:'padding-top:0'},[
-      h('span',{class:'count',style:'font-weight:700;color:var(--accent)',text:'🏠 Household'+(hhCanOther()?' · shared with '+HH.NAMES[1-hhMe()]:'')}),
-      hhCanOther()?h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
+  var isHHcat=a.id.indexOf('hh')===0,nOpen=ts.filter(function(t){return !t.done&&!t.parent;}).length;
+  var kindRow=h('div',{class:'meta',style:'padding-top:0'},[
+    h('span',{class:'count',style:'font-weight:700;'+(isHHcat?'color:var(--accent)':''),text:isHHcat?'🏠 Household'+(hhCanOther()?' · shared with '+HH.NAMES[1-hhMe()]:''):'🔒 Personal · only on your devices'}),
+    hhNoOwner()?null:h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
+      var msg=isHHcat
+        ?'Make “'+stripEmoji(a.name)+'” personal? Your '+ts.length+' task'+(ts.length===1?'':'s')+' in it will leave the household list and become private to you. '+(hhCanOther()?HH.NAMES[1-hhMe()]+' keeps any tasks of theirs in it.':'')
+        :'Make “'+a.name+'” a household category? Its '+ts.length+' task'+(ts.length===1?'':'s')+' will go on the household list, with you as their owner'+(hhCanOther()?', and '+HH.NAMES[1-hhMe()]+' will be able to see them':'')+'.';
+      if(confirm(msg))convertCategory(a.id,!isHHcat);}},[isHHcat?'Make personal':'Make household'])].filter(Boolean));
+  var giveAll=(isHHcat&&hhCanOther())?h('div',{class:'meta',style:'padding-top:0'},[
+      h('span',{class:'count',text:'Give your open tasks here to '+HH.NAMES[1-hhMe()]}),
+      h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
         var n=hhOpenMine(a.id);if(!n){alert('There are no open tasks here to give.');return;}
-        if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]]):null].filter(Boolean))
-    :h('div',{class:'meta',style:'padding-top:0'},[h('span',{class:'count',style:'font-weight:700',text:'🔒 Personal · only on your devices'})]);
+        if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]])]):null;
   var openTs=ts.filter(function(t){return !t.done;}),hid=openTs.filter(function(t){return t.nm;}).length;
   var mrow=openTs.length?h('div',{class:'meta',style:'padding-top:0'},[
     h('span',{class:'count',text:hid?hid+' of '+openTs.length+' open hidden from the Small and Master lists':'All open tasks show in the Small and Master lists'}),
     h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){setActivityMaster(a.id,hid===openTs.length);}},[hid===openTs.length?'Show in lists':'Hide from lists'])]):null;
-  var kids=[topbar(),addBox('Add a task to this category','New task in '+a.name,function(txt){return addTask(txt,a.id);},false,a.id),meta,giveAll,mrow,list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
+  var kids=[topbar(),addBox('Add a task to this category','New task in '+a.name,function(txt){return addTask(txt,a.id);},false,a.id),meta,kindRow,giveAll,mrow,list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&lt.activityId===a.id){/* ticked tasks stay visible here, no strip needed */}
   return kids;
@@ -1112,7 +1133,7 @@ function restoreFile(f){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='H1.44';
+var APP_VERSION='H1.45';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}

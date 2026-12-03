@@ -34,3 +34,4 @@ other-tasks:
 new-activity:
 give-and-top:
 build-before-link:
+convert-category:
