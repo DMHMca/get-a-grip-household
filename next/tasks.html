@@ -1211,6 +1211,47 @@ function pcLoadQr(){
   var sc=document.createElement('script');sc.src='vendor/qrcode.js';sc.onload=function(){if(ui.view==='psync')render();};document.head.appendChild(sc);
 }
 function pcReset(){try{localStorage.removeItem('gagn.household.pstat.v1');}catch(e){}}
+/* join with a personal code (typed, scanned or from a link): same rules everywhere */
+function pcJoinCode(v){
+  if(v.length!==16||/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(v)){ui.psErr='A personal code is 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX.';return false;}
+  if(v===hhLoc().code){ui.psErr='That is the household code. Your personal code is a different one, made on your own device.';return false;}
+  hhSetLoc({pcode:v,pjoin:true});ui.psErr='';ui.psShow=false;pcReset();return true;
+}
+/* SCAN A QR CODE with the camera (jsQR, vendor/jsqr.js). The code in the picture is either the whole link (…?pjoin=CODE) or the bare code. */
+var PCS={stream:null,timer:0,starting:false,video:null};
+function pcCodeFromText(t){var m=String(t||'').match(/pjoin=([A-Za-z0-9-]+)/),c=pcNorm(m?m[1]:t);return (c.length===16&&!/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(c))?c:'';}
+function pcDecodeImage(img,w,h){
+  if(typeof jsQR==='undefined')return '';
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
+  var d=cx.getImageData(0,0,w,h),r=jsQR(d.data,w,h,{inversionAttempts:'attemptBoth'});return r?pcCodeFromText(r.data):'';
+}
+function pcLoadJsqr(cb){
+  if(typeof jsQR!=='undefined')return cb(true);
+  var sc=document.createElement('script');sc.src='vendor/jsqr.js';sc.onload=function(){cb(true);};sc.onerror=function(){cb(false);};document.head.appendChild(sc);
+}
+function pcScanStop(){
+  clearInterval(PCS.timer);PCS.timer=0;PCS.starting=false;PCS.video=null;
+  if(PCS.stream){try{PCS.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}PCS.stream=null;}
+}
+function pcScanStart(video,msg){
+  function fail(t){msg.textContent=t;PCS.starting=false;}
+  PCS.video=video;
+  if(PCS.stream){video.srcObject=PCS.stream;video.play().catch(function(){});return;}
+  if(PCS.starting)return;PCS.starting=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail('This browser cannot use the camera here. Type the code instead.');
+  pcLoadJsqr(function(ok){
+    if(!ok)return fail('Could not load the QR reader. Type the code instead.');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(st){
+      if(!(ui.sheet&&ui.sheet.type==='scan')){st.getTracks().forEach(function(t){t.stop();});return;}
+      PCS.starting=false;PCS.stream=st;PCS.video.srcObject=st;PCS.video.play().catch(function(){});
+      PCS.timer=setInterval(function(){
+        var v=PCS.video;if(!v||!v.videoWidth)return;
+        var w=Math.min(v.videoWidth,640),h=Math.round(v.videoHeight*w/v.videoWidth),c=pcDecodeImage(v,w,h);
+        if(c){pcScanStop();if(pcJoinCode(c)){ui.sheet=null;render();pSync();}else{ui.sheet=null;render();}}
+      },250);
+    }).catch(function(e){fail(e&&e.name==='NotAllowedError'?'The camera was not allowed. Allow it in the browser, or type the code instead.':'Could not start the camera. Type the code instead.');});
+  });
+}
 function viewPsync(){
   var l=hhLoc(),parts=[],code=l.pcode;
   parts.push(h('p',{class:'note',role:'status',text:pSummary()}));
@@ -1241,10 +1282,8 @@ function viewPsync(){
     parts.push(h('div',{class:'field'},[h('label',null,['Already have one? Join with it',inp]),
       ui.psErr?h('p',{class:'note',style:'padding:0;font-weight:700',text:ui.psErr}):null,
       h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){
-        var v=pcNorm(inp.value);
-        if(v.length!==16||/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(v)){ui.psErr='A personal code is 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX.';render();return;}
-        if(v===l.code){ui.psErr='That is the household code. Your personal code is a different one, made on your own device.';render();return;}
-        hhSetLoc({pcode:v,pjoin:true});ui.psErr='';ui.psShow=false;pcReset();render();pSync();}},['Join with a personal code'])])].filter(Boolean)));
+        if(pcJoinCode(pcNorm(inp.value))){render();pSync();}else render();}},['Join with a personal code']),
+        h('button',{class:'btn',type:'button',onclick:function(){ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])])].filter(Boolean)));
   }
   return [pageHeader('Personal sync'),h('div',{class:'list'},parts),navBar(null)];
 }
@@ -1354,7 +1393,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.4';
+var APP_VERSION='N0.5';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3574,6 +3613,13 @@ function sheetEl(){
     return editSheet();
   }else if(s.type==='newitem'){
     return newItemSheet();
+  }else if(s.type==='scan'){
+    var vid=h('video',{playsinline:'true',muted:'true',autoplay:'true','aria-label':'Camera view',style:'width:calc(100% - 40px);margin:0 20px;border-radius:12px;background:#000;max-height:50vh'});
+    vid.muted=true;
+    var smsg=h('p',{class:'note',role:'status',text:'Point the camera at the QR code on your other device.'});
+    inner.push(h('h2',{text:'Scan a QR code'}));inner.push(smsg);inner.push(vid);
+    inner.push(h('div',{class:'field'},[h('div',{class:'btns'},[h('button',{class:'btn',type:'button',onclick:function(){pcScanStop();closeSheet();}},['Cancel'])])]));
+    setTimeout(function(){pcScanStart(vid,smsg);},0);
   }else if(s.type==='whose'){
     var meI=hhMe(),curI=otherActive()?1-meI:meI;
     inner.push(h('h2',{text:'Whose lists'}));
@@ -3705,6 +3751,7 @@ function viewBody(){
 }
 function render(){
   ui.dirty=false;
+  if(PCS.stream&&!(ui.sheet&&ui.sheet.type==='scan'))pcScanStop();
   var kids=viewKids();
   var scroller=app.querySelector('.list');var st=scroller?scroller.scrollTop:0;
   var ae=document.activeElement,keep=null;
@@ -4216,7 +4263,7 @@ pStart();
 /* remember that this device was last on Getting a grip */
 hhSetLoc({side:'grip'});
 /* for testing in the browser console and in scripted tests */
-window.GAGH={get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:hhPush};
+window.GAGH={get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:hhPush,pcDecodeImage:pcDecodeImage,pcLoadJsqr:pcLoadJsqr};
 /* the Google Tasks list sync is not part of this app any more */
 try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringify(S));}}catch(e){}
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
