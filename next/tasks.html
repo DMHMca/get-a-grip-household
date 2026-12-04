@@ -1195,6 +1195,57 @@ function footEl(){
     h('button',{onclick:backup},['Download a backup']),' ',
     h('button',{onclick:function(){document.getElementById('restorefile').click();}},['Restore from backup']),file]);
 }
+/* ---------- PERSONAL SYNC, set up inside the app (owner, 4 Dec 2026: needed for daily use, and the planning side's Settings is put away when Shared household is off) ----------
+   Same code, same store key and same engine as the planning side's Settings, Link (pcode / pjoin in household.local.v2): either place can set it up. */
+var PCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function pcNew(){var r=new Uint8Array(16),o='';crypto.getRandomValues(r);for(var i=0;i<16;i++)o+=PCH[r[i]%32];return o;}
+function pcShow(c){return String(c).replace(/(.{4})(?=.)/g,'$1-');}
+function pcNorm(v){return (v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function pcLink(){return new URL('./',location.href).href+'?pjoin='+hhLoc().pcode;}
+function pcQr(text){
+  try{if(typeof qrcode==='undefined')return null;var q=qrcode(0,'M');q.addData(text);q.make();var d=document.createElement('div');d.innerHTML=q.createSvgTag({cellSize:5,margin:3,scalable:true});return d;}catch(e){return null;}
+}
+var pcQrLoading=false;
+function pcLoadQr(){
+  if(typeof qrcode!=='undefined'||pcQrLoading)return;pcQrLoading=true;
+  var sc=document.createElement('script');sc.src='vendor/qrcode.js';sc.onload=function(){if(ui.view==='psync')render();};document.head.appendChild(sc);
+}
+function pcReset(){try{localStorage.removeItem('gagn.household.pstat.v1');}catch(e){}}
+function viewPsync(){
+  var l=hhLoc(),parts=[],code=l.pcode;
+  parts.push(h('p',{class:'note',role:'status',text:pSummary()}));
+  if(code){
+    parts.push(h('p',{class:'note',text:'Personal sync is on. Your own tasks (never the household ones) are kept in step between your own devices. They are scrambled on this device before they leave it, so the store holds only unreadable data.'}));
+    parts.push(h('div',{class:'pad two'},[h('button',{class:'btn',type:'button',onclick:function(){pSync();ui.psMsg='Syncing…';render();setTimeout(function(){ui.psMsg='';if(ui.view==='psync')render();},2500);}},['Sync now']),
+      h('button',{class:'btn',type:'button',onclick:function(){ui.psShow=!ui.psShow;render();}},[ui.psShow?'Hide the code':'Show my personal code'])]));
+    if(ui.psMsg)parts.push(h('p',{class:'note',text:ui.psMsg}));
+    if(ui.psShow){
+      parts.push(h('div',{style:'padding:6px 16px'},[h('div',{class:'note',style:'padding:0 0 4px',text:'Your personal code'}),h('div',{style:'font-size:22px;font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere',text:pcShow(code)})]));
+      parts.push(h('p',{class:'note',text:'To link your other phone or computer, open this app there, choose Personal sync in the three-dot menu, and type this code under “Join with a personal code”, or use the QR code or link below. Keep the code to yourself. If you lose it, the synced copy cannot be recovered (the tasks on each device stay).'}));
+      pcLoadQr();var qr=pcQr(pcLink());
+      parts.push(h('div',{class:'qrwrap',style:'padding:6px 16px'},[qr?h('div',{style:'width:200px;max-width:100%;background:#fff;border-radius:8px;padding:4px','role':'img','aria-label':'QR code for linking another device'},[qr]):h('p',{class:'note',style:'padding:0',text:'The QR code is loading…'})]));
+      parts.push(h('div',{class:'pad two'},[
+        h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();if(navigator.share)navigator.share({title:'Get a grip',text:'Link my personal tasks',url:u}).catch(function(){});else{try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}}},['Share…']),
+        h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}},['Copy the link'])]));
+    }
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn danger',type:'button',onclick:function(){
+      if(!confirm('Turn personal sync off on this device? Your tasks stay here. Your other devices keep their own copies.'))return;
+      hhSetLoc({pcode:'',pjoin:false});ui.psShow=false;pcReset();render();}},['Turn personal sync off'])]));
+  }else{
+    parts.push(h('p',{class:'note',text:'Your tasks live only on this device. To have them on your other phone or computer too, make a personal code here and enter it on your other device. It is your own code, and it scrambles your tasks before they leave the device, so nobody else, including whoever runs the store, can read them. Lose the code and the synced copy cannot be recovered (the tasks on each device stay).'}));
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn primary',type:'button',onclick:function(){hhSetLoc({pcode:pcNew(),pjoin:false});ui.psShow=true;ui.psErr='';pcReset();render();pSync();}},['Create a personal code'])]));
+    var inp=h('input',{type:'text',id:'pjoin','aria-label':'Personal code to join with',autocomplete:'off',autocapitalize:'characters',placeholder:'XXXX-XXXX-XXXX-XXXX',style:'text-transform:uppercase'});
+    parts.push(h('div',{class:'field'},[h('label',null,['Already have one? Join with it',inp]),
+      ui.psErr?h('p',{class:'note',style:'padding:0;font-weight:700',text:ui.psErr}):null,
+      h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){
+        var v=pcNorm(inp.value);
+        if(v.length!==16||/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(v)){ui.psErr='A personal code is 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX.';render();return;}
+        if(v===l.code){ui.psErr='That is the household code. Your personal code is a different one, made on your own device.';render();return;}
+        hhSetLoc({pcode:v,pjoin:true});ui.psErr='';ui.psShow=false;pcReset();render();pSync();}},['Join with a personal code'])])].filter(Boolean)));
+  }
+  return [pageHeader('Personal sync'),h('div',{class:'list'},parts),navBar(null)];
+}
+
 /* ---------- BACKUP AND RESTORE (owner, 4 Dec 2026) ----------
    A backup file is the whole of the person's own task list (the same file the older personal Get a grip writes, so those files restore here too).
    Restore REPLACES the personal tasks but leaves household tasks alone (they belong to the shared list). A copy of what was there is kept first.
@@ -2875,7 +2926,7 @@ function viewSettings(){
   })));
   parts.push(h('h3',{class:'sect',text:'Your tasks'}));
   parts.push(row('Archive',arch===1?'1 archived category':arch+' archived categories',function(){goSub('archive');}));
-  parts.push(row('Personal sync',pSummary(),function(){if(hhLoc().pcode){pSync();}else location.href='./#set-link';}));
+  parts.push(row('Personal sync',pSummary(),function(){goSub('psync');}));
   parts.push(row('Sync',syncSummary(),openSync));
   parts.push(h('h3',{class:'sect',text:'Backup'}));
   parts.push(h('p',{class:'note',text:ui.status==='failed'?'Could not save. Your device storage may be full or blocked.':'Saved on this device only unless you turn on Sync.'}));
@@ -3460,6 +3511,7 @@ function sheetEl(){
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
     /* Google Drive sync is hidden in the household app (owner, 21 Nov 2026: it asks to sign in too often). Personal sync will move to the Cloudflare store instead. */
+    inner.push(line(svg('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>'),'Personal sync',pSummary(),function(){goSub('psync');}));
     inner.push(line(svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),'Backup and restore',bkKeep()?'Automatic: '+bkKeep()+' days':'Automatic backups off',function(){goSub('backup');}));
     inner.push(h('div',{class:'sep'}));
     inner.push(choices('Appearance',[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']],th,function(v){setTheme(v);}));
@@ -3646,7 +3698,7 @@ function viewKids(){
 }
 function viewBody(){
   var v=ui.view;
-  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
+  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
 }
 function render(){
   ui.dirty=false;
