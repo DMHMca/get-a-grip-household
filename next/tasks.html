@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.13';
+var APP_VERSION='N0.14';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3192,12 +3192,18 @@ function newItemSheet(){
   var turn=h('button',{class:'btn',type:'button',onclick:function(){
     var ls=listLines(N.list);if(!ls.length)return;ls.forEach(function(x){N.subs.push(x);});N.list='';render();}},['Turn lines into subtasks']);
   var secList=makeSec('list','Create or paste a list','one per line',h('div',{class:'pbody'},[lb,h('div',{class:'btns'},[turn])]));
-  var subBody=h('div',{class:'pbody'},N.subs.length?N.subs.map(function(x,i){
+  var nsIn=h('input',{type:'text',id:'nisubadd','aria-label':'Add a subtask',placeholder:'Add a subtask',autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',style:'flex:1;min-width:0;min-height:48px',
+    onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();nsAdd();}}});
+  function nsAdd(){var v=nsIn.value.trim();if(!v)return;N.subs.push(v);pinsOpenNext('newsubs');ui.focusSub=true;render();}
+  var nsRow=h('div',{class:'subaddrow',style:'display:flex;gap:10px;align-items:center;padding:2px 0 12px'},[nsIn,h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:nsAdd},['Add'])]);
+  var subBody=h('div',{class:'pbody'},[nsRow].concat(N.subs.length?N.subs.map(function(x,i){
     return h('div',{class:'subrow',style:'display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)'},[
       h('span',{style:'flex:1;overflow-wrap:anywhere',text:x}),
       h('button',{class:'btn',type:'button','aria-label':'Take out: '+x,style:'height:36px;font-size:14px',onclick:function(){N.subs.splice(i,1);render();}},['Take out'])]);
-  }):[h('p',{class:'note',style:'padding:0',text:'None yet.'})]);
+  }):[h('p',{class:'note',style:'padding:0',text:'None yet.'})]));
   var secSubs=makeSec('newsubs','Subtasks',N.subs.length?N.subs.length+' to add':'none yet',subBody);
+  if(N.subs.length||(ui.openSec&&ui.openSec.newsubs)){var sb1=secSubs.el.querySelector('.ab'),m1=secSubs.el.querySelector('.ahm');if(sb1){sb1.hidden=false;m1.setAttribute('aria-expanded','true');}}
+  if(ui.focusSub){ui.focusSub=false;setTimeout(function(){var e=document.getElementById('nisubadd');if(e)e.focus();},0);}
   function cancel(){ui.ni=null;closeSheet();}
   function save(){
     var txt=(N.text||'').trim();if(!txt){ti.focus();return;}
@@ -3871,7 +3877,11 @@ function render(){
   if(PCS.stream&&!(ui.sheet&&ui.sheet.type==='scan'))pcScanStop();
   var kids=viewKids();
   var scroller=app.querySelector('.list');var st=scroller?scroller.scrollTop:0;
-  var ae=document.activeElement,keep=null;
+  var ae=document.activeElement,keep=null,typing=null;
+  /* a redraw (a background sync, an update notice) must never eat what is being typed in a sheet: remember the focused text box and put it back */
+  if(ui.sheet&&ae&&app.contains(ae)&&ae.closest&&ae.closest('.sheet')&&(ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&(ae.type==='text'||ae.type==='')))){
+    typing={k:ae.id||ae.getAttribute('aria-label'),v:ae.value,s:ae.selectionStart,e:ae.selectionEnd,sheet:ui.sheet.type+':'+(ui.editId||'')};
+  }
   if(ae&&app.contains(ae)&&((ae.tagName==='INPUT'&&ae.type==='text')||(ae.tagName==='TEXTAREA'&&ae.id==='addin'))){keep={id:ae.id,label:ae.getAttribute('aria-label'),s:ae.selectionStart,e:ae.selectionEnd};}
   app.replaceChildren.apply(app,kids.concat([sheetEl()].filter(Boolean)));
   var l=app.querySelector('.list');if(l&&ui.view===lastView)l.scrollTop=st;
@@ -3884,7 +3894,17 @@ function render(){
   if(ui.focusHandle){var fh=app.querySelector('[data-handle="'+ui.focusHandle+'"]');if(fh)fh.focus();ui.focusHandle=null;}
   if(ui.sheet&&ui.sheet.type==='bulk'&&!ui.sheet.msg){var bi=document.getElementById('bulkin');if(bi)bi.focus();}
   if(ui.sheet&&ui.sheet.type==='quick'){var qq=document.getElementById('quickin');if(qq)qq.focus();}
-  if(ui.sheet&&(ui.sheet.type==='new'||ui.sheet.type==='rename'||ui.sheet.type==='newitem'||ui.sheet.type==='finish'||ui.sheet.type==='newsmall')){
+  var restored=false;
+  if(typing&&typing.k&&ui.sheet&&typing.sheet===ui.sheet.type+':'+(ui.editId||'')){
+    var tq=null,tl=app.querySelectorAll('.sheet textarea,.sheet input');
+    for(var ti=0;ti<tl.length;ti++){if((tl[ti].id||tl[ti].getAttribute('aria-label'))===typing.k){tq=tl[ti];break;}}
+    if(tq){
+      if(tq.value!==typing.v){tq.value=typing.v;if(tq.tagName==='TEXTAREA'&&typeof grow==='function')grow(tq);}
+      try{tq.focus({preventScroll:true});tq.setSelectionRange(typing.s,typing.e);}catch(x){}
+      restored=true;
+    }
+  }
+  if(!restored&&ui.sheet&&(ui.sheet.type==='new'||ui.sheet.type==='rename'||ui.sheet.type==='newitem'||ui.sheet.type==='finish'||ui.sheet.type==='newsmall')){
     var si=document.getElementById('sheetin');if(si){si.focus();si.select();}
   }
 }
@@ -4380,7 +4400,7 @@ pStart();
 /* remember that this device was last on Getting a grip */
 hhSetLoc({side:'grip'});
 /* for testing in the browser console and in scripted tests */
-window.GAGH={get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:hhPush,pcDecodeImage:pcDecodeImage,pcLoadJsqr:pcLoadJsqr};
+window.GAGH={render:function(){render();},get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:hhPush,pcDecodeImage:pcDecodeImage,pcLoadJsqr:pcLoadJsqr};
 /* the Google Tasks list sync is not part of this app any more */
 try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringify(S));}}catch(e){}
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
