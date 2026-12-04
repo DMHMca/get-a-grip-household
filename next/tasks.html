@@ -70,6 +70,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .menubtn,.plusbtn{flex:none;width:48px;height:48px;border:0;background:none;padding:0;color:var(--text);display:flex;align-items:center;justify-content:center;border-radius:50%}
 .menubtn svg{width:24px;height:24px;fill:currentColor;stroke:none}
 .plusbtn svg{width:26px;height:26px;stroke-width:3.2}
+.menubtn{position:relative}
+.ibdot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .whoseb{flex:none;height:40px;display:flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:0 6px 0 4px}
 .whoseb i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:14px}
 
@@ -967,8 +969,8 @@ function appHeader(){
   }else main.push(h('p',{class:'brand',style:'margin:0 auto 0 0',text:hhOff()?'Getting a grip':'Getting a grip · '+nm}));
   var wb=whoseBtn();if(wb)main.push(wb);
   if(pa)main.push(h('button',{class:'plusbtn','aria-label':PLUS_ARIA[ui.view]||'Add',onclick:pa},[svg('<path d="M12 5v14M5 12h14"/>',26)]));
-  main.push(h('button',{class:'menubtn','aria-label':isPhone?'More: Archive and Settings':'More: Archive and backup',onclick:function(){ui.sheet={type:'menu'};render();}},
-      [svg('<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',24)]));
+  main.push(h('button',{class:'menubtn','aria-label':(isPhone?'More: Archive and Settings':'More: Archive and backup')+(IB.items.length?'. '+IB.items.length+' waiting in the inbox':''),onclick:function(){ui.sheet={type:'menu'};render();}},
+      [svg('<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',24),IB.items.length?h('i',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)));
   var head=h('div',{class:'apphead'},main);
   if(isPhone)return head;
   /* a computer: Home = the start of THIS side (Today); the title says which side you are on and switches to Planning */
@@ -1196,6 +1198,89 @@ function footEl(){
     h('button',{onclick:backup},['Download a backup']),' ',
     h('button',{onclick:function(){document.getElementById('restorefile').click();}},['Restore from backup']),file]);
 }
+/* ---------- INBOX (owner, 4 Dec 2026) ----------
+   A holding list for things sent from elsewhere (mostly "add to inbox" said to Claude, through the Get a grip inbox connector). The Cloudflare worker
+   `gag-inbox` (worker/inbox-worker.js) keeps each item until this app files it or dismisses it. This app only ever READS the waiting items (GET /list) and
+   clears the ones it has dealt with (POST /ack). The secret key is typed in once on each device and kept in this device's storage; it is never sent anywhere but that worker. */
+var IBDEF='https://gag-inbox.dmhmca-apps.workers.dev';
+var IB={items:[],err:'',at:0,busy:false,msg:''};
+function ibKey(){try{return LS.getItem('inbox.key')||'';}catch(e){return '';}}
+function ibBase(){try{return (LS.getItem('inbox.base')||IBDEF).replace(/\/+$/,'');}catch(e){return IBDEF;}}
+/* accepts the bare key or the whole connector address (https://…workers.dev/mcp/<key>) */
+function ibParse(text){
+  var t=String(text||'').trim(),m=t.match(/^(https?:\/\/[^/\s]+)\/mcp\/([^/\s?#]+)/i);
+  if(m){var k=m[2];try{k=decodeURIComponent(k);}catch(e){}return {base:m[1],key:k};}
+  return {base:'',key:t};
+}
+function ibFetch(done){
+  var key=ibKey();if(!key){IB.items=[];if(done)done();return;}
+  IB.busy=true;
+  fetch(ibBase()+'/list',{headers:{Authorization:'Bearer '+key}}).then(function(r){
+    if(r.status===401)throw new Error('The inbox key is not right. Connect it again.');
+    if(!r.ok)throw new Error('The inbox did not answer ('+r.status+').');
+    return r.json();
+  }).then(function(d){IB.items=Array.isArray(d.items)?d.items:[];IB.err='';IB.at=Date.now();})
+  .catch(function(e){IB.err=(e instanceof TypeError)?'Could not reach the inbox. It will try again.':e.message;})
+  .then(function(){IB.busy=false;if(done)done();if(!ui.sheet)softRender();});
+}
+function ibAck(ids,done){
+  var key=ibKey();if(!key||!ids.length)return;
+  IB.items=IB.items.filter(function(x){return ids.indexOf(x.id)<0;});
+  fetch(ibBase()+'/ack',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({ids:ids})})
+    .then(function(r){if(!r.ok)throw new Error('ack');}).catch(function(){IB.err='Could not clear that from the inbox. It may show again.';}).then(function(){if(done)done();ibFetch();});
+}
+function ibConnect(text,cb){
+  var p=ibParse(text);if(!p.key||p.key.length<20){cb('That does not look like the inbox key. Paste the connector address from Claude, or the key itself.');return;}
+  var base=(p.base||IBDEF).replace(/\/+$/,'');
+  fetch(base+'/list',{headers:{Authorization:'Bearer '+p.key}}).then(function(r){
+    if(r.status===401)return cb('That key was not accepted.');
+    if(!r.ok)return cb('The inbox did not answer ('+r.status+').');
+    try{LS.setItem('inbox.key',p.key);LS.setItem('inbox.base',base);}catch(e){}
+    cb('');ibFetch();
+  }).catch(function(){cb('Could not reach the inbox. Check the connection and try again.');});
+}
+/* turn a waiting item into a real task: the New task screen, filled in; saving it clears it from the inbox */
+function ibToTask(it){
+  ui.ni={kind:'small',text:it.title||'',hh:false,who:hhMe(),act:'',subs:(it.subtasks||[]).slice(),list:'',details:it.details||'',ibId:it.id};
+  ui.sheet={type:'newitem'};render();
+}
+function ibWhen(at){try{var d=new Date(at);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function ibSummary(){
+  if(!ibKey())return 'Not set up yet';
+  if(IB.err&&!IB.items.length)return IB.err;
+  return IB.items.length?IB.items.length+' waiting':'Nothing waiting';
+}
+function viewInbox(){
+  var parts=[],key=ibKey();
+  if(!key){
+    parts.push(h('p',{class:'note',text:'Your inbox is a holding list. Things you send to it wait here until you decide what to do with them. Nothing is added to your tasks by itself.'}));
+    var inp=h('input',{type:'text',id:'ibkey','aria-label':'Inbox key or connector address',autocomplete:'off',autocapitalize:'off',placeholder:'Paste the connector address or key'});
+    var err=h('p',{class:'note',role:'status',style:'padding:0;font-weight:700'});
+    parts.push(h('div',{class:'field'},[h('label',null,['Connect this device to your inbox',inp]),err,
+      h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){err.textContent='Checking…';ibConnect(inp.value,function(m){if(m){err.textContent=m;}else{inp.value='';render();}});}},['Connect the inbox'])])]));
+    parts.push(h('p',{class:'note',text:'The address is the one your Claude connector uses (Claude, Settings, Connectors, Get a grip inbox). Paste it here, never into a chat. It is kept on this device only.'}));
+  }else{
+    parts.push(h('div',{class:'pad two'},[h('button',{class:'btn',type:'button',onclick:function(){ibFetch();}},[IB.busy?'Checking…':'Check now']),
+      h('button',{class:'btn',type:'button',onclick:function(){if(confirm('Disconnect this device from the inbox? Items stay in the inbox.')){try{LS.removeItem('inbox.key');}catch(e){}IB.items=[];render();}}},['Disconnect'])]));
+    if(IB.err)parts.push(h('p',{class:'note',role:'status',style:'font-weight:700',text:IB.err}));
+    if(!IB.items.length&&!IB.err)parts.push(h('p',{class:'note',text:'Nothing is waiting.'}));
+    IB.items.forEach(function(it){
+      parts.push(h('div',{class:'ibitem',style:'padding:12px 16px;border-top:1px solid var(--line)'},[
+        h('div',{style:'font-weight:700;font-size:17px;overflow-wrap:anywhere',text:it.title}),
+        it.details?h('div',{class:'note',style:'padding:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere',text:it.details}):null,
+        (it.subtasks&&it.subtasks.length)?h('ol',{style:'margin:6px 0 0;padding-left:22px;font-size:15px'},it.subtasks.map(function(x){return h('li',{text:x});})):null,
+        h('div',{class:'note',style:'padding:6px 0 8px',text:[it.source,ibWhen(it.at)].filter(Boolean).join(' · ')}),
+        h('div',{class:'two'},[h('button',{class:'btn primary',type:'button','aria-label':'Add as a task: '+it.title,onclick:function(){ibToTask(it);}},['Add as a task']),
+          h('button',{class:'btn',type:'button','aria-label':'Dismiss: '+it.title,onclick:function(){if(confirm('Dismiss “'+it.title+'”? It is removed from the inbox.'))ibAck([it.id]);}},['Dismiss'])])].filter(Boolean)));
+    });
+  }
+  parts.push(h('h3',{class:'sect',text:'How the inbox works'}));
+  parts.push(h('p',{class:'note',text:'It is for anything you think of while you are somewhere else, so it does not get lost. You decide later where it goes.'}));
+  parts.push(h('p',{class:'note',text:'To put something in: in any Claude chat where the Get a grip inbox connector is switched on, say “add to inbox” and what it is. Claude shows you the wording, with any steps, and asks before adding it.'}));
+  parts.push(h('p',{class:'note',text:'To deal with it: open Inbox here. Add as a task opens the New task screen with the wording filled in, so you can choose the category and whether it is big or small. Dismiss removes it.'}));
+  return [pageHeader('Inbox'),h('div',{class:'list'},parts),navBar(null)];
+}
+
 /* ---------- PERSONAL SYNC, set up inside the app (owner, 4 Dec 2026: needed for daily use, and the planning side's Settings is put away when Shared household is off) ----------
    Same code, same store key and same engine as the planning side's Settings, Link (pcode / pjoin in household.local.v2): either place can set it up. */
 var PCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1399,7 +1484,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.10';
+var APP_VERSION='N0.11';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3092,6 +3177,10 @@ function openNew(kind,actId){
 function newItemSheet(){
   var N=ui.ni;if(!N)return null;
   var big=N.kind==='big';
+  var bS=h('button',{class:'sb',type:'button','aria-pressed':big?'false':'true',onclick:function(){N.kind='small';render();}},[house(false),'Small']),bB=h('button',{class:'sb',type:'button','aria-pressed':big?'true':'false',onclick:function(){N.kind='big';render();}},[house(true),'Big']);
+  var sizeRow=h('div',{class:'ww',style:'padding-bottom:0'},[h('div',{class:'seg segj',role:'group','aria-label':'Size',style:'max-width:240px'},[bS,bB])]);
+  var dt=h('textarea',{id:'nidetails','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',style:'min-height:80px;resize:none',autocapitalize:'sentences',oninput:function(e){N.details=e.target.value;}});dt.value=N.details||'';
+  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[dt]),true);
   var ti=h('textarea',{rows:'1',class:'btt',id:'sheetin','aria-label':big?'New big task':'New small task',placeholder:'What needs doing?',autocomplete:'off',autocapitalize:'sentences',
     oninput:function(e){N.text=e.target.value.replace(/\n/g,' ');grow(e.target);}});
   ti.value=N.text;setTimeout(function(){grow(ti);},0);
@@ -3115,11 +3204,12 @@ function newItemSheet(){
     if(N.hh&&hhCanOther()&&N.who!==hhMe()){hhGiveNew(txt,big?'big':'small',actId,subs);ui.ni=null;ui.sheet=null;render();return;}
     var id=uid(),n={id:id,text:txt,activityId:actId,created:iso(),done:null,updated:iso()};
     if(big)n.size='big';
+    if((N.details||'').trim())n.notes=N.details.trim();
     S.tasks.unshift(n);subs.forEach(function(x){addSub(id,x);});
-    ui.ni=null;ui.sheet=null;commit();
+    var ibId=N.ibId;ui.ni=null;ui.sheet=null;commit();if(ibId)ibAck([ibId]);
   }
   return fullSheet(big?'New big task':'New small task',cancel,'Save',save,
-    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),ww,secList.el,secSubs.el]);
+    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),sizeRow,ww,secList.el,secSubs.el,secDet.el]);
 }
 
 /* EDIT task: one layout for a big task, a small task and a subtask */
@@ -3573,6 +3663,7 @@ function sheetEl(){
         if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?')){ui.sheet=null;hhGiveAll(ca.id,1-hhMe());}}));
     }
     if(pg||ca)inner.push(h('div',{class:'sep'}));
+    inner.push(line(svg('<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'),'Inbox',ibSummary(),function(){goSub('inbox');ibFetch();}));
     inner.push(line(svg(ICON.right),'Planning','Brainstorm, regular payments, share out',function(){location.href='./?home=1';}));
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
@@ -3771,7 +3862,7 @@ function viewKids(){
 }
 function viewBody(){
   var v=ui.view;
-  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
+  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='inbox'?viewInbox():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
 }
 function render(){
   ui.dirty=false;
@@ -4292,7 +4383,8 @@ window.GAGH={get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:h
 try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringify(S));}}catch(e){}
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
 render();
-setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(autoBackup,1500);});
+setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(autoBackup,1500);ibFetch();}});
+setTimeout(ibFetch,1200);setInterval(function(){if(document.visibilityState==='visible'&&ibKey())ibFetch();},300000);
 (function(){
   var c=cfg(),d=dcfg(),hadCid=d.cid;
   if(checkSignIn()||d.cid!==hadCid)commit(true);
