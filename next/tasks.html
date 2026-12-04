@@ -87,9 +87,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ffoot .btn{width:100%;border-radius:22px;min-height:44px;height:auto;line-height:1.2;font-size:14px;padding:0 8px}
 .band{margin:0 16px 8px;padding:12px 14px;border-radius:12px;background:var(--surface);border-left:5px solid var(--small)}
 .band.big{border-left-color:var(--big)}
+.band textarea:focus{border-color:var(--accent)!important}
+.band textarea::placeholder{font-weight:400;color:var(--muted)}
 .band .bl{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--small-edge)}
 .band.big .bl{color:var(--big)}
-.band textarea{outline:0;box-shadow:none;padding:0!important;min-height:0!important;width:100%;border:0!important;background:transparent;padding:0;font:inherit;font-size:21px;font-weight:700;line-height:1.25;resize:none;color:var(--text);min-height:0;height:auto;overflow:hidden}
+.band textarea{outline:0;box-shadow:none;padding:10px 12px!important;min-height:52px!important;width:100%;border:1.5px solid var(--border)!important;border-radius:10px;background:var(--bg);margin-top:2px;font:inherit;font-size:20px;font-weight:700;line-height:1.25;resize:none;color:var(--text);height:auto;overflow:hidden}
 .partof{margin:0 16px 8px;display:flex;align-items:center;gap:6px;min-height:36px;border:0;background:none;padding:0;font-size:14px;font-weight:700;color:var(--accent);text-align:left}
 .ww{padding:0 16px 10px}
 .wwrow{display:flex;gap:8px}
@@ -1085,7 +1087,7 @@ function taskRow(t,showAct,opts){
 }
 
 /* a text box that grows to show everything typed in it */
-function grow(el){el.style.height='auto';el.style.height=Math.max(el.scrollHeight+(el.offsetHeight-el.clientHeight),el.classList.contains('btt')?28:el.classList.contains('tt')?52:48)+'px';}
+function grow(el){el.style.height='auto';el.style.height=Math.max(el.scrollHeight+(el.offsetHeight-el.clientHeight),el.classList.contains('btt')?56:el.classList.contains('tt')?52:48)+'px';}
 function addBox(placeholder,aria,onAdd,withPicker,actId){
   var input=h('textarea',{rows:'1',id:'addin','aria-label':aria,placeholder:placeholder,autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
     oninput:function(e){ui.draft=e.target.value.replace(/\n/g,' ');grow(e.target);},
@@ -1484,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.12';
+var APP_VERSION='N0.13';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3180,7 +3182,7 @@ function newItemSheet(){
   var bS=h('button',{class:'sb',type:'button','aria-pressed':big?'false':'true',onclick:function(){N.kind='small';render();}},[house(false),'Small']),bB=h('button',{class:'sb',type:'button','aria-pressed':big?'true':'false',onclick:function(){N.kind='big';render();}},[house(true),'Big']);
   var sizeRow=h('div',{class:'ww',style:'padding-bottom:0'},[h('div',{class:'seg segj',role:'group','aria-label':'Size',style:'max-width:240px'},[bS,bB])]);
   var dt=h('textarea',{id:'nidetails','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',style:'min-height:80px;resize:none',autocapitalize:'sentences',oninput:function(e){N.details=e.target.value;}});dt.value=N.details||'';
-  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[dt]),true);
+  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[dt]));
   var ti=h('textarea',{rows:'1',class:'btt',id:'sheetin','aria-label':big?'New big task':'New small task',placeholder:'What needs doing?',autocomplete:'off',autocapitalize:'sentences',
     oninput:function(e){N.text=e.target.value.replace(/\n/g,' ');grow(e.target);}});
   ti.value=N.text;setTimeout(function(){grow(ti);},0);
@@ -3306,7 +3308,7 @@ function editSheet(){
   var wsum=waitLabel(t)||'Not waiting';
   var secWait=wBtn?makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[wBtn])):null;
   /* Details: always open */
-  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]),true);
+  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]));
   /* Time and equipment */
   var secTime=makeSec('time','Time and equipment',tagText(t)||'not set',h('div',{class:'pbody',style:'display:flex;gap:14px'},[durRadio.el,devRadio.el]));
   /* Set up: the once-only choices */
