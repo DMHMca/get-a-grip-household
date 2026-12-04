@@ -55,7 +55,7 @@ await H.expand(p);console.log('phone options for personal task:',(await p.locato
 await p.getByRole('button',{name:'Cancel',exact:true}).click();await p.waitForTimeout(200);
 // phone rule 6: Fix the tap (small with subtasks) into bathroom
 await p.locator('.list').getByText('Fix the tap',{exact:true}).first().click();await p.waitForTimeout(300);
-await p.selectOption('select[aria-label="Move its subtasks into a big task"]',{label:'Redo the bathroom'});await p.waitForTimeout(1500);
+await H.expand(p);await p.selectOption('select[aria-label="Move its subtasks into a big task"]',{label:'Redo the bathroom'});await p.waitForTimeout(1500);
 d=await doc();console.log('phone rule 6: tap gone:',!by('sm'),' bathroom steps:',d.tasks.filter(t=>t.parent==='big1').map(t=>t.text).join(', '));
 console.log('personal leaked?',JSON.stringify(d).includes('PERSONAL')||JSON.stringify(d).includes('Personal small'));
 console.log('errors',errs);await b.close();})();
