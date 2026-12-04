@@ -33,6 +33,7 @@ David builds small, practical phone-first web apps (installable PWAs, Android/Pi
 10. **Test with realistic volume.** Check every screen with several items, long names and the busiest case, not just one tidy example.
 11. **No feature that is useless to most users.** Prefer a general capability (backup and restore, with automatic daily backups) over a one-off button for a single migration.
 12. **Theme:** respect the phone's light/dark setting; one accent colour; readable type (Atkinson Hyperlegible works well); touch targets at least 44 px.
+13. **Material 3 underneath.** Use Material 3 as the foundation for every screen (see the separate `material-web-design` skill for colour roles, type, components, adaptive layout and web best practice). These rules are David's own taste on top of it, and win where they differ.
 
 ## Reviewing designs with David
 
