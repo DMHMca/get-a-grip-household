@@ -43,6 +43,13 @@ David builds small, practical phone-first web apps (installable PWAs, Android/Pi
 - When a comment is dealt with, empty the box for his next comment and fold the old comment and your reply away underneath it.
 - Offer alternatives only when asked, side by side and clearly labelled. Remove rejected versions when he asks.
 - Each change is described in one short note beside its screen.
+- Give every screen a "Looks right" tick he can press. A ticked screen stays ticked until that screen changes, then its tick is cleared. At any time he can ask which screens he has approved and which have open comments, so keep that list ready.
+- How it is built (this worked well): one published page that holds the screens as pictures in one column, with a comment box under each, a tick under each, and a small saved record (comments, history of dealt-with comments with the reply, approvals) kept with the page, so nothing depends on the host's own comment buttons (those did not reach Claude). Check the saved comments each time he says he has commented; he often comments on several screens at once. Never move him to a different layout or link mid-review.
+- Before redrawing screens after a batch of comments, read them all, say back in a few lines what you will change, and wait for his answer when a comment is unclear or two comments pull in different directions.
+
+## Reporting a fix
+
+When something he reported is fixed, say so in a line or two and tell him how to get it (for example: open the three dots, choose Check for a new version, reopen, it should say the new version number). Do not explain the cause at length unless he asks. Answer any question he asks before carrying on with the work. Say plainly what was and was not tested, but briefly. If a fix needs a decision from him, ask one short question, not several.
 
 ## Building and testing a phone PWA
 
