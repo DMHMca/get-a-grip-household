@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .title{flex:1;margin:0;font-size:20px;font-weight:700}
 .tools{flex:none;display:flex;gap:6px}
 .apphead{flex:none;display:flex;align-items:center;gap:4px;padding:6px 4px 0 16px;min-height:60px}
-.apphead.row2{padding-top:0;min-height:56px}
+.headrow{flex:none;display:flex;align-items:center;gap:4px;padding:0 4px 0 16px;min-height:52px}
 .apphead + .topbar{padding-top:2px}
 .brand{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:.02em;color:var(--accent)}
 .htitle{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
@@ -974,7 +974,7 @@ function appHeader(){
   kids.push(h('button',{class:'brand',type:'button','aria-label':'Home: back to Today',style:pillCss,onclick:function(){go('today');}},['⌂ Home']));
   kids.push(h('a',{class:'brand',href:'help.html#h-day','aria-label':'Help',style:pillCss},['? Help']));
   kids.push(h('a',{class:'brand',href:'./?side=plan','aria-label':'Switch to Planning',title:'Switch to Planning',style:'margin:0 8px 0 auto;padding-left:12px;text-decoration:none;color:inherit;white-space:nowrap'},[h('b',{style:'color:var(--accent)',text:'Getting a grip · '+nm}),' ⇄ Planning']));
-  return h('div',null,[h('div',{class:'apphead row2'},kids),head]);
+  return h('div',null,[h('div',{class:'headrow'},kids),head]);
 }
 function titleBar(title,tools){return null;} /* the title now lives in the top bar (appHeader) */
 

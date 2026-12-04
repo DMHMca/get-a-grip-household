@@ -3,6 +3,7 @@
 // Run through tests/run.sh (it serves the repository at http://localhost:8765/get-a-grip-household/next/ and passes a sample data file where one is named).
 // Data file: tests/data/recurring.md (made fresh, with dates relative to today, by tests/data/make.js)
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 const store={};
@@ -29,7 +30,7 @@ await L.goto(B+'tasks.html');await L.waitForTimeout(2000);
 console.log('Lauren My day job:',await L.evaluate(()=>{var t=GAGH.S.tasks.find(x=>x.text==='Pay TV licence');return t&&(t.due+' '+t.rep+' '+t.activityId);}));
 await L.getByRole('button',{name:'Small',exact:true}).last().click();await L.waitForTimeout(300);
 await L.locator('.list').getByText('Pay TV licence',{exact:true}).click();await L.waitForTimeout(300);
-console.log('phone repeat select shows:',await L.locator('select[aria-label=Repeats] option:checked').textContent());
+await H.expand(L);console.log('phone repeat select shows:',await L.locator('select[aria-label=Repeats] option:checked').textContent());
 await L.selectOption('select[aria-label=Repeats]','month');await L.waitForTimeout(200);await L.getByRole('button',{name:'Save',exact:true}).click();await L.waitForTimeout(500);
 await L.evaluate(()=>{var t=GAGH.S.tasks.find(x=>x.text==='Pay TV licence');t.done=GAGH.iso();t.updated=GAGH.iso();GAGH.commit();});await L.waitForTimeout(3000);
 const d=store[code].doc;console.log('after tick, copies in store:',d.tasks.filter(t=>t.text==='Pay TV licence').map(t=>(t.done?'done ':'open ')+t.due+' '+t.rep).join(', '));

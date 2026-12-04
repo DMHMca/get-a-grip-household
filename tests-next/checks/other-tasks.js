@@ -3,6 +3,7 @@
 // order, with a Waiting marker, finished tasks in view, and lets you tick, move up and down, and add. It never shows their personal tasks, and nothing
 // personal reaches the shared list.
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:900}});const p=await c.newPage();
@@ -23,7 +24,7 @@ await p.evaluate((x)=>{
 await p.goto(B+'tasks.html');await p.waitForTimeout(1200);
 const btns=await p.locator('.sorts .btn').allTextContents();
 console.log('1 fourth button names Josh:',btns.join(' | '));
-await p.locator('.sorts .btn',{hasText:'Josh'}).click();await p.waitForTimeout(500);
+await H.toJosh(p);await p.waitForTimeout(500);
 const txt=(await p.locator('.list').innerText());
 console.log('2 shows Josh\'s tasks, not Lauren\'s:',['Redo the bathroom','Plan the Scotland trip','Fix the dripping tap','Book the dentist'].every(x=>txt.includes(x)),'| Lauren\'s hidden:',!txt.includes('Pay the house insurance'));
 console.log('3 waiting markers:',await p.locator('.owait').count(),'|',(await p.locator('.owait').allTextContents()).join(' ; '));
@@ -51,11 +52,11 @@ await p.waitForTimeout(800);d=await doc();
 console.log('11 personal task never in the shared list:',!d.tasks.some(t=>/Private conference/.test(t.text)),'| not shown on Josh\'s screen:',!(await p.locator('.list').innerText()).includes('Private conference'));
 // back to Household
 await p.locator('.sorts .btn',{hasText:'Household'}).click();await p.waitForTimeout(400);
-console.log('12 Household button returns to own list:',(await p.locator('h2.title').first().innerText()).trim(),'| Josh\'s hidden:',!(await p.locator('body').innerText()).includes('Plan the Scotland trip'));
+console.log('12 Household button returns to own list:',(await p.locator('h1.htitle').first().innerText()).trim(),'| Josh\'s hidden:',!(await p.locator('body').innerText()).includes('Plan the Scotland trip'));
 // no code, no button
 await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('gagn.household.local.v2'));delete l.code;localStorage.setItem('gagn.household.local.v2',JSON.stringify(l));});
 await p.goto(B+'tasks.html');await p.waitForTimeout(800);
-console.log('13 no household code: the Josh button is still there, with a note that the phone is not linked:',!!(await p.locator('.sorts .btn',{hasText:'Josh'}).count()));
-await p.locator('.sorts .btn',{hasText:'Josh'}).click();await p.waitForTimeout(400);console.log('   note:',(await p.locator('.list .note').first().innerText()).slice(0,60));
+console.log('13 no household code: the Josh button is still there, with a note that the phone is not linked:',!!(await p.locator('.whoseb').count()));
+await H.toJosh(p);await p.waitForTimeout(400);console.log('   note:',(await p.locator('.list .note').first().innerText()).slice(0,60));
 console.log('errors',JSON.stringify(errs));
 await b.close();})();
