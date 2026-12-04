@@ -17,7 +17,7 @@ await p.goto(B+'tasks.html');await p.waitForTimeout(1000);
 await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.waitForTimeout(300);
 const order=await p.locator('.list').textContent();console.log('Small list order starts:',order.slice(0,60));
 await p.locator('.list').getByText('Renew the car insurance',{exact:true}).click();await p.waitForTimeout(400);
-await H.expand(p);console.log('date hidden until asked:',await p.locator('input[type=date]').count()===0);await p.getByRole('button',{name:'Add a date'}).click();const due=p.locator('input[type=date]');console.log('due field on household job:',await due.count());
+await H.expand(p);console.log('date hidden until asked:',await p.locator('input[aria-label="Due date"]').count()===0);await p.getByRole('button',{name:'Add a date'}).click();const due=p.locator('input[aria-label="Due date"]');console.log('due field on household job:',await due.count());
 const d5=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
 await due.fill(d5);await due.dispatchEvent('change');await p.selectOption('select[aria-label=Repeats]','year');await p.waitForTimeout(200);
 await p.screenshot({path:'edit.png'});
@@ -39,7 +39,7 @@ await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.wai
 await p.getByRole('button',{name:'Personal',exact:true}).first().click();
 await H.addTask(p,'Ring mum');
 await p.locator('.list').getByText('Ring mum',{exact:true}).click();await p.waitForTimeout(300);
-await H.expand(p);console.log('due field on personal task (hidden until Add a date):',await p.locator('input[type=date]').count());
+await H.expand(p);console.log('due field on personal task (hidden until Add a date):',await p.locator('input[aria-label="Due date"]').count());
 // Sharing tab reminders card
 await c.grantPermissions(['notifications']);
 await p.goto(B+'?home=1');await p.waitForTimeout(400);await p.evaluate(()=>{var l=JSON.parse(localStorage.getItem('gagn.household.local.v2'));l.code='ABCDEFGH2345';localStorage.setItem('gagn.household.local.v2',JSON.stringify(l));});
