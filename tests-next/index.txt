@@ -44,3 +44,4 @@ psync-scan:
 colour-bars:
 pwa-files:
 inbox:
+subtask-add-top:
