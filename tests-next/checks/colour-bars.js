@@ -13,10 +13,11 @@ console.log('1b fourteen colours offered, including pink and light blue:',await 
 await p.locator('.swatch[aria-label="Light blue"]').click();await p.waitForTimeout(200);
 console.log('2 colour alone leaves the bars plain:',await metas());
 await p.getByRole('group',{name:'Top and bottom of the screen'}).getByRole('button',{name:'Coloured'}).click();await p.waitForTimeout(300);
-console.log('3 Coloured takes the chosen colour:',await metas());
+console.log('3 Coloured takes the chosen colour:',await metas(),'| page edges:',await p.evaluate(()=>document.documentElement.style.backgroundColor));
+console.log('3b swatch shows the real colour:',await p.locator('.swatch[aria-label="Light blue"]').evaluate(e=>getComputedStyle(e).backgroundColor),'| the colour used inside the app:',await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()));
 await p.reload();await p.waitForTimeout(1200);
 console.log('4 remembered after a reload:',await metas());
 await p.locator('.menubtn').click();await p.waitForTimeout(200);
 await p.getByRole('group',{name:'Top and bottom of the screen'}).getByRole('button',{name:'Plain'}).click();await p.waitForTimeout(300);
-console.log('5 Plain again:',await metas());
+console.log('5 Plain again:',await metas(),'| page edges:',JSON.stringify(await p.evaluate(()=>document.documentElement.style.backgroundColor)));
 console.log('errors',JSON.stringify(errs));await b.close();})();
