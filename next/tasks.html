@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.14';
+var APP_VERSION='N0.15';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2602,10 +2602,8 @@ function refreshDay(pl){
   if(JSON.stringify(pl.items)!==beforeJson||cleared){pl.updated=iso();commit();}else render();
 }
 /* a brand-new small task typed on Today: top of the Small list, front of the day; if that makes seven still to do, the last one moves out of the day */
-function addNewSmall(text,activityId){
-  var n={id:uid(),text:text,activityId:activityId||null,created:iso(),done:null,updated:iso()};
-  S.tasks.unshift(n);
-  var pl=planFor(todayKey()),note='Added “'+text+'” to your day.';
+function addToDay(n){
+  var pl=planFor(todayKey()),note='Added “'+n.text+'” to your day.';
   if(pl){
     var ni=mkItem('little',n.id);if(ni)ni.hp=true;pl.items.unshift(ni);
     var opens=openLit(pl);
@@ -2618,11 +2616,14 @@ function addNewSmall(text,activityId){
   }
   ui.refreshNote=note;
   setTimeout(function(){if(ui.refreshNote===note){ui.refreshNote='';if(!ui.sheet&&ui.view==='today')render();}},6000);
-  commit();
+}
+function addNewSmall(text,activityId){
+  var n={id:uid(),text:text,activityId:activityId||null,created:iso(),done:null,updated:iso()};
+  S.tasks.unshift(n);addToDay(n);commit();
 }
 function newSmallLink(){
   return h('div',{style:'padding:6px 0 0'},[h('button',{style:'background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;font-size:13px',
-    onclick:function(){ui.sheet={type:'newsmall'};render();}},['Add a new small task'])]);
+    onclick:function(){openNew('small',null,{toDay:true});}},['Add a new small task'])]);
 }
 function viewToday(){
   var key=todayKey();
@@ -3170,10 +3171,10 @@ function fullSheet(title,onCancel,saveLabel,onSave,bodyKids,footKids){
 function bandEl(label,cls,input){return h('div',{class:'band '+cls},[h('p',{class:'bl',text:label}),input]);}
 
 /* NEW big / small task: a full screen with the same layout as Edit task; Save at the top */
-function openNew(kind,actId){
+function openNew(kind,actId,opts){
   var hh0=actId?String(actId).indexOf('hh')===0:getScope()==='hh';
   if(hhNoOwner())hh0=false;
-  ui.ni={kind:kind,text:'',hh:hh0,who:(hh0&&ui.forOther&&hhCanOther())?1-hhMe():hhMe(),act:actId||(hh0?'hh:wild':''),subs:[],list:''};
+  ui.ni={kind:kind,text:'',hh:hh0,who:(hh0&&ui.forOther&&hhCanOther())?1-hhMe():hhMe(),act:actId||(hh0?'hh:wild':''),subs:[],list:'',toDay:!!(opts&&opts.toDay)};
   ui.sheet={type:'newitem'};render();
 }
 function newItemSheet(){
@@ -3214,10 +3215,11 @@ function newItemSheet(){
     if(big)n.size='big';
     if((N.details||'').trim())n.notes=N.details.trim();
     S.tasks.unshift(n);subs.forEach(function(x){addSub(id,x);});
+    if(N.toDay&&!big)addToDay(n);
     var ibId=N.ibId;ui.ni=null;ui.sheet=null;commit();if(ibId)ibAck([ibId]);
   }
   return fullSheet(big?'New big task':'New small task',cancel,'Save',save,
-    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),sizeRow,ww,secList.el,secSubs.el,secDet.el]);
+    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),sizeRow,N.toDay&&!big?h('p',{class:'note',style:'padding:8px 16px 0',text:'It goes to the top of your Small list and to the front of today. If you already have six small ones still to do, the last one moves out of the day (it stays in your Small list).'}):null,ww,secList.el,secSubs.el,secDet.el].filter(Boolean));
 }
 
 /* EDIT task: one layout for a big task, a small task and a subtask */

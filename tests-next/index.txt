@@ -47,3 +47,4 @@ inbox:
 subtask-add-top:
 new-task-screen:
 typing-survives-redraw:
+today-new-small:
