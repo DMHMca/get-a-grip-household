@@ -41,3 +41,4 @@ shared-household-off:
 psync-in-app:
 solo-link:
 psync-scan:
+colour-bars:

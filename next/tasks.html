@@ -1399,7 +1399,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.7';
+var APP_VERSION='N0.8';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2900,20 +2900,37 @@ function applyTheme(){
 }
 function setTheme(t){try{LS.setItem('gag.theme',t);}catch(e){}applyTheme();render();}
 applyTheme();
-/* COLOUR CHOICE (owner, 4 Dec 2026): ten softer colours, none red or green; stored per device. Big (blue) and small (amber) never change. */
+/* COLOUR CHOICE (owner, 4 Dec 2026): fourteen softer colours (lilac, pink, light blue and so on; no red or green); stored per device. Big (blue) and small (amber) never change. */
 var COLOURS=[['plum','Plum','#5B3A7A','#ECE5F2','#C3A5E6','#2E2638'],['indigo','Indigo','#3F4A8A','#E6E8F6','#AEB6F0','#262A3E'],
   ['blue','Blue','#1F5A9E','#E3EDF8','#9CC4F0','#1F2C3A'],['sky','Sky','#1F6F8F','#E1F0F6','#8CCDE6','#1D3038'],
   ['slate','Slate','#475569','#E8ECF1','#B4C0CF','#262C33'],['graphite','Graphite','#3F3F46','#EAEAEC','#C4C4CC','#2B2B2F'],
   ['amber','Amber','#8A5A00','#F8EBD0','#F0C060','#3A2E14'],['brown','Brown','#6B4A3A','#F1E7E2','#D6B3A0','#35291F'],
-  ['lilac','Lilac','#7A5FA8','#EFE9F7','#CDB8EE','#2F2740'],['mauve','Mauve','#8A4A72','#F5E6EF','#E0A8CC','#3A2433']];
+  ['lilac','Lilac','#7A5FA8','#EFE9F7','#CDB8EE','#2F2740'],['mauve','Mauve','#8A4A72','#F5E6EF','#E0A8CC','#3A2433'],
+  ['pink','Pink','#B0457A','#F8E5EF','#EFA6C9','#3A2430'],['orchid','Orchid','#9C4FA3','#F4E6F5','#D9A3DF','#35243A'],
+  ['lightblue','Light blue','#2E75B6','#E3EEF8','#9CC6EE','#1E2C3A'],['periwinkle','Periwinkle','#5B6FC9','#E8EBFA','#B4BEF2','#25283E']];
 function getColour(){try{var v=LS.getItem('gag.accent')||'plum';return COLOURS.some(function(c){return c[0]===v;})?v:'plum';}catch(e){return 'plum';}}
 function applyColour(){
   var c=COLOURS.filter(function(x){return x[0]===getColour();})[0],el=document.getElementById('accentcss');
   if(!el){el=document.createElement('style');el.id='accentcss';document.head.appendChild(el);}
   el.textContent=c[0]==='plum'?'':':root{--accent:'+c[2]+';--tint:'+c[3]+'}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:'+c[4]+';--tint:'+c[5]+'}}:root[data-theme="dark"]{--accent:'+c[4]+';--tint:'+c[5]+'}';
 }
-function setColour(v){try{LS.setItem('gag.accent',v);}catch(e){}applyColour();render();}
-applyColour();
+function getBars(){try{return LS.getItem('gag.bars')==='1';}catch(e){return false;}}
+/* the phone's top (status) bar and bottom (navigation) bar take the page's theme-colour; by default they match the app's own background */
+function applyBars(){
+  var c=COLOURS.filter(function(x){return x[0]===getColour();})[0],on=getBars();
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'),function(m){
+    var dark=(m.getAttribute('media')||'').indexOf('dark')>-1;
+    m.setAttribute('content',on?c[2]:(dark?'#15191A':'#F3F4F2'));
+  });
+}
+function setBars(v){try{LS.setItem('gag.bars',v?'1':'0');}catch(e){}applyBars();render();}
+function setColour(v){try{LS.setItem('gag.accent',v);}catch(e){}applyColour();applyBars();render();}
+applyColour();applyBars();
+function barsChoice(){
+  var on=getBars();
+  return h('div',{style:'padding-top:10px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Top and bottom of the screen'}),
+    h('div',{class:'sorts',role:'group','aria-label':'Top and bottom of the screen',style:'padding:0'},[[false,'Plain'],[true,'Coloured']].map(function(x){return h('button',{class:'btn',type:'button','aria-pressed':on===x[0]?'true':'false',onclick:function(){setBars(x[0]);}},[x[1]]);}))]);
+}
 function colourPicker(){
   var cur=getColour();
   return h('div',{class:'swatches',role:'group','aria-label':'Colour'},COLOURS.map(function(c){
@@ -2966,7 +2983,7 @@ function viewSettings(){
     return h('button',{class:'btn','aria-pressed':th===x[0]?'true':'false',onclick:function(){setTheme(x[0]);}},[x[1]]);
   })));
   parts.push(h('h3',{class:'sect',text:'Colour'}));
-  parts.push(h('div',{style:'padding:10px 16px 0'},[colourPicker()]));
+  parts.push(h('div',{style:'padding:10px 16px 0'},[colourPicker(),barsChoice()]));
   parts.push(h('h3',{class:'sect',text:'Today page layout'}));
   var lay=getLayout();
   parts.push(h('div',{class:'sorts',style:'padding-top:10px'},[['blocks','Blocks'],['list','List']].map(function(x){
@@ -3563,7 +3580,7 @@ function sheetEl(){
     inner.push(line(svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),'Backup and restore',bkKeep()?'Automatic: '+bkKeep()+' days':'Automatic backups off',function(){goSub('backup');}));
     inner.push(h('div',{class:'sep'}));
     inner.push(choices('Appearance',[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']],th,function(v){setTheme(v);}));
-    inner.push(h('div',{style:'padding:6px 20px 2px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Colour'}),colourPicker()]));
+    inner.push(h('div',{style:'padding:6px 20px 2px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Colour'}),colourPicker(),barsChoice()]));
     inner.push(choices('Shared household',[['on','On'],['off','Off']],hhOff()?'off':'on',function(v){hhSetLoc({hhOff:v==='off'});try{if(v==='off')LS.setItem('other','0');}catch(e){}ui.sheet=null;if(v==='on'&&hhPull())commit(true);else render();}));
     inner.push(h('p',{class:'note',style:'padding:2px 20px 6px',text:hhOff()?'Off: only your own tasks show. Nothing household is deleted.':'On: Lauren and Josh share a household list.'}));
     inner.push(choices('Today layout',[['blocks','Blocks'],['list','List']],lay,function(v){setLayout(v);}));
