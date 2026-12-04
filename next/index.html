@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PREVIEW · Get a Grip Household</title>
+<meta name="theme-color" content="#5B3A7A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --acc:#5B3A7A;--acc2:#7C55A0;--bg1:#F8F3EC;--bg2:#ECE4F3;--tx:#1F1B24;--mut:#6B6474;--card:#FFFFFF;--line:#E3DCEA;
+ --big:#1F5C99;--bigbg:#DCE9F7;--small:#8A5A00;--smallbg:#FBEBC8;--shadow:0 1px 2px rgba(60,30,90,.08),0 6px 18px rgba(60,30,90,.07);
+ --colbg:rgba(255,255,255,.62);--onacc:#fff;--lau:#8A3F9B;--josh:#35505F;--both:#9A6B1C;
+ --head:"Fraunces",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --acc:#C9A7E8;--acc2:#B48BDB;--bg1:#17141C;--bg2:#1E1826;--tx:#F0ECF4;--mut:#A79FB2;--card:#252030;--line:#3A3346;
+ --big:#8DBBEB;--bigbg:#1E3248;--small:#E8B75A;--smallbg:#3D3118;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+ --colbg:rgba(255,255,255,.04);--onacc:#17141C;--lau:#D79BE6;--josh:#9CC0D6;--both:#E3B36A}}:root[data-theme=dark]{
+ --acc:#C9A7E8;--acc2:#B48BDB;--bg1:#17141C;--bg2:#1E1826;--tx:#F0ECF4;--mut:#A79FB2;--card:#252030;--line:#3A3346;
+ --big:#8DBBEB;--bigbg:#1E3248;--small:#E8B75A;--smallbg:#3D3118;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+ --colbg:rgba(255,255,255,.04);--onacc:#17141C;--lau:#D79BE6;--josh:#9CC0D6;--both:#E3B36A}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed}
+body{margin:0;color:var(--tx);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;padding:0 16px 48px;max-width:1500px;margin:0 auto;overflow-x:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover{box-shadow:var(--shadow)}button:active{transform:scale(.98)}
+button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.sidebtn{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);flex:none;margin-right:10px}
+.sidebtn b{color:var(--acc)}
+a.homeb{display:inline-flex;gap:.3em;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.homeb{font-weight:700;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);background:var(--card);margin-right:10px;flex:none}
+.trow{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin:6px 0;box-shadow:var(--shadow);color:var(--tx)}
+.trow .tb2{flex:1;min-width:0}.trow .tt2{font-weight:600}.trow .tm2{font-size:.8rem;color:var(--mut)}.trow.tdone{opacity:.7}
+.trow .tbtn{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.paywrap{max-width:820px}
+.gboard{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+@media (max-width:620px){.gboard{grid-template-columns:1fr}}
+.gcol{background:var(--colbg);border:1.5px dashed var(--line);border-radius:16px;padding:10px;min-height:140px}
+.gcol.over{border-color:var(--acc);border-style:solid}
+.gcard{position:relative;display:flex;align-items:flex-start;gap:8px;background:var(--card);border-radius:12px;padding:8px;margin:6px 0;box-shadow:var(--shadow);cursor:grab;border-left:5px solid var(--ac)}
+.gcard.over{outline:2px solid var(--acc)}.gcard.overtop{box-shadow:0 -4px 0 var(--acc),var(--shadow)}.gcard.fresh{outline:2px solid var(--acc2)}
+.gcard .tn{font-weight:700;color:var(--mut);min-width:1.4em;text-align:right;font-size:.85rem;padding-top:2px}
+.gcard .gtx{flex:1;min-width:0}.gcard .tt2{font-weight:600}.gcard .tm2{font-size:.8rem;color:var(--mut)}
+.gcard .tarr{display:flex;flex-direction:column;gap:2px}.gcard .tarr button{min-height:26px;min-width:34px;padding:0;font-size:.7rem;line-height:1}.gcard .tarr button:disabled{opacity:.3}
+.gcard .gside{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.gcard .gside .x{position:static}.gcard .gside .lnk{font-size:.75rem}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tcols.one{grid-template-columns:minmax(0,640px)}
+@media (max-width:720px){.tcols{grid-template-columns:1fr}}
+.tcol{background:var(--colbg);border:1.5px solid var(--line);border-radius:16px;padding:12px;min-height:120px}
+.tcol.over{border-color:var(--acc)}
+.tcol>input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card);color:var(--tx)}
+.tjob{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 8px 8px 10px;margin:6px 0;box-shadow:var(--shadow);cursor:grab}
+.tjob.over{outline:2px solid var(--acc)}.tjob.fresh{outline:2px solid var(--acc2)}
+.tjob .tn{font-weight:700;color:var(--mut);min-width:1.4em;text-align:right;font-size:.85rem}
+.tjob .tb2{flex:1;min-width:0;cursor:pointer}.tjob .tt2{font-weight:600}.tjob .tm2{font-size:.8rem;color:var(--mut)}
+.tjob .tarr{display:flex;flex-direction:column;gap:2px}.tjob .tarr button{min-height:26px;min-width:34px;padding:0;font-size:.7rem;line-height:1}
+.tjob .tarr button:disabled{opacity:.3}
+.gsheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,40,.38)}
+.gpanel{background:var(--card);color:var(--tx);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px 24px;box-shadow:0 -6px 30px rgba(40,20,60,.25)}
+@media (min-width:700px){.gsheet{align-items:center}.gpanel{border-radius:18px}}
+.gpanel h3{margin:0 0 4px;font-family:var(--head);font-size:1.2rem}
+.gpanel .glab{font-size:.85rem;color:var(--mut);margin:14px 0 6px;font-weight:700}
+.gpanel input[type=text],.gpanel textarea,.gpanel select,.gpanel input[type=date]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)}
+.gpanel textarea{min-height:70px;resize:vertical}
+.gseg{display:flex;flex-wrap:wrap;gap:6px}.gseg button{min-height:40px}
+.sharebox{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sharebox .qr{width:160px;height:160px;background:#fff;border-radius:10px;padding:4px;flex:none}.sharebox .qr svg{width:100%;height:100%;display:block}.sharebox .sharetxt{flex:1;min-width:210px}.sharebox small{display:block;margin-top:8px;color:var(--mut)}
+.kindbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;border:1.5px solid var(--acc);border-radius:12px;padding:6px 10px;margin:6px 0;background:var(--card)}
+.kindbar .kt{display:flex;flex-direction:column;min-width:200px;flex:1}.kindbar .kt span{font-size:.8rem;color:var(--mut)}
+.kindbar .kb{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:flex-end}.kindbar .gseg button{min-height:36px;padding:4px 12px}
+.gseg button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.gstep{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.gstep input[type=checkbox]{width:22px;height:22px;flex:none}.gstep .gt{flex:1;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+.gstep.done .gt{text-decoration:line-through;color:var(--mut)}
+.gnote{font-size:.85rem;color:var(--mut);margin-top:4px}
+.gpanel .gfoot{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* header */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 0 8px}
+.top2{display:flex;flex-direction:column;gap:8px;padding:14px 0 6px}
+.brandrow{display:flex;align-items:center;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl .homeb,.ctl .sidebtn{margin-right:0}
+.kindsel{display:flex;gap:6px;align-items:center}.kindsel .lbl{color:var(--mut);font-size:.9rem}.kindsel .sel1{min-height:40px;padding:0 14px;border-radius:999px}
+.devlabel{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mut)}
+.ctl .dots{margin-left:auto;font-size:1.9rem;line-height:1;font-weight:900;padding:0 16px;min-width:48px;min-height:44px}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--acc);display:grid;grid-template-columns:repeat(2,9px);grid-template-rows:repeat(3,9px);gap:5px;place-content:center;box-shadow:var(--shadow)}
+.logo i{background:var(--onacc);border-radius:50%}
+.brand h1{font:700 1.7rem/1.1 var(--head);margin:0;color:var(--acc)}
+.brand div{color:var(--mut);font-size:.95rem}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who .lbl{color:var(--mut);font-size:.9rem}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:.9rem;color:#fff;flex:none}
+.av.p0{background:var(--lau)}.av.p1{background:var(--josh)}.av.p2{background:var(--both)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .av{color:#17141C}}:root[data-theme=dark] .av{color:#17141C}
+.pick{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px}
+.tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.tabs button{border-radius:999px;padding:8px 20px}
+.status{font-size:.82rem;color:var(--mut);margin:0 0 8px;min-height:1.2em}
+
+/* settings tabs */
+.stabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.stabs button,.stabs a{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;font-size:.95rem}
+.stabs button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+/* a phone-sized screen: a slim header and smaller controls (owner, 25 Nov 2026: the buttons were far too big) */
+@media (max-width:600px){
+ html{font-size:14.5px}
+ body{font-size:14.5px;padding:0 12px 40px}
+ button{min-height:38px;padding:6px 12px;border-radius:10px}
+ .top{gap:8px;padding:8px 0 4px;flex-wrap:nowrap;align-items:center}
+ .top2{padding:6px 0 2px;gap:6px}
+ .brand h1{font-size:1.15rem}
+ .kindsel .sel1{min-height:34px;padding:0 10px}
+ .ctl .dots{font-size:1.7rem;min-width:42px;min-height:38px;padding:0 12px}
+ .lbl2{display:none}
+ .homeb{min-height:34px;padding:0 12px;margin-right:0;font-size:1rem}
+ .sidebtn{min-height:34px;padding:0 10px;margin-right:0;font-size:.95rem}
+ .logo{width:32px;height:32px;border-radius:9px;grid-template-columns:repeat(2,6px);grid-template-rows:repeat(3,6px);gap:3px}
+ .who{margin-left:0;width:100%;gap:6px}
+ .who .lbl{font-size:.8rem}
+ .av{width:22px;height:22px;font-size:.75rem}
+ .pick{padding:3px 10px 3px 5px}
+ .tabs{gap:4px;margin:4px 0 8px;flex-wrap:nowrap;overflow-x:auto}
+ .tabs button{padding:5px 12px;min-height:34px;white-space:nowrap;flex:none}
+ .status{margin:0 0 4px}
+ .stage{padding:14px;border-radius:18px}
+ .stage .q{font-size:1.3rem}
+ .intro h2{font-size:1.25rem}
+ .welcome{padding:16px}
+ .welcome h2{font-size:1.3rem}
+}
+/* layout */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.wrap>div{min-width:0}
+@media (min-width:1000px){.wrap{grid-template-columns:310px minmax(0,1fr);align-items:start}.wrap>div:first-child{position:sticky;top:12px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px}
+.panel h2{font:700 1.25rem var(--head);margin:0 0 4px}
+.sub{color:var(--mut);font-size:.92rem;margin:0 0 12px}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.area{min-height:62px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.82rem;border-radius:14px;background:var(--ac,#eee);border:2px solid transparent;color:#1F1B24}
+.area .em{font-size:1.4rem;line-height:1}
+.area.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .area{background:var(--acd,#333);color:#F0ECF4}}:root[data-theme=dark] .area{background:var(--acd,#333);color:#F0ECF4}
+.prompt{border-radius:18px;padding:16px;background:var(--ac,#eee);color:#1F1B24;margin-bottom:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prompt{background:var(--acd,#333);color:#F0ECF4}}:root[data-theme=dark] .prompt{background:var(--acd,#333);color:#F0ECF4}
+.prompt small{opacity:.75;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;font-weight:700}
+.prompt p{font:500 1.2rem/1.3 var(--head);margin:6px 0 10px}
+.prompt button{min-height:38px;padding:4px 14px;background:rgba(255,255,255,.7);color:#1F1B24}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--card)}
+.add input:focus{border-color:var(--acc)}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;min-height:40px;padding:4px 10px}
+.seg .bigb.on{background:var(--big);border-color:var(--big);color:#fff}.seg .smallb.on{background:var(--small);border-color:var(--small);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg .bigb.on,:root:not([data-theme=light]) .seg .smallb.on{color:#17141C}}:root[data-theme=dark] .seg .bigb.on,:root[data-theme=dark] .seg .smallb.on{color:#17141C}
+details.paste{margin-top:10px}details.paste summary{cursor:pointer;color:var(--acc);font-weight:700;min-height:32px}
+textarea{width:100%;min-height:120px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+/* board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+@media (max-width:700px){.board{grid-auto-columns:86%}}
+.col{scroll-snap-align:start;background:var(--colbg);border:1px solid var(--line);border-radius:20px;padding:12px;min-height:260px;transition:background .15s,border-color .15s}
+.col.ideas{border-style:dashed}
+.col.over{background:var(--bigbg);border-color:var(--acc)}
+.ch{display:flex;align-items:center;gap:10px;margin:2px 4px 10px}
+.ch h3{font:700 1.1rem var(--head);margin:0}
+.ch .cnt{color:var(--mut);font-size:.82rem}
+.ch .avx{font-size:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--small);border-radius:14px;padding:10px 12px;margin:0 0 10px;box-shadow:var(--shadow);cursor:grab;position:relative}.card.fresh{animation:pop .25s}
+.card.big{border-left-color:var(--big)}
+.card.done{opacity:.6}.card.done .ctext{text-decoration:line-through}
+.card.dragging{opacity:.4}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.x{position:absolute;top:6px;right:6px;min-height:30px;min-width:30px;padding:0;border:0;background:none;color:var(--mut);font-size:1.1rem;border-radius:50%}.x:hover{background:var(--bg2);box-shadow:none}.ctop{padding-right:26px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-size:.75rem;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--mut)}
+.pill{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;border:0;min-height:26px;cursor:pointer}
+.pill.big{background:var(--bigbg);color:var(--big)}.pill.small{background:var(--smallbg);color:var(--small)}
+.ctext{font-size:1.02rem;word-break:break-word;min-height:24px}
+.ctext[contenteditable=true]{background:var(--bg2);border-radius:8px;padding:2px 6px}
+.subs{margin:8px 0 2px;padding-left:2px}
+.sr{display:flex;gap:8px;align-items:center;font-size:.95rem;padding:3px 0}
+.sr input{width:20px;height:20px;flex:none}
+.sr.done span{text-decoration:line-through;color:var(--mut)}
+.sr button{min-height:28px;padding:0 8px;margin-left:auto;border:0;background:none;color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:var(--bg2);margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--big)}
+.cf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cf .mini{min-height:34px;padding:2px 10px;font-size:.85rem}.tk{width:22px;height:22px;margin:0 2px 0 0;flex:none;cursor:pointer}
+.give{display:flex;gap:4px;align-items:center;margin-right:auto}
+.give button{min-height:30px;min-width:30px;width:30px;height:30px;font-size:.82rem;padding:0;border-radius:50%;border:0;display:grid;place-items:center}
+.give .gi{width:auto!important;border-radius:999px;padding:0 8px;font-size:.8rem;background:var(--bg2)}
+.brk input{width:100%;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--card);margin-top:6px}
+.empty{color:var(--mut);padding:14px;text-align:center;border:1px dashed var(--line);border-radius:14px;font-size:.92rem}
+.balance{margin:0 0 14px;padding:12px 16px}
+.bal{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg2);margin:8px 0}
+.bal i{display:block}.bal .b0{background:var(--lau)}.bal .b1{background:var(--josh)}.bal .b2{background:var(--both)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem}
+.note{background:var(--bigbg);border-radius:14px;padding:12px 14px;margin:10px 0}
+.code{font:700 1.8rem var(--head);letter-spacing:.12em;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.day{max-width:640px;margin:auto}.day h2{font:700 1.5rem var(--head)}
+input[type=text]{min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.steps{list-style:none;display:flex;gap:5px;flex-wrap:nowrap;padding:0;margin:0 0 16px;counter-reset:s}
+.steps li{flex:1 1 0;min-width:0;display:flex}
+.steps button{display:flex;align-items:center;gap:6px;border-radius:16px;padding:4px 8px 4px 4px;flex:1;min-width:0;min-height:44px;font-size:.78rem;line-height:1.15;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.steps .num{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg2);font-weight:700;font-size:.75rem}
+.steps button.on .num{background:var(--onacc);color:var(--acc)}
+.steps button.past{color:var(--mut)}
+@media (max-width:600px){.steps{overflow-x:auto;padding-bottom:4px}.steps li{flex:0 0 112px}}
+.welcome{background:linear-gradient(135deg,var(--card),var(--bigbg));border:1px solid var(--line);border-radius:24px;padding:22px 26px;margin:0 0 18px;box-shadow:var(--shadow)}
+.welcome h2{font:700 1.6rem var(--head);margin:0 0 8px;color:var(--acc)}
+.welcome p{max-width:70ch;margin:0 0 10px}
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.bwrap>div{min-width:0}
+@media (min-width:1000px){.bwrap{grid-template-columns:420px minmax(0,1fr);align-items:start}.stagecol{position:sticky;top:12px}}
+.stage{border-radius:24px;padding:22px;background:var(--ac);color:#1F1B24;box-shadow:var(--shadow);margin-bottom:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stage{background:var(--acd);color:#F0ECF4}}:root[data-theme=dark] .stage{background:var(--acd);color:#F0ECF4}
+.stage small{text-transform:uppercase;letter-spacing:.07em;font-size:.74rem;font-weight:700;opacity:.75}
+.stage .q{font:600 1.75rem/1.2 var(--head);margin:8px 0 12px}
+.hints{margin:0 0 14px;padding-left:20px;font-size:1rem}.hints li{margin:3px 0}
+.srow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.stage .srow button{background:rgba(255,255,255,.75);color:#1F1B24;border-color:transparent}
+.stage .srow button.on{background:var(--acc);color:#fff}
+.tmr{font-variant-numeric:tabular-nums}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.sl{font-size:.85rem;color:inherit;opacity:.8;margin-right:4px}
+.chipb{min-height:34px;padding:2px 12px;border-radius:999px;font-size:.88rem;background:rgba(255,255,255,.6);border:1px dashed rgba(0,0,0,.25);color:#1F1B24}
+.add.big input{font-size:1.15rem;min-height:56px}
+.seg .sl{color:var(--mut);align-self:center}
+.wallhead{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}.wallhead h2{font:700 1.4rem var(--head);margin:0}
+.grp{margin:0 0 18px}.grp h3{font:700 1.05rem var(--head);margin:0 0 8px}.grp .cnt{color:var(--mut);font:400 .85rem "Atkinson Hyperlegible",sans-serif}
+.notes{display:flex;flex-wrap:wrap;gap:12px}
+.note{position:relative;width:210px;min-height:120px;padding:10px 12px 8px;border-radius:4px 4px 16px 4px;background:var(--ac);color:#1F1B24;box-shadow:0 2px 3px rgba(40,20,60,.12),0 8px 18px rgba(40,20,60,.1);cursor:grab;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+.note:hover{transform:translateY(-2px)}
+.note.big{border-top:5px solid var(--big);width:240px}
+.note.small{border-top:5px solid var(--small)}
+.note.over{outline:3px dashed var(--acc);outline-offset:3px;transform:scale(1.03)}
+.note.dragging{opacity:.4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note{background:var(--acd);color:#F0ECF4}}:root[data-theme=dark] .note{background:var(--acd);color:#F0ECF4}
+.ntop{display:flex;gap:6px;align-items:center;padding-right:24px;margin-bottom:6px}
+.ntag{font-size:.72rem;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.6);color:#1F1B24}
+.note .ctext{font-size:1rem;flex:1}
+.nsubs{font-size:.88rem;margin:6px 0;padding:6px 8px;background:rgba(255,255,255,.45);border-radius:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nsubs{background:rgba(0,0,0,.2)}:root:not([data-theme=light]) .ntag{background:rgba(0,0,0,.25);color:#F0ECF4}}:root[data-theme=dark] .nsubs{background:rgba(0,0,0,.2)}:root[data-theme=dark] .ntag{background:rgba(0,0,0,.25);color:#F0ECF4}
+.ns{display:flex;gap:6px;align-items:center}.ns span{flex:1}.ns button{min-height:26px;padding:0 6px;border:0;background:none;color:inherit;opacity:.7}
+.nfoot{display:flex;justify-content:space-between;margin-top:6px}
+.lnk{min-height:30px;padding:0 6px;border:0;background:none;color:inherit;opacity:.75;font-size:.85rem;text-decoration:underline}
+.nnpile{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.nnpile summary{cursor:pointer;font-weight:700;min-height:30px}
+.intro h2{font:700 1.6rem var(--head);margin:0 0 4px}
+.tilebox{margin:0}.area{position:relative}.tb{position:absolute;top:4px;right:6px;font-size:.72rem;font-weight:700;background:var(--acc);color:var(--onacc);border-radius:999px;padding:0 6px}.parts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.parts button{min-height:32px;padding:2px 12px;border-radius:999px;font-size:.85rem;background:rgba(255,255,255,.55);border-color:transparent;color:#1F1B24}.parts button.on{background:#fff;font-weight:700;box-shadow:0 0 0 2px var(--acc)}.parts button.past{opacity:.6}.area.addcat{background:transparent;border:2px dashed var(--line);color:var(--mut)}.pnote{font-size:.88rem;margin:0 0 10px;opacity:.85}.wallact{margin-left:auto;display:flex;gap:8px;align-items:center}.wallact .lnk{color:var(--mut)}.tgh{font-weight:700;font-size:.85rem;color:var(--mut);margin:10px 0 6px}.tlead{color:var(--mut);margin:0 0 6px}.stage.open .sl{opacity:.8;font-weight:700;font-size:.85rem}.note2{background:var(--bigbg);border-radius:14px;padding:12px 14px;margin:10px 0}
+.give .sel{outline:3px solid var(--acc2);outline-offset:1px}
+.m{color:var(--mut)}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function(){
+var SERVER='https://household-store.dmhmca-apps.workers.dev';
+var DKEY='gagn.household.doc.v2',LKEY='gagn.household.local.v2';
+var NAMES=['Lauren','Josh'];
+var AREAS=[
+ {k:'house',n:'House',e:'🏠',c:'#F6DDB8',d:'#4A3A20',parts:[
+  {n:'Whole house',q:['Heating, hot water, electrics: anything playing up or due a service?','Roof, windows, doors, damp: anything to keep an eye on?'],s:['Book the boiler service','Test the smoke alarms','Bleed the radiators','Get the windows cleaned','Sweep the chimney','Fix the sticking front door']},
+  {n:'Kitchen',q:['What is broken, worn out or annoying here?','Anything to clear out, clean or replace?'],s:['Fix or replace the oven','Replace the microwave','Wire up the stereo','Descale the kettle','Fix the dripping tap','Clear the cupboard under the sink','Deep-clean the oven','Sort the freezer']},
+  {n:'Utility room',q:['Washing machine, dryer, sink: anything leaking, noisy or on its last legs?','What has piled up in here that should not be here?'],s:['Fix or replace the washing machine','Clean the tumble dryer filter and vent','Clear the worktop','Put up shelves','Fix the sink drain']},
+  {n:'Boot room',q:['Coats, boots, bags, dog things: does everything have a home?','Anything broken, damp or never used?'],s:['Clean out the boot room','Put up hooks and a boot rack','Get rid of boots and coats nobody wears','Sort the damp patch']},
+  {n:'Larder',q:['What is out of date or never used?','Would better shelving or storage help?'],s:['Clear out the out-of-date food','Put up better shelves','Label the jars and tins','Fix the larder light']},
+  {n:'Living room',q:['What is broken, worn out or annoying here?','What would make it nicer to sit in?'],s:['Sort the cables behind the TV','Fix the wobbly shelf','Get the sofa cleaned','Put up the pictures']},
+  {n:'Bathroom',q:['Anything leaking, mouldy or not working?','Anything to replace or re-seal?'],s:['Re-seal the bath','Fix the extractor fan','Replace the shower head','Fix the loo flush']},
+  {n:'Bedrooms',q:['What is broken, worn out or annoying here?','Anything to clear out?'],s:['Clear out the wardrobe','Fix the curtain rail','Buy a new mattress','Sort the spare room']},
+  {n:'Halls, stairs and corridors',q:['What needs fixing or touching up?','Is there a clutter hotspot, or a light that does not work?'],s:['Touch up the paintwork','Sort the coats and shoes','Fix the doorbell','Replace the stair carpet']},
+  {n:'Loft and storage',q:['What has been in there for years?','Anything to sell, give away or take to the tip?'],s:['Clear out the loft','Insulate the loft','Take things to the tip','Sell the old baby things']},
+  {n:'Annex',q:['What needs fixing, finishing or clearing out?','What would make it more usable?'],s:['Clear out the annex','Fix the heating in the annex','Decorate the annex','Sort what is stored in the annex']}]},
+ {k:'clean',n:'Cleaning',e:'🧽',c:'#DDE7F3',d:'#22364A',parts:[
+  {n:'Every day',q:['What has to happen every day for the house to feel under control?','What builds up fastest if nobody does it?'],s:['Do the washing-up or load the dishwasher','Wipe the kitchen surfaces','Quick tidy of the living room','Empty the kitchen bin when full','Put things back where they live']},
+  {n:'Kitchen',q:['What needs a clean every week, and what every month?','What is grubby right now?'],s:['Clean the hob','Wipe the cupboard fronts','Clean the microwave','Clean out the fridge','Clean the oven','Descale the kettle','Mop the kitchen floor']},
+  {n:'Bathrooms',q:['How often do the bathrooms need doing?','Anything mouldy, limescaled or blocked?'],s:['Clean the toilets','Clean the basins and taps','Clean the bath and shower','Wash the bathroom floor','Change the towels','Descale the shower head']},
+  {n:'Bedrooms',q:['How often should the beds be changed?','Anything dusty or cluttered?'],s:['Change the beds','Dust the bedrooms','Hoover the bedrooms','Turn the mattresses','Wash the pillows and duvets']},
+  {n:'Living areas',q:['What makes the living room feel messy?','What gets forgotten: skirting boards, light switches, cushions?'],s:['Dust the living room','Hoover the sofa','Wipe the light switches and door handles','Clean the skirting boards']},
+  {n:'Floors',q:['Which floors need hoovering or mopping, and how often?'],s:['Hoover downstairs','Hoover upstairs and the stairs','Mop the hard floors','Shake out the doormats']},
+  {n:'Laundry',q:['How many washes a week, and who sorts, hangs and puts away?','Is there an ironing pile?'],s:['Do a wash','Hang out or dry the washing','Fold and put away the washing','Do the ironing','Wash the tea towels']},
+  {n:'Bins and recycling',q:['Which day are the bins collected, and which bin is it this week?'],s:['Put the bins out','Bring the bins back in','Sort the recycling','Wash out the bins']},
+  {n:'Deep cleans',q:['What only needs doing every few months, but makes a big difference?'],s:['Clean the windows inside','Clean the oven properly','Defrost the freezer','Clean the carpets','Wash the curtains','Clean behind the furniture']}]},
+ {k:'garden',n:'Garden',e:'🌿',c:'#DCE6E4',d:'#273B38',parts:[
+  {n:'Lawn',q:['What does the lawn need this season?'],s:['Service the lawnmower','Feed and weed the lawn','Re-seed the bare patches']},
+  {n:'Beds and borders',q:['What needs planting, clearing or cutting back?'],s:['Plant the spring bulbs','Clear the weeds from the borders','Prune the roses','Mulch the beds']},
+  {n:'Trees and hedges',q:['Anything overgrown, dead or too close to the house?'],s:['Cut the hedge','Get the tree surgeon round','Clear the leaves']},
+  {n:'Fences, walls and paths',q:['Anything broken, slippery or falling down?'],s:['Fix the fence panel','Jet-wash the patio','Re-point the garden wall','Fix the gate latch']},
+  {n:'Shed and greenhouse',q:['What needs tidying, fixing or replacing?'],s:['Tidy the shed','Fix the shed roof','Clean the greenhouse']},
+  {n:'Front of the house',q:['What would a visitor notice first?','Gutters, drains, bins?'],s:['Clear the gutters','Paint the front door','Clean the bins','Fix the outside light']}]},
+ {k:'bills',n:'Major bills',e:'🧾',c:'#E9DCC2',d:'#43361C',y:'Which bills, renewals or contract ends land in {M}?',mh:{3:['Many bills go up in April'],9:['Energy prices often change in October'],0:['January: good time to review contracts']},s:['Pay the house insurance','Renew the car insurance','Compare energy tariffs','Check the broadband contract end date','Renew the boiler cover','Check the TV licence','Cancel unused subscriptions','Check the council tax band']},
+ {k:'money',n:'Money',e:'💷',c:'#E4D8F3',d:'#3B2A52',y:'Any tax, savings, payments or money admin due in {M}?',mh:{0:['Self Assessment tax return and payment due 31 January'],3:['New tax year on 6 April: ISA allowance resets'],6:['Second tax payment on account due 31 July'],2:['Last chance for this year’s ISA allowance']},s:['Do the tax return','Pay the tax bill','Review the pensions','Use the ISA allowance','Make a monthly budget','Chase the refund']},
+ {k:'car',n:'Car',e:'🚗',c:'#E8E2D4',d:'#3F3A2C',parts:[
+  {n:'Insurance',q:['When does the car insurance renew, and is it worth shopping around?','Is everyone who drives the car on the policy?'],s:['Renew the car insurance','Compare car insurance quotes','Add a driver to the policy','Put the renewal month in the diary']},
+  {n:'Tax',q:['When is the road tax due?','Is it paid by direct debit, or does someone need to remember?'],s:['Renew the car tax','Set up the car tax direct debit','Check the car tax is up to date']},
+  {n:'MOT',q:['When is the MOT due?','Anything likely to fail it: lights, wipers, warning lights?'],s:['Book the MOT','Check the MOT date','Fix the warning light before the MOT']},
+  {n:'Service',q:['When was the car last serviced?','Is a service due by date or by mileage?'],s:['Book the car service','Find the service book','Check the service history']},
+  {n:'Tyres',q:['Is the tread getting low on any tyre?','When were the pressures last checked? Is the spare or repair kit OK?'],s:['Check the tyre pressures','Check the tyre tread','Replace the worn tyres','Check the spare tyre']},
+  {n:'Brakes',q:['Any squealing, grinding or a soft pedal?','When were the pads and discs last checked?'],s:['Get the brakes checked','Replace the brake pads']},
+  {n:'Coolant level',q:['When were the coolant, oil and screenwash last checked?','Ready for winter: antifreeze strong enough?'],s:['Check the coolant level','Top up the screenwash','Check the oil level','Get the antifreeze checked']}]},
+ {k:'kids',n:'Kids',e:'🧒',c:'#F3D6CC',d:'#4A2E26',y:'What is happening for the kids in {M}: term dates, trips, clubs, birthdays?',mh:{8:['Back to school: uniform, shoes, kit'],6:['Summer holidays: childcare and camps'],9:['October half-term'],1:['February half-term'],11:['Christmas shows and parties']},s:['Sign the school trip form','Book holiday childcare','Buy new school shoes','Book swimming lessons','Sort the birthday party','Label the school uniform']},
+ {k:'health',n:'Health',e:'🩺',c:'#D8E6EE',d:'#22394A',y:'Any appointments, check-ups, jabs or repeats due in {M}?',mh:{9:['Flu jabs are offered from the autumn']},s:['Book the dentist','Book eye tests','Order the repeat prescription','Book the flu jabs','Book a health check','Restock the first-aid kit']},
+ {k:'business',notile:true,n:'Business ventures',e:'🚀',c:'#CFDDE8',d:'#1F3447',y:'What needs doing for the ventures by {M}: launches, accounts, renewals, deadlines?',mh:{0:['Company and personal tax deadlines'],3:['New financial year planning']},s:['Finish the website SEO','Get the first app version working','Write the app store listing','Do the company accounts','Set up the business bank account','Register the domain','Get business insurance']},
+ {k:'trips',n:'Trips & fun',e:'✈️',c:'#EBDDF0',d:'#3F2B4A',y:'Any trips, days out, events or bookings for {M}?',mh:{0:['Book the summer holiday early'],1:['Check passports well before summer']},s:['Plan the summer holiday','Book a weekend away','Plan a day out','Check passport expiry dates','Buy travel insurance','Book the theatre tickets']},
+ {k:'paper',n:'Paperwork',e:'📄',c:'#E5E0D6',d:'#3B372E',gq:'Anything missing, out of date or hard to find?',note:'Write down where things are kept, never the numbers or passwords themselves.',parts:[
+  {n:'Identity documents',q:['Do you know where every passport, driving licence and certificate is?','Is anything expiring or lost?'],s:['Check passport expiry dates','Renew the driving licence photo','Find the birth certificates','Find the marriage certificate','Order replacement certificates']},
+  {n:'Wills and legal',q:['Are the wills up to date, and does someone know where they are?','Who would look after the kids, and is it written down?'],s:['Update the wills','Set up lasting power of attorney','Name guardians for the kids','Tell someone where the wills are']},
+  {n:'House documents',q:['Deeds, mortgage, guarantees, certificates: all in one place?'],s:['Find the house deeds','File the appliance guarantees and manuals','Keep the gas safety and electrical certificates','Note the boiler and appliance serial numbers','Check the mortgage end date']},
+  {n:'Money records',q:['Could either of you find every pension, account and policy?'],s:['List all pensions and where they are','List all insurance policies and renewal months','Keep the tax records together','Track down old pensions']},
+  {n:'Health records',q:['Vaccination records, NHS numbers, repeat medicines?'],s:['Write down NHS numbers in a safe place','Find the vaccination records','List repeat medicines']},
+  {n:'Kids’ documents',q:['Birth certificates, red books, school records, passports?'],s:['Find the red books','File the school reports','Apply for the kids’ passports']},
+  {n:'If something happens',q:['If one of you were ill or away, could the other run everything?'],s:['Make an “if something happens” file','List who to call: solicitor, accountant, insurers','Note where the important documents are kept','Agree who has the spare keys']},
+  {n:'Digital life',q:['Photos, passwords, online accounts: are they safe and findable?'],s:['Set up a shared password manager','Back up the photos','Plan what happens to online accounts','Cancel unused subscriptions']}]},
+ {k:'wild',hidden:true,n:'General',e:'✨',c:'#F7E1C3',d:'#4E3818',y:'What needs doing in {M}?',s:[]}
+];
+var WARM=['What has been nagging at you this week?','What has been hanging around on the list for far too long?','What would you hate to forget this month?','What would make next week easier?','What is the one big thing you would love to have finished by the summer?','What keeps going wrong in the house that you just put up with?'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MHINT={0:['Self Assessment tax return is due by 31 January'],1:['Half-term plans'],2:['Spring clean','Mother’s Day'],3:['New tax year: ISAs and pensions','Bills often change in April'],4:['Book the summer holiday','Planting time in the garden'],5:['Father’s Day','Book summer childcare'],6:['School holidays begin'],7:['Back-to-school uniform and kit'],8:['Boiler service before winter','Clear the gutters'],9:['Clocks go back: test the smoke alarms','Half-term'],10:['Christmas plans and presents','Winter check on the car'],11:['Christmas','Year-end accounts for the business']};
+var STAGES=[{k:'warm',n:'Warm up'},{k:'areas',n:'Walk each area'},{k:'vent',n:'Business ventures'},{k:'year',n:'The year ahead'},{k:'pay',n:'Regular payments'},{k:'group',n:'Group, sort and add details'}];
+/* BUSINESS VENTURES (owner, 25 Nov 2026, H1.36): a round of its own after "Walk each area", in the same format (tiles, each walked part by part), for the
+   ventures the two of them run between them. The three below, plus "Add your own" (stored in D.cats with v:true). Every venture walks the same parts. */
+function ventParts(nm){return [
+ {n:'Product',q:['What is the next thing to build, write or finish for '+nm+'?','What is broken, half-done or waiting on a decision?'],s:['Plan the next release','Fix the top problems','Decide what to build next']},
+ {n:'Customers and marketing',q:['Who is '+nm+' for, and how do they find it?','What would bring more of them in?'],s:['Update the website copy','Write the next newsletter','Plan the next campaign']},
+ {n:'Money and accounts',q:['What is coming in and going out for '+nm+'?','What needs invoicing, paying or reporting?'],s:['Do the accounts','Pay the supplier invoices','Check the business bank account']},
+ {n:'Legal and compliance',q:['Any registrations, terms, privacy or regulations to keep up with?','Anything expiring or due for renewal?'],s:['Review the terms and privacy policy','Check registrations and renewals','Get business insurance']},
+ {n:'Technology and hosting',q:['Domains, hosting, security, backups: anything due?','Anything fragile that worries you?'],s:['Renew the domain','Check the backups','Review security']},
+ {n:'People and partners',q:['Who is helping with '+nm+', and what do they need from you?','Anything to agree, hire or hand over?'],s:['Book a catch-up','Agree who owns what','Write down the plan']}];}
+var VENTURES=[
+ {k:'wellspent',n:'Well Spent',e:'💰',c:'#F3E3B8',d:'#4A3A12',v:true,parts:ventParts('Well Spent')},
+ {k:'botleague',n:'Bot League',e:'🤖',c:'#D6E2F3',d:'#1E3248',v:true,parts:ventParts('Bot League')},
+ {k:'storybella',n:'StoryBella',e:'📖',c:'#EBDDF0',d:'#3F2B4A',v:true,parts:ventParts('StoryBella')}];
+function allAreas(){return AREAS.concat(VENTURES).concat((D.cats||[]).filter(function(c){return !c.gone;}).map(function(c){return c.v?{k:c.k,n:c.n,e:'🚀',c:'#E5E0D6',d:'#3B372E',v:true,parts:ventParts(c.n),s:[],custom:true}:{k:c.k,n:c.n,e:'📌',c:'#E5E0D6',d:'#3B372E',y:'What needs doing for '+c.n+' in {M}?',s:[],custom:true};}));}
+function tilesList(v){return allAreas().filter(function(a){return !a.hidden&&!a.notile&&!!a.v===!!v;});}
+function area(k){return allAreas().filter(function(a){return a.k===k;})[0];}
+function nextArea(a){var l=tilesList(a.v),i=l.indexOf(a);return l[(i+1)%l.length];}
+function monthIdx(j){return (new Date().getMonth()+j)%12;}
+var D=lo(DKEY,{tasks:[],gone:[],day:{}});if(!D.cats)D.cats=[];if(!D.triage)D.triage=[];
+var L=lo(LKEY,{code:'',me:0,tab:'brain',local:false,area:'house',whoSet:false});
+/* LINK BY QR CODE OR LINK (owner, 25 Nov 2026, H1.35): scanning the QR code on a linked device (or opening the link it was sent as, by email or message) opens
+   this app with ?join=<household code> (or ?pjoin=<personal code>), and this device is linked at once. */
+var JOINMSG='';
+(function(){
+ try{
+  var q=new URLSearchParams(location.search),hc=(q.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),pc=(q.get('pjoin')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(hc.length===12&&(!L.code||L.code===hc||confirm('This device is already linked to a household. Switch it to the one in this link?'))){L.code=hc;JOINMSG='Linked to your household. Your list will appear in a moment.';}
+  if(pc.length===16&&(!L.pcode||L.pcode===pc||confirm('Personal sync is already on for this device. Switch it to the code in this link?'))){L.pcode=pc;L.pjoin=true;JOINMSG='Personal sync joined. Open Getting a grip to bring your tasks across.';}
+  if(hc||pc){localStorage.setItem(LKEY,JSON.stringify(L));history.replaceState(null,'',location.pathname+location.hash);}
+ }catch(e){}
+})();
+/* always open at the start: Brainstorm, Warm up, first question (owner, 25 Nov 2026) */
+function toStart(){L.tab='brain';L.stage='warm';L.idx.warm=0;L.walkOpen=false;}
+/* where an address with a #hash points. Settings has sub-tabs (General, Link, This device, Reminders; Help and Privacy are their own pages). */
+function tabFromHash(h){return {'#share':['alloc'],'#tasks':['alloc'],'#sharing':['set','link'],'#devices':['set','link'],'#settings':['set','general'],'#set-general':['set','general'],'#set-link':['set','link'],'#set-device':['set','device'],'#set-reminders':['set','reminders'],'#email':['pay'],'#payments':['pay']}[h]||null;}
+var HT=tabFromHash(location.hash);
+/* REMEMBER THE LAST PAGE (owner, 25 Nov 2026, H1.12): the very first open lands on Warm up; after that a computer comes back to the planning page
+   (Brainstorm round, or Share out) it was last on, and to the side it was last on. Home (?home=1) goes to the start of Brainstorm again;
+   ?side=plan means "planning, where I was" (used by the title on Getting a grip). */
+var HOMEQ=/[?&]home=1/.test(location.search),SIDEQ=/[?&]side=plan/.test(location.search);
+var savedTab=L.tab;
+L.tab=HT?(HT[0]==='pay'?'brain':HT[0]):((!HOMEQ&&L.opened&&(savedTab==='brain'||savedTab==='alloc'))?savedTab:'brain');if(HT&&HT[0]==='set')L.stab=HT[1];if(HT&&HT[0]==='pay')L.stage='pay';
+if(!L.stage)L.stage='warm';if(L.stage==='rooms')L.stage='areas';if(!L.idx)L.idx={};if(!L.part)L.part={};
+/* WHOSE (owner, 25 Nov 2026, H1.20): Planning is always both of them, so whose device it is is asked only for a phone (once, at the start) and on a computer's Getting a grip side. L.whoSet: false = not yet answered; devices that already had a kind count as answered. */
+if(L.whoSet===undefined)L.whoSet=!!L.kind;
+/* NO PIN (owner, 25 Nov 2026, H1.31: "you have the same risk for anything on your computer"): the PINs, the lock and Household view are gone; clear anything an older version stored */
+['shared','together','pins','pin','pinSalt','pinWho','nopin','lockMin'].forEach(function(k){delete L[k];});
+/* DEVICE KIND (owner, 25 Nov 2026, H1.8): L.kind is 'phone' (for DOING: opens on Getting a grip, planning tucked behind "Planning")
+   or 'computer' (for PLANNING TOGETHER: opens on Brainstorm). Asked once, on the first open (a card at the top), remembered, and
+   changeable on Devices. A device with no answer yet behaves as a computer. Household view always opens on the planning pages.
+   Never redirected: links with a #address, and Home (./?home=1). */
+function opensOnMyDay(){return L.kind==='phone'&&L.whoSet!==false;}
+function guessKind(){try{return (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700)?'phone':'computer';}catch(e){return 'computer';}}
+/* a computer that was last on Getting a grip opens there again (Household view always opens on planning) */
+function opensOnGrip(){return L.kind==='computer'&&L.side==='grip'}
+var REDIR=!location.hash&&!HOMEQ&&!SIDEQ&&(opensOnMyDay()||opensOnGrip());
+if(REDIR){
+  document.documentElement.style.visibility='hidden';
+  location.replace('tasks.html');
+}else{
+  if(!HT&&(HOMEQ||!L.opened)&&L.tab==='brain')toStart();
+  L.opened=true;L.side='plan';
+  try{if(HOMEQ||SIDEQ)history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+}
+window.addEventListener('hashchange',function(){var t=tabFromHash(location.hash);if(!t)return;if(t[0]==='pay'){L.tab='brain';L.stage='pay';}else{L.tab=t[0];if(t[0]==='set')L.stab=t[1];}persist();draw(true);});
+var RM={kitchen:'Kitchen',living:'Living room',bathroom:'Bathroom',bedrooms:'Bedrooms',hall:'Halls, stairs and corridors',loft:'Loft and storage',garage:'Annex'};D.tasks.forEach(function(t){if(RM[t.area]){t.tag=RM[t.area];t.area='house';}if(t.area==='family')t.area='kids';if(t.area==='pets'||t.area==='work')t.area=t.area==='work'?'business':'wild';});
+D.tasks.forEach(function(t){if(t.to===2){t.to=null;t.updated=new Date().toISOString();}});
+var ui={dsize:'small',status:JOINMSG,syncing:false,open:{},defer:false,fresh:null,timer:0};
+function lo(k,def){try{var r=localStorage.getItem(k);if(r)return JSON.parse(r);}catch(e){}return def;}
+function persist(){try{localStorage.setItem(DKEY,JSON.stringify(D));localStorage.setItem(LKEY,JSON.stringify(L));}catch(e){}}
+if(!REDIR)persist();
+function now(){return new Date().toISOString();}
+function id(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function who(i){return i===null||i===undefined?'Still to share out':i===2?'Both':NAMES[i];}
+function byId(i){return D.tasks.filter(function(t){return t.id===i;})[0];}
+function kids(p){return D.tasks.filter(function(t){return t.parent===p;}).sort(function(a,b){return (a.n||0)-(b.n||0);});}
+function tops(){return D.tasks.filter(function(t){return !t.parent;}).sort(function(a,b){return (b.n||0)-(a.n||0);});}
+function live(){return tops().filter(function(t){return !t.nn;});}
+function touch(t){t.updated=now();changed();}
+function changed(){persist();clearTimeout(changed.t);changed.t=setTimeout(sync,1200);}
+function av(i,sz){var l=i===2?'+':(NAMES[i]||'?').charAt(0);return '<span class="av p'+i+'"'+(sz?' style="width:'+sz+'px;height:'+sz+'px"':'')+' aria-hidden="true">'+esc(l)+'</span>';}
+function idx(k){return L.idx[k]||0;}
+function merge(a,b){
+ var tasks={},gone={};
+ [a,b].forEach(function(d){(d.gone||[]).forEach(function(g){if(!gone[g.id]||gone[g.id]<g.at)gone[g.id]=g.at;});});
+ [a,b].forEach(function(d){(d.tasks||[]).forEach(function(t){var o=tasks[t.id];if(!o||(t.updated||'')>(o.updated||''))tasks[t.id]=t;});});
+ var out=[];Object.keys(tasks).forEach(function(k){var t=tasks[k];if(gone[k]&&gone[k]>=(t.updated||''))return;out.push(t);});
+ var day={};[a,b].forEach(function(d){var dd=d.day||{};Object.keys(dd).forEach(function(k){if(!day[k]||(dd[k].u||'')>(day[k].u||''))day[k]=dd[k];});});
+ var cut=new Date(Date.now()-90*864e5).toISOString(),g=[];
+ Object.keys(gone).forEach(function(k){if(gone[k]>cut)g.push({id:k,at:gone[k]});});
+ Object.keys(day).forEach(function(k){if(k.slice(0,7)<today().slice(0,7))delete day[k];});
+ var cats={};[a,b].forEach(function(d){(d.cats||[]).forEach(function(c){if(!cats[c.k]||(c.u||'')>(cats[c.k].u||''))cats[c.k]=c;});});
+ var tri={};[a,b].forEach(function(d){(d.triage||[]).forEach(function(x){if(!tri[x.id]||(x.u||'')>(tri[x.id].u||''))tri[x.id]=x;});});
+ return {tasks:out,gone:g,day:day,cats:Object.keys(cats).sort().map(function(k){return cats[k];}),triage:Object.keys(tri).sort().map(function(k){return tri[k];})};
+}
+function stable(d){var t=d.tasks.slice().sort(function(x,y){return x.id<y.id?-1:1;});var k=Object.keys(d.day).sort();return JSON.stringify([d.triage||[],d.cats||[],t,d.gone.slice().sort(function(x,y){return x.id<y.id?-1:1;}),k.map(function(x){return [x,d.day[x]];})]);}
+function req(method,body){return fetch(SERVER+'/h/'+L.code,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});}
+function sync(){
+ if(!SERVER||!L.code||ui.syncing)return Promise.resolve();
+ ui.syncing=true;
+ function round(tries){
+  return req('GET').then(function(r){return r.status===404?{v:0,doc:{tasks:[],gone:[],day:{},cats:[]}}:r.json();}).then(function(remote){
+   var m=merge(D,remote.doc),dl=stable(m)!==stable(D);D=m;
+   var dr=stable(m)!==stable(remote.doc);if(dl)persist();
+   var p=Promise.resolve();
+   if(dr){p=req('PUT',{base:remote.v,doc:m}).then(function(r){if(r.status===409&&tries>0)return round(tries-1);if(!r.ok&&r.status!==409)throw new Error('save');});}
+   return p.then(function(){ui.status='Shared · up to date '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(dl)draw();else status();});
+  });
+ }
+ return round(2).catch(function(){ui.status='Cannot reach the shared list just now. Your changes are kept here and will go up when it is back.';status();}).then(function(){ui.syncing=false;});
+}
+function status(){var el=document.getElementById('st');if(el)el.textContent=ui.status;}
+function newCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='',r=new Uint8Array(12);crypto.getRandomValues(r);for(var i=0;i<12;i++)s+=a[r[i]%a.length];return s;}
+function showCode(c){return c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8);}
+/* the link a QR code (or an email) carries: this app's own address plus the code */
+function joinLink(kind){var base=new URL('./',location.href).href;return base+(kind==='p'?'?pjoin='+L.pcode:'?join='+L.code);}
+function qrSvg(text){try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:3,scalable:true});}catch(e){return '';}}
+function shareBox(kind){
+ var link=joinLink(kind),what=kind==='p'?'your personal code':'the household code';
+ return '<div class="sharebox"><div class="qr" role="img" aria-label="QR code for linking another device">'+qrSvg(link)+'</div><div class="sharetxt"><b>Link another device</b><br>On a phone, point its camera at this QR code and open the link: the app opens and links itself. For a second computer, send yourself the link.<div class="srow"><button data-act="joinshare" data-k="'+kind+'">Share…</button><button data-act="joinmail" data-k="'+kind+'">Email the link</button><button data-act="joincopy" data-k="'+kind+'">Copy the link</button></div><small>The link contains '+what+', so send it only to the right person'+(kind==='p'?' (yourself)':'')+'.</small></div></div>';
+}
+
+
+/* ---- the brainstorm page ---- */
+function curArea(st){var a=area(L.area);if(!a||(st==='vent')!==!!a.v)a=(st==='vent'?VENTURES[0]:AREAS[0]);return a;}
+function context(){
+ var st=L.stage;
+ if(st==='year'){var m=(new Date().getMonth()+idx('year'))%12;return {area:'wild',tag:MONTHS[m]};}
+ if(st==='areas'||st==='vent'){var aa=curArea(st),pi0=L.part[aa.k]||0;if(aa.parts){var pp=aa.parts[pi0%aa.parts.length];return {area:aa.k,tag:pp.n};}return {area:aa.k,tag:MONTHS[monthIdx(pi0%12)]};}
+ return {area:'wild',tag:''};
+}
+function chips(list){var have=D.tasks.map(function(t){return t.text.toLowerCase();});var l=list.filter(function(x){return have.indexOf(x.toLowerCase())<0;});if(!l.length)return '';return '<div class="starters"><span class="sl">Tap to add:</span>'+l.map(function(x){return '<button class="chipb" data-act="starter" data-v="'+esc(x)+'">+ '+esc(x)+'</button>';}).join('')+'</div>';}
+function timerHtml(){return '<button class="tmr" data-act="timer">'+(ui.timer>Date.now()?'<span id="tleft"></span> left · stop':'⏱ Two-minute round')+'</button>';}
+function stageCard(){
+ var st=L.stage,h='',a;
+ if(st==='vent'&&!L.walkOpen)return '<div class="stage" style="--ac:#F3E3B8;--acd:#4A3A12"><small>Business ventures</small><p class="q">Pick a venture to walk through</p><p class="pnote">Each venture goes part by part: product, customers, money, legal, technology and people. Come back here to pick the next, or add your own.</p></div>'+tiles('',true);
+ if(st==='areas'&&!L.walkOpen)return '<div class="stage" style="--ac:#EADCF4;--acd:#3B2A52"><small>Walk each area</small><p class="q">Pick an area to walk through</p><p class="pnote">House, Garden and Paperwork go part by part. The others go month by month through the coming year. Come back here to pick the next one.</p></div>'+tiles('');
+ if(st==='warm'){var p=WARM[idx('warm')%WARM.length];
+  h='<div class="stage" style="--ac:#EADCF4;--acd:#3B2A52"><small>Warm up · question '+(idx('warm')%WARM.length+1)+' of '+WARM.length+'</small><div class="parts">'+WARM.map(function(x,i){var c=idx('warm')%WARM.length;return '<button class="'+(i===c?'on':i<c?'past':'')+'" data-act="seti" data-k="warm" data-i="'+i+'">'+(i+1)+'</button>';}).join('')+'</div><p class="q">'+esc(p)+'</p><div class="srow">'+(idx('warm')%WARM.length>0?'<button data-act="previ" data-k="warm">← Back</button>':'')+'<button data-act="nexti" data-k="warm">Next question →</button>'+timerHtml()+'</div></div>';}
+ else if(st==='year'){var j=idx('year')%12,m=(new Date().getMonth()+j)%12;
+  h='<div class="stage" style="--ac:#D8E6EE;--acd:#22394A"><small>The year ahead · month '+(j+1)+' of 12</small><div class="parts">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){return '<button class="'+(i===j?'on':i<j?'past':'')+'" data-act="seti" data-k="year" data-i="'+i+'">'+MONTHS[monthIdx(i)].slice(0,3)+'</button>';}).join('')+'</div><p class="q">What comes round in '+MONTHS[m]+'?</p><ul class="hints">'+(MHINT[m]||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'<li>Any birthdays or anniversaries?</li><li>Anything renewing: insurance, MOT, subscriptions?</li></ul><div class="srow">'+(j>0?'<button data-act="previ" data-k="year">← Back</button>':'')+'<button data-act="nexti" data-k="year">Next month →</button>'+timerHtml()+'</div></div>';}
+ else if(st==='areas'||st==='vent'){a=curArea(st);var na=nextArea(a),pi=L.part[a.k]||0;h='<div class="srow" style="margin-top:0"><button data-act="allareas">← '+(st==='vent'?'All ventures':'All areas')+'</button></div>';
+  if(a.parts){pi=pi%a.parts.length;var pt=a.parts[pi],last=pi===a.parts.length-1;
+   h+='<div class="stage open" style="--ac:'+a.c+';--acd:'+a.d+'"><small>'+a.e+' '+esc(a.n)+' · walk round · '+(pi+1)+' of '+a.parts.length+'</small>'
+   +'<div class="parts">'+a.parts.map(function(x,i){return '<button class="'+(i===pi?'on':i<pi?'past':'')+'" data-act="part" data-i="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div>'
+   +'<p class="q">'+esc(pt.n)+'</p><ul class="hints">'+pt.q.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+(a.gq?'<li>'+esc(a.gq)+'</li>':'')+'</ul>'+(a.note?'<p class="pnote">🔒 '+esc(a.note)+'</p>':'')
+   +'<div class="srow"><button data-act="prevpart">← Back</button><button data-act="nextpart">'+(last?'Next '+(a.v?'venture':'area')+': '+na.e+' '+esc(na.n):'Next: '+esc(a.parts[pi+1].n))+' →</button>'+timerHtml()+'</div>'+chips(pt.s)+(a.custom?'<div class="srow"><button class="lnk" data-act="delcat" data-k="'+a.k+'">Remove this '+(a.v?'venture':'area')+'</button></div>':'')+'</div>';}
+  else{pi=pi%12;var m=monthIdx(pi),lastm=pi===11;
+   h+='<div class="stage open" style="--ac:'+a.c+';--acd:'+a.d+'"><small>'+a.e+' '+esc(a.n)+' · the year ahead · '+(pi+1)+' of 12</small>'
+   +'<div class="parts">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){return '<button class="'+(i===pi?'on':i<pi?'past':'')+'" data-act="part" data-i="'+i+'">'+MONTHS[monthIdx(i)].slice(0,3)+'</button>';}).join('')+'</div>'
+   +'<p class="q">'+MONTHS[m]+'</p><ul class="hints"><li>'+esc(a.y.replace('{M}',MONTHS[m]))+'</li>'+((a.mh&&a.mh[m])||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+   +'<div class="srow"><button data-act="prevpart">← Back</button><button data-act="nextpart">'+(lastm?'Next area: '+na.e+' '+esc(na.n):'Next: '+MONTHS[monthIdx(pi+1)])+' →</button>'+timerHtml()+'</div>'+chips(a.s)
+   +(a.custom?'<div class="srow"><button class="lnk" data-act="delcat" data-k="'+a.k+'">Remove this area</button></div>':'')+'</div>';}
+ }
+ else {
+  h='<div class="stage" style="--ac:#DCE9F7;--acd:#1E3248"><small>Group, sort and add details</small><p class="q">Which of these belong together, and what does each one need?</p><ul class="hints"><li>Two lists, Big and Small. <b>Drag up or down</b> to put the most important at the top.</li><li>Drag a job into the other list to make it Big or Small.</li><li>Drop a job onto the middle of another to make it a step of that job. A job that has steps of its own hands its steps over instead.</li><li><b>Tap a note’s words</b> to add the details: steps, how long, what it needs, a wait, a due date.</li><li>Move anything that is not for now to <b>Not now</b>. It is kept, just out of the way.</li><li>When the wall looks right, go to <b>Share out</b>.</li></ul><div class="srow"><button class="on" data-act="tab" data-t="alloc">Go to Share out →</button></div></div>';
+  return h;
+ }
+ return h+'<div class="add big"><input type="text" id="qa" placeholder="Call it out and type it here, then Enter" aria-label="Type an idea" autocomplete="off"><button class="on" data-act="qadd">Add</button></div>'
+  +'<div class="seg"><span class="sl">New notes are</span><button class="smallb'+(ui.dsize==='small'?' on':'')+'" data-act="dsize" data-v="small">Small</button><button class="bigb'+(ui.dsize==='big'?' on':'')+'" data-act="dsize" data-v="big">Big</button></div>';
+}
+function tb(k){var n=live().filter(function(t){return t.area===k;}).length;return n?'<span class="tb">'+n+'</span>':'';}
+function tiles(lead,v){var a=(L.stage==='areas'||L.stage==='vent')?L.area:null;return '<div class="tilebox">'+(lead?'<div class="sl tlead">'+lead+'</div>':'')+'<div class="areas">'+tilesList(v).map(function(x){return '<button class="area'+(x.k===a?' sel':'')+'" style="--ac:'+x.c+';--acd:'+x.d+'" data-act="area" data-k="'+x.k+'"><span class="em">'+x.e+'</span>'+esc(x.n)+tb(x.k)+'</button>';}).join('')+'<button class="area addcat" data-act="addcat" data-v="'+(v?'vent':'')+'"><span class="em">＋</span>Add your own</button></div></div>';}
+/* PLANNING IN ONE ROW (owner, 25 Nov 2026, H1.23): the six rounds are the whole planning side. Share out is round 6; there is no separate tab row. */
+function stepper(){
+ var onShare=L.tab==='alloc',ci=onShare?STAGES.length:STAGES.map(function(s){return s.k;}).indexOf(L.stage);
+ var all=STAGES.concat([{k:'share',n:'Share out'}]);
+ return '<ol class="steps">'+all.map(function(s,i){var on=s.k==='share'?onShare:(!onShare&&s.k===L.stage);return '<li><button class="'+(on?'on':i<ci?'past':'')+'" data-act="stage" data-k="'+s.k+'"><span class="num">'+(i+1)+'</span>'+s.n+'</button></li>';}).join('')+'</ol>';
+}
+/* the "Let's get it all out of your heads" card was removed (owner, 25 Nov 2026, H1.24): it is all in Help, which has its own button beside Settings */
+function welcome(){return '';}
+function note(t,i){
+ var a=area(t.area)||area('wild'),ks=kids(t.id);
+ var h='<div class="note '+t.size+(ui.fresh===t.id?' fresh':'')+'"'+(L.stage==='group'?' draggable="true"':'')+' data-id="'+t.id+'" style="--ac:'+a.c+';--acd:'+a.d+';">';
+ h+='<div class="ntop"><button class="pill '+t.size+'" data-act="size" data-id="'+t.id+'">'+(t.size==='big'?'Big':'Small')+'</button>'+(t.tag?'<span class="ntag">'+esc(t.tag)+'</span>':'')+'<button class="x" data-act="del" data-id="'+t.id+'" aria-label="Delete">×</button></div>';
+ h+='<div class="ctext" data-act="edit" data-id="'+t.id+'">'+esc(t.text)+'</div>';
+ if(ks.length)h+='<div class="nsubs">'+ks.map(function(k){return '<div class="ns">• <span data-act="gopen" data-id="'+k.id+'" style="cursor:pointer">'+esc(k.text)+'</span><button data-act="unlink" data-id="'+k.id+'" title="Take it out of this task" aria-label="Take out">↥</button></div>';}).join('')+'</div>';
+ if(ui.open[t.id])h+='<div class="brk"><input type="text" data-brk="'+t.id+'" placeholder="A step, then Enter"></div>';
+ h+='<div class="nfoot"><button class="lnk" data-act="brk" data-id="'+t.id+'">'+(ui.open[t.id]?'Done':'+ step')+'</button><button class="lnk" data-act="nn" data-id="'+t.id+'">Not now</button></div></div>';
+ return h;
+}
+function wall(){
+ var ts=live(),exn=exList().length,h='<div class="wallhead"><h2>The wall</h2><span class="sub">'+ts.length+(ts.length===1?' note':' notes')+(ts.length?' · '+ts.filter(function(t){return t.size==='big';}).length+' big':'')+'</span><span class="wallact">'+(!D.tasks.length?'<button class="mini" data-act="example">Show me an example wall</button>':'')+(exn?'<button class="mini" data-act="clearex">Remove the example notes ('+exn+')</button>':'')+'</span></div>';
+ if(!ts.length)h+='<div class="empty">Notes will appear here as you call them out.</div>';
+ var n=0;
+ allAreas().filter(function(a){return !a.hidden;}).concat([area('wild')]).forEach(function(a){var g=ts.filter(function(t){return (area(t.area)?t.area:'wild')===a.k;});if(!g.length)return;
+  h+='<section class="grp" data-area="'+a.k+'"><h3>'+a.e+' '+esc(a.n)+' <span class="cnt">'+g.length+'</span></h3><div class="notes">'+g.map(function(t){return note(t,n++);}).join('')+'</div></section>';});
+ var nn=tops().filter(function(t){return t.nn;});
+ if(nn.length)h+='<details class="nnpile"><summary>Not now ('+nn.length+')</summary>'+nn.map(function(t){return '<div class="ns">'+esc(t.text)+' <button class="lnk" data-act="unnn" data-id="'+t.id+'">Bring back</button></div>';}).join('')+'</details>';
+ return h;
+}
+/* ---- ROUND 4 BOARD (owner, 22 Nov 2026): two columns, Big and Small, each in priority order (field `r`, shared with the Tasks tab
+   and the phones). Drag up or down in a column to set the order; drag into the other column to make it Big or Small; drop onto the
+   MIDDLE of another job to make it a step of that job (the top edge of a job means "put it above"). Arrows do the same on a phone. ---- */
+function gList(size){return ranked(tops().filter(function(t){return !t.nn&&!t.done&&((t.size==='big')===(size==='big'));}));}
+function gmove(t,size,beforeId){
+ if(!t||t.parent)return;
+ var list=gList(size).filter(function(x){return x!==t;}),at=beforeId?list.indexOf(byId(beforeId)):-1;
+ if(at<0)at=list.length;list.splice(at,0,t);t.size=size;
+ list.forEach(function(x,k){if(x.r!==k*10){x.r=k*10;x.updated=now();}});
+ t.updated=now();ui.fresh=t.id;changed();
+}
+function gcard(t,ix,n){
+ var a=area(t.area)||area('wild'),ks=kids(t.id);
+ var h='<div class="gcard '+(t.size==='big'?'big':'small')+(ui.fresh===t.id?' fresh':'')+'" draggable="true" data-id="'+t.id+'" style="--ac:'+a.c+'"><span class="tn">'+(ix+1)+'</span><div class="gtx">';
+ h+='<div class="tt2" data-act="edit" data-id="'+t.id+'" style="cursor:pointer">'+esc(t.text)+'</div><div class="tm2">'+a.e+' '+esc(a.n)+(t.to===0||t.to===1?' · '+esc(NAMES[t.to]):'')+(t.rep&&REPW[t.rep]?' · ↻ '+REPW[t.rep]+(t.alt?', taking turns':''):'')+(ks.length?' · '+ks.length+(ks.length>1?' steps':' step'):'')+'</div>';
+ if(ks.length)h+='<div class="nsubs">'+ks.map(function(k){return '<div class="ns">• <span data-act="gopen" data-id="'+k.id+'" style="cursor:pointer">'+esc(k.text)+'</span><button data-act="unlink" data-id="'+k.id+'" title="Take it out of this job" aria-label="Take out">↥</button></div>';}).join('')+'</div>';
+ h+='</div><span class="tarr"><button data-act="gup" data-id="'+t.id+'" aria-label="Higher"'+(ix===0?' disabled':'')+'>▲</button><button data-act="gdown" data-id="'+t.id+'" aria-label="Lower"'+(ix===n-1?' disabled':'')+'>▼</button></span>';
+ h+='<span class="gside"><button class="x" data-act="del" data-id="'+t.id+'" aria-label="Delete">×</button><button class="lnk" data-act="nn" data-id="'+t.id+'" title="Not now">Not now</button></span></div>';
+ return h;
+}
+function groupBoard(){
+ var h='<div class="wallhead"><h2>Big and small</h2><span class="sub">Most important at the top of each list</span></div><div class="gboard">';
+ [['big','Big tasks','Need steps, or take a while'],['small','Small tasks','One go, done']].forEach(function(c){
+  var l=gList(c[0]);
+  h+='<section class="gcol '+c[0]+'" data-size="'+c[0]+'"><div class="ch"><span class="pill '+c[0]+'">'+(c[0]==='big'?'Big':'Small')+'</span><div><h3>'+c[1]+'</h3><div class="cnt">'+(l.length?l.length+(l.length>1?' jobs':' job'):c[2])+'</div></div></div>';
+  if(!l.length)h+='<div class="empty">Drag a job here.</div>';
+  l.forEach(function(t,ix){h+=gcard(t,ix,l.length);});
+  h+='</section>';
+ });
+ h+='</div>';
+ var nn=tops().filter(function(t){return t.nn;});
+ if(nn.length)h+='<details class="nnpile"><summary>Not now ('+nn.length+')</summary>'+nn.map(function(t){return '<div class="ns">'+esc(t.text)+' <button class="lnk" data-act="unnn" data-id="'+t.id+'">Bring back</button></div>';}).join('')+'</details>';
+ return h;
+}
+function brain(){if(L.stage==='pay')return welcome()+stepper()+'<div class="paywrap">'+mailTab()+'<div class="srow" style="margin-top:14px"><button class="on" data-act="stage" data-k="group">Next: Group, sort and add details →</button></div></div>';return welcome()+stepper()+'<div class="bwrap"><div class="stagecol">'+stageCard()+'</div><div class="wallcol">'+(L.stage==='group'?groupBoard():wall())+'</div></div>';}
+
+/* ---- the share-out page ---- */
+function card(t){
+ var ks=kids(t.id),dn=ks.filter(function(k){return k.done;}).length,a=t.area?area(t.area):null;
+ var h='<article class="card '+t.size+(t.done?' done':'')+(ui.fresh===t.id?' fresh':'')+'" draggable="true" data-id="'+t.id+'"><button class="x" data-act="del" data-id="'+t.id+'" aria-label="Delete">×</button>';
+ h+='<div class="ctop"><input class="tk" type="checkbox" data-act="tick" data-id="'+t.id+'" aria-label="Done"'+(t.done?' checked':'')+'>'+(a?'<span class="chip">'+a.e+' '+esc(a.n)+'</span>':'')+'<button class="pill '+t.size+'" data-act="size" data-id="'+t.id+'">'+(t.size==='big'?'Big':'Small')+'</button></div>';
+ h+='<div class="ctext" data-act="edit" data-id="'+t.id+'">'+esc(t.text)+'</div>';
+ if(ks.length){if(ks.length>1)h+='<div class="bar"><i style="width:'+Math.round(dn/ks.length*100)+'%"></i></div>';
+  h+='<div class="subs">'+ks.map(function(k){return '<div class="sr'+(k.done?' done':'')+'"><input type="checkbox" data-act="tick" data-id="'+k.id+'" aria-label="Done"'+(k.done?' checked':'')+'><span data-act="gopen" data-id="'+k.id+'" style="cursor:pointer">'+esc(k.text)+'</span></div>';}).join('')+'</div>';}
+ if(ui.open[t.id])h+='<div class="brk"><input type="text" data-brk="'+t.id+'" placeholder="A step, then Enter"></div>';
+ h+='<div class="cf"><div class="give">'+[0,1].map(function(i){return '<button class="av p'+i+(t.to===i?' sel':'')+'" data-act="give" data-id="'+t.id+'" data-i="'+i+'" aria-label="Give to '+who(i)+'" title="'+who(i)+'">'+(i===2?'+':NAMES[i].charAt(0))+'</button>';}).join('')+(t.to!==null&&t.to!==undefined?'<button class="gi" data-act="give" data-id="'+t.id+'" data-i="" title="Back to still to share out">↩</button>':'')+'</div><button class="mini" data-act="brk" data-id="'+t.id+'">'+(ui.open[t.id]?'Done':'+ Step')+'</button></div></article>';
+ return h;
+}
+function column(to,title,sub,ico){
+ var ts=ranked(live().filter(function(t){return (t.to===undefined?null:t.to)===to&&!t.done;}));
+ var dn=live().filter(function(t){return (t.to===undefined?null:t.to)===to&&t.done;}).length;
+ var big=ts.filter(function(t){return t.size==='big';}).length;
+ var h='<section class="col'+(to===null?' ideas':'')+'" data-to="'+(to===null?'':to)+'"><div class="ch">'+ico+'<div><h3>'+esc(title)+'</h3><div class="cnt">'+(ts.length?big+' big · '+(ts.length-big)+' small':sub)+(dn?' · '+dn+' done':'')+'</div></div></div>';
+ if(!ts.length)h+='<div class="empty">'+(to===null?'Everything has been shared out.':'Drag a card here, or tap the round buttons on a card.')+'</div>';
+ ts.forEach(function(t){h+=card(t);});
+ return h+'</section>';
+}
+function balance(){
+ var c=[0,1].map(function(i){return live().filter(function(t){return t.to===i&&!t.done;});});
+ var tot=c[0].length+c[1].length,un=live().filter(function(t){return (t.to===null||t.to===undefined)&&!t.done;}).length;
+ var bg=c.map(function(a){return a.filter(function(t){return t.size==='big';}).length;});
+ var h='<div class="panel balance"><div class="legend">'+[0,1].map(function(i){return '<span>'+av(i,22)+' <b>'+who(i)+'</b> '+c[i].length+' <span class="m">('+bg[i]+' big)</span></span>';}).join('')+'<span class="m">Still to share out: '+un+'</span></div>';
+ if(tot)h+='<div class="bal" aria-hidden="true">'+[0,1].map(function(i){return '<i class="b'+i+'" style="width:'+(c[i].length/tot*100)+'%"></i>';}).join('')+'</div>';
+ var msg=Math.abs(bg[0]-bg[1])>=2?(bg[0]>bg[1]?NAMES[0]:NAMES[1])+' is holding more of the big ones. Worth a look together.':(un?'Some are still to share out.':tot?'Everything has a home. Each person’s jobs are now on their Getting a grip side, ready to set up.':'');
+ return h+(msg?'<div class="sub" style="margin:0">'+esc(msg)+'</div>':'')+'</div>';
+}
+function alloc(){
+ return stepper()+'<div class="intro"><h2>Share out</h2><p class="sub">Drag each card to whoever will own it from start to finish: noticing it, planning it and doing it. Each job goes to one person.</p></div>'+balance()+'<div class="board">'
+  +column(null,'Still to share out','From the wall','<span class="avx">🗂️</span>')+column(0,NAMES[0],'Nothing yet',av(0,38))+column(1,NAMES[1],'Nothing yet',av(1,38))+'</div>';
+}
+
+/* ---- my day and sharing ---- */
+function pickDay(me){
+ var open=live().filter(function(t){return !t.done&&t.to===me;});
+ var big=open.filter(function(t){return t.size==='big';})[0],ids=[];
+ if(big){var nk=kids(big.id).filter(function(k){return !k.done;}).slice(0,2);ids=nk.length?nk.map(function(k){return k.id;}):[big.id];}
+ return {big:ids,small:open.filter(function(t){return t.size!=='big';}).slice(0,3).map(function(t){return t.id;}),u:now()};
+}
+function row(t,big){var p=t.parent?byId(t.parent):null;return '<div class="card '+(big?'big':'small')+(t.done?' done':'')+'" style="cursor:default"><div class="sr"><input type="checkbox" data-act="tick" data-id="'+t.id+'" aria-label="Done"'+(t.done?' checked':'')+' style="width:26px;height:26px"><div><span class="pill '+(big?'big':'small')+'">'+(big?'Big':'Small')+'</span>'+(p?'<div class="chip" style="margin:2px 0">'+esc(p.text)+'</div>':'')+'<div class="ctext">'+esc(t.text)+'</div></div></div></div>';}
+function day(){
+ var me=L.me,d=D.day[today()+':'+me],h='<div class="day"><h2>'+esc(NAMES[me])+'’s day</h2>';
+ if(!d)return h+'<div class="note2">A preview of what will arrive in Get a grip: one big thing and up to three small things from what '+esc(NAMES[me])+' owns. Nothing else is shown, so it never looks like a mountain.</div><div class="srow"><button class="on" data-act="plan">Plan my day</button></div></div>';
+ var all=d.big.concat(d.small).map(byId).filter(Boolean),dn=all.filter(function(t){return t.done;}).length;
+ h+='<p class="sub">'+dn+' of '+all.length+' done</p>';all.forEach(function(t){h+=row(t,d.big.indexOf(t.id)>=0);});
+ if(all.length&&dn===all.length)h+='<div class="note2">That is today done. Anything else is a bonus.</div>';
+ return h+'<div class="srow"><button data-act="more">Bring in one more</button><button data-act="replan">Start the day again</button></div></div>';
+}
+/* DEVICES page (was "Sharing"; reworded 25 Nov 2026 because the owner found it confusing): 1 linking devices with the household code,
+   2 phone reminders. Each section says plainly what it is for. */
+/* PERSONAL SYNC (H1.15): this person's own personal tasks, kept in step between their own devices through the Cloudflare store, encrypted,
+   under a personal code that is NOT the household code. The syncing itself runs on the Getting a grip side (tasks.html); this is where
+   the code is made or typed in. */
+var PCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function pcodeNew(){var r=new Uint8Array(16),o='';crypto.getRandomValues(r);for(var i=0;i<16;i++)o+=PCH[r[i]%32];return o;}
+function pcodeShow(c){return c.replace(/(.{4})(?=.)/g,'$1-');}
+function pcodeNorm(v){return (v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function pstat(){try{return JSON.parse(localStorage.getItem('gagn.household.pstat.v1')||'{}');}catch(e){return {};}}
+function personalBox(){
+ var h='<div class="note2"><b>Your personal tasks, on your own devices</b><br>';
+ if(L.pcode){
+  var st=pstat();
+  h+='Personal sync is <b>on</b> for '+esc(NAMES[L.me])+'. Your personal tasks (never the household jobs) are kept in step between your own devices, scrambled on the way: the store holds only unreadable data.<br>'+(st.err?'<b>'+esc(st.err)+'</b>':st.at?'Last synced '+esc(new Date(st.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+'.':'Waiting for the first sync: open Getting a grip.')+'<br>';
+  h+=(ui.pshow?'Your personal code is<div class="code">'+esc(pcodeShow(L.pcode))+'</div>To link your other phone or computer, choose “Join with a personal code” there and type this in. Keep it to yourself, and never use the household code here.'+shareBox('p')+'<div class="srow"><button data-act="phide">Hide the code</button><button data-act="poff">Turn personal sync off</button></div>':'<div class="srow"><button data-act="pshow">Show my personal code</button><button data-act="poff">Turn personal sync off</button></div>');
+  h+='</div>';return h;
+ }
+ h+='Your personal tasks live only on this device. To have them on your other phone or computer as well, make a <b>personal code</b> here and type it into your other device. It is your own code, separate from the household code, and it scrambles your tasks before they leave the device, so nobody else, including whoever runs the store, can read them. <b>Lose the code and the synced copy cannot be recovered</b> (the tasks on each device stay).<div class="srow"><button class="on" data-act="pcreate">Create a personal code</button></div>';
+ h+='<div class="glab" style="margin-top:12px">Already have one? Join with it</div><div class="srow"><input type="text" id="pjoin" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="min-width:230px;text-transform:uppercase"><button data-act="pjoinok">Join with a personal code</button></div>'+(ui.perr?'<p class="gnote" style="font-weight:700">'+esc(ui.perr)+'</p>':'')+'</div>';
+ return h;
+}
+function linkTab(){
+ var h='';
+ h+='<div class="note2"><b>Link your devices</b><br>';
+ if(L.code){
+  h+='This device is linked to your household list. Whatever either of you adds or ticks on a linked device shows up on the others.<br>The household code is<div class="code">'+showCode(L.code)+'</div>'+shareBox('h')+'To link another device (Lauren’s phone, Josh’s phone, a computer you use together), open the app there, go to Settings, then Link, and type this code. You do it once per device. Keep the code between the two of you: anyone with it can see the household list.<div class="srow"><button data-act="syncnow">Sync now</button><button data-act="leave">Unlink this device</button></div></div>';
+ }else{
+  h+='One household list is shared between your devices through a code. One of you creates the code once; every other device (each phone, a computer you use together) is linked by typing it in.<div class="srow"><button class="on" data-act="start">Create a household code</button></div><div class="srow"><input type="text" id="jc" placeholder="Code, for example K7QD-4XMB-92TH" autocapitalize="characters" size="26"><button data-act="join">Link this device</button></div><div class="srow"><button data-act="locally">Just try it on this device for now</button></div></div>';
+ }
+ return h+personalBox();
+}
+/* SETTINGS (owner, 25 Nov 2026, H1.11): the ⋮ button opens one Settings page with TABS instead of headings down a page:
+   General (version, appearance, backup), Link (the household code), This device (whose, phone or computer), Reminders;
+   Help and Privacy are their own pages with the same row of tabs on them. */
+var STABS=[['general','General'],['link','Link'],['device','This device'],['reminders','Reminders']];
+function generalTab(){
+ var th=getTheme();
+ var h='<div class="note2"><b>Version</b><br>This is version <b>'+APP_VERSION+'</b>.<div class="srow"><button data-act="mcheck">Check for a new version</button></div>'+(ui.updMsg?'<div class="gnote">'+esc(ui.updMsg)+'</div>':'')+'</div>';
+ h+='<div class="note2"><b>Appearance</b> (here and in Getting a grip)<div class="gseg" style="margin-top:6px">'+[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']].map(function(o){return '<button class="'+(th===o[0]?'on':'')+'" data-act="mtheme" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+ h+='<div class="note2"><b>Backup</b><br>A copy of the shared household list as a file. Personal tasks are not in it: they have their own backup in the ⋮ menu on the Getting a grip side.<div class="srow"><button data-act="mbackup">Download a backup</button></div></div>';
+ h+='<div class="note2"><b>Start again</b><br>Removes every note and every job on the wall and on Share out, for both of you. It cannot be undone, so you are asked to confirm.<div class="srow"><button data-act="clearall">Clear the whole wall…</button></div></div>';
+ h+='<div class="note2"><b>About</b><br>Get a Grip Household is a shared to-do app for two. <a href="https://github.com/DMHMca/get-a-grip-household" target="_blank" rel="noopener">The code is public on GitHub</a>.</div>';
+ return h;
+}
+function whoSeg2(act){return '<div class="gseg" role="group" aria-label="Whose device is this">'+[0,1].map(function(i){return '<button class="'+(L.me===i?'on':'')+'" data-act="'+act+'" data-v="'+i+'">'+esc(NAMES[i])+'</button>';}).join('')+'</div>';}
+function deviceTab(){
+ var h='<div class="note2"><b>Owner of this device</b><br>'+(L.whoSet?'This device belongs to <b>'+esc(NAMES[L.me===1?1:0])+'</b>: their personal tasks, and the household jobs shared out to them, are what it holds.':'Not chosen yet. You are asked the first time you open Getting a grip on this device.')+' Each device belongs to one person, chosen once, and it is not changed afterwards. Planning is always both of you, so it never needs to know.</div>';
+ h+=kindRow();
+ return h;
+}
+function settingsView(){
+ var st=L.stab||'general';
+ var h='<div class="day settings"><h2>Settings</h2><div class="stabs" role="tablist">'+STABS.map(function(x){return '<button role="tab" aria-selected="'+(st===x[0])+'" class="'+(st===x[0]?'on':'')+'" data-act="stab" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<a href="help.html">Help</a><a href="privacy.html">Privacy</a></div>';
+ if(st==='general')h+=generalTab();
+ else if(st==='link')h+=linkTab();
+ else if(st==='device')h+=deviceTab();
+
+ else h+=L.code?reminders():'<div class="note2"><b>Phone reminders</b><br>Reminders need this phone to be linked to the household first. Open the Link tab.</div>';
+ return h+'</div>';
+}
+/* ---- reminders: a phone notification a week and a day before a job's due date (the Cloudflare store sends them) ---- */
+var VAPID_PUBLIC='BIF4lUPSMG6iEYUr3hlgk-zocDazdFyzXfnTCgFRZzJyPhcbwqdD4SEBRVHIGPbxGVOYWaeIQCMeuhh3RWC_wM0';
+function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function kindRow(){
+ var k=L.kind||'';
+ return '<div class="note2"><b>Phone or computer?</b><br>A <b>phone</b> is for doing: it opens on Getting a grip, and the planning pages are tucked away under “Planning” in its ⋮ menu. A <b>computer</b> is for planning together: it opens on Brainstorm.<div class="gseg" style="margin-top:8px">'+[['phone','📱 A phone'],['computer','💻 A computer']].map(function(o){return '<button class="'+(k===o[0]?'on':'')+'" data-act="kindset" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+}
+function reminders(){
+ var h='<div class="note2"><b>Phone reminders</b><br>';
+ if(L.whoSet===false)return h+'Reminders go to the owner of this device, who has not been named yet. Choose the owner first: on a phone, tap Phone and then the name in the top row; on a computer, open Getting a grip.</div>';
+ if(L.shared)return h+'A shared screen does not get reminders. Each of you turns them on on your own phone.</div>';
+ if(!pushOk())return h+'This browser cannot show reminders. On Android, open the app in Chrome.</div>';
+ if(L.push&&Notification.permission==='granted')return h+'On for '+esc(NAMES[L.me])+'’s jobs. A reminder comes a week before and the day before anything with a due date.<div class="srow"><button data-act="pushtest">Send a test reminder</button><button data-act="pushoff">Turn reminders off</button></div></div>';
+ if(Notification.permission==='denied')return h+'Notifications are blocked for this app. In Chrome, tap the three dots, then Settings, Site settings, Notifications, and allow dmhmca.github.io.</div>';
+ return h+'Turn this on on your own phone: a reminder comes a week before and the day before any of '+esc(NAMES[L.me])+'’s jobs with a due date.<div class="srow"><button class="on" data-act="pushon">Turn on reminders</button></div></div>';
+}
+function b64key(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
+function pushSend(path,body){return fetch(SERVER+path+L.code,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'failed');return j;});});}
+function pushOn(){
+ ui.status='Turning on reminders…';status();
+ Notification.requestPermission().then(function(p){
+  if(p!=='granted')throw new Error('Notifications were not allowed.');
+  return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;});
+ }).then(function(reg){
+  return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64key(VAPID_PUBLIC)});});
+ }).then(function(sub){return sync().then(function(){return pushSend('/sub/',{who:L.me,sub:sub.toJSON()});}).then(function(){L.push=sub.endpoint;persist();ui.status='Reminders are on.';draw(true);});})
+ .catch(function(e){ui.status='Reminders could not be turned on: '+(e.message||e);draw(true);});
+}
+function pushOff(){
+ var ep=L.push;L.push='';persist();
+ navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(s){if(s)s.unsubscribe();}).catch(function(){});
+ if(ep&&L.code)pushSend('/unsub/',{endpoint:ep}).catch(function(){});
+ ui.status='Reminders are off on this phone.';draw(true);
+}
+/* yearly repeats: when a repeating job is finished, next year's copy appears (the same rule as on My day) */
+/* REPEATS (24 Nov 2026): `rep` is week, month, 3m, 6m, year or 2y. Finishing a repeating job with a due date makes the next one. */
+var REPS=[['','Does not repeat'],['day','Every day'],['3d','Every few days'],['week','Every week'],['2w','Every 2 weeks'],['month','Every month'],['3m','Every 3 months'],['6m','Every 6 months'],['year','Every year'],['2y','Every 2 years']];
+var REPW={day:'every day','3d':'every few days',week:'every week','2w':'every 2 weeks',month:'every month','3m':'every 3 months','6m':'every 6 months',year:'every year','2y':'every 2 years'};
+function nextDue(due,r){
+ var p=due.split('-').map(Number),y=p[0],m=p[1]-1,d=p[2];
+ var days={day:1,'3d':3,week:7,'2w':14}[r];
+ if(days){var w=new Date(Date.UTC(y,m,d+days));return w.toISOString().slice(0,10);}
+ var add={month:1,'3m':3,'6m':6,year:12,'2y':24}[r]||12;m+=add;y+=Math.floor(m/12);m=m%12;
+ var last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10);
+}
+/* CHORES (owner, 25 Nov 2026, H1.14: "how often", from Lauren's cleaning idea). A job with a "how often" and NO due date is a quiet routine chore:
+   when it is ticked the next one comes back by itself, counted from TODAY (so a late chore never piles up), and stays out of the lists (as a Wait)
+   until a little before it is next wanted, so the lists stay short. Short repeats (day, few days, week, 2 weeks) work this way even with a due date.
+   Longer repeats WITH a due date (bills, MOT) keep the old rule: counted from the due date. "Take turns" (alt) sends the next one to the other person. */
+var SHORTREP={day:1,'3d':1,week:1,'2w':1};
+var CHORELEAD={day:0,'3d':0,week:1,'2w':2,month:3,'3m':7,'6m':7,year:7,'2y':7};
+function ymdAdd(ds,n){var p=ds.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]+n)).toISOString().slice(0,10);}
+function nextCopy(t){
+ var o={},td=today();
+ if(t.due&&!SHORTREP[t.rep]){o.due=nextDue(t.due,t.rep);if(t.lead)o.lead=t.lead;}
+ else{
+  var nd=nextDue(td,t.rep);if(t.due)o.due=nd;
+  var w=ymdAdd(nd,-(CHORELEAD[t.rep]||0));if(w>td)o.wait=w;
+ }
+ if(t.alt){o.alt=true;if(t.to===0||t.to===1)o.to=1-t.to;}
+ return o;
+}
+function rollRepeats(){
+ D.tasks.slice().forEach(function(t){
+  if(t.parent||!t.rep||!t.done||t.rolled)return;
+  var c={id:id(),text:t.text,size:t.size||'small',area:t.area,tag:t.tag,to:t.to,by:t.by,n:Date.now(),done:false,rep:t.rep,notes:t.notes,dur:t.dur,dev:t.dev,updated:now()};
+  var o=nextCopy(t);for(var k in o)c[k]=o[k];
+  D.tasks.push(c);
+  t.rolled=true;t.updated=now();
+ });
+}
+/* ---- THE DETAIL PANEL: tapping a job (or a step) on the wall or Share out opens Get a grip's set-up for it, so jobs can be
+   set up together. Fields are stored exactly as Get a grip stores them (size, parent, dur, dev, notes, wait, wf, due, rep), so
+   My day shows the same. Changes save as they are made. ---- */
+var DURS=[['quick','15 minutes'],['30','30 minutes'],['60','1 hour'],['day','All day']];
+var DEVS=[['none','None needed'],['phone','Phone'],['tablet','Tablet'],['laptop','Laptop or PC']];
+function addDays(n,unit){var d=new Date();if(unit==='month')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+(unit==='week'?7*n:n));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function nice(ds){var p=ds.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+function seg(act,opts,cur,idv){return '<div class="gseg">'+opts.map(function(o){return '<button class="'+(cur===o[0]?'on':'')+'" data-act="'+act+'" data-id="'+idv+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+function panel(){
+ var t=byId(ui.sheet);if(!t){ui.sheet=null;return '';}
+ var par=t.parent?byId(t.parent):null,ks=kids(t.id),top=par||t;
+ var h='<div class="gsheet" data-act="gclose"><div class="gpanel" role="dialog" aria-modal="true" aria-label="Set up this job">';
+ h+='<h3>'+(par?'A step':'Set up this job')+'</h3>'+(par?'<div class="gnote">Part of “'+esc(par.text)+'”. <button class="lnk" data-act="gopen" data-id="'+par.id+'">Open the whole job</button></div>':'');
+ h+='<div class="glab">What it is</div><input type="text" data-g="text" data-id="'+t.id+'" value="'+esc(t.text)+'">';
+ var bigs=live().filter(function(x){return x.size==='big'&&!x.done&&x.id!==t.id&&x.id!==(par&&par.id);});
+ if(par||(t.size!=='big'&&!ks.length)){
+  h+='<div class="glab">Part of a big task</div><select data-g="partof" data-id="'+t.id+'"><option value="">None: a job on its own</option>'+(par?'<option value="'+par.id+'" selected>'+esc(par.text)+'</option>':'')+bigs.map(function(x){return '<option value="'+x.id+'">'+esc(x.text)+'</option>';}).join('')+'</select><div class="gnote">It becomes the last step of that job and takes its area.</div>';
+ }else if(!par&&t.size!=='big'&&ks.length&&bigs.length){
+  h+='<div class="glab">Move its steps into a big task</div><select data-g="mergeinto" data-id="'+t.id+'"><option value="">Choose a big task…</option>'+bigs.map(function(x){return '<option value="'+x.id+'">'+esc(x.text)+'</option>';}).join('')+'</select><div class="gnote">All its steps move across in order, ticks kept. Its details are added to that job’s, and this one is removed.</div>';
+ }
+ if(!par){
+  h+='<div class="glab">Size</div>'+seg('gsize',[['small','Small'],['big','Big']],t.size==='big'?'big':'small',t.id);
+  h+='<div class="glab">Area (its activity in Getting a grip)</div><select data-g="area" data-id="'+t.id+'">'+allAreas().filter(function(x){return !x.gone;}).map(function(x){return '<option value="'+x.k+'"'+((t.area||'wild')===x.k?' selected':'')+'>'+x.e+' '+esc(x.n)+'</option>';}).join('')+'</select>';
+  h+='<div class="glab">Whose job</div>'+seg('gwho',[['0',NAMES[0]],['1',NAMES[1]],['','Not decided yet']],t.to===0||t.to===1?String(t.to):'',t.id);
+  h+='<div class="glab">Steps</div>';
+  ks.forEach(function(k){h+='<div class="gstep'+(k.done?' done':'')+'"><input type="checkbox" data-act="tick" data-id="'+k.id+'" aria-label="Done"'+(k.done?' checked':'')+'><span class="gt" data-act="gopen" data-id="'+k.id+'">'+esc(k.text)+'</span><button class="x" data-act="del" data-id="'+k.id+'" aria-label="Delete this step">×</button></div>';});
+  h+='<input type="text" data-brk="'+t.id+'" placeholder="Add a step, then Enter" style="margin-top:8px">';
+ }
+ h+='<div class="glab">How long it takes</div>'+seg('gdur',DURS.concat([['','Not set']]),t.dur||'',t.id);
+ h+='<div class="glab">Needs at least</div>'+seg('gdev',DEVS.concat([['','Not set']]),t.dev||'',t.id);
+ h+='<div class="glab">Details</div><textarea data-g="notes" data-id="'+t.id+'" placeholder="A phone number, a web address, where things are…">'+esc(t.notes||'')+'</textarea>';
+ var wl=t.wait&&t.wait>today()?'Waiting until '+nice(t.wait):t.wf&&byId(t.wf)?'Waiting until “'+byId(t.wf).text+'” is finished':'Not waiting';
+ h+='<div class="glab">Wait</div><div class="gnote" style="margin:0 0 6px">'+esc(wl)+'</div>'+seg('gwait',[['day','A day'],['week','A week'],['month','A month'],['','Not waiting']],'',t.id);
+ h+='<div style="display:flex;gap:8px;margin-top:6px"><input type="date" data-g="waitdate" data-id="'+t.id+'" aria-label="Wait until a date" value="'+(t.wait||'')+'"></div>';
+ var others=live().filter(function(x){return x.id!==top.id&&!x.done;});
+ if(others.length)h+='<select data-g="wf" data-id="'+t.id+'" aria-label="Wait until another job is finished" style="margin-top:6px"><option value="">…or wait until another job is finished</option>'+others.map(function(x){return '<option value="'+x.id+'"'+(t.wf===x.id?' selected':'')+'>'+esc(x.text)+'</option>';}).join('')+'</select>';
+ if(!par){
+  h+='<div class="glab">Due date (optional)</div><input type="date" data-g="due" data-id="'+t.id+'" value="'+(t.due||'')+'"><div class="gnote">A reminder comes to the phone a week before and the day before.</div>';
+  if(t.due)h+='<div class="glab">Comes into the list</div><select data-g="lead" data-id="'+t.id+'"><option value="">Straight away</option>'+LEADS.map(function(o){return '<option value="'+o[0]+'"'+(t.lead===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><div class="gnote">Until then it stays off the phone’s lists, then appears at the top.</div>';
+  h+='<div class="glab">How often</div><select data-g="rep" data-id="'+t.id+'">'+REPS.map(function(r){return '<option value="'+r[0]+'"'+((t.rep||'')===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('')+'</select><div class="gnote">'+(t.rep&&!t.due?'A routine chore: when it is ticked it goes quiet and comes back by itself, counted from the day it was done.':'When it is ticked, the next one appears.')+'</div>';
+  if(t.rep)h+='<div class="glab">Whose turn next</div><select data-g="alt" data-id="'+t.id+'"><option value="">The same person every time</option><option value="1"'+(t.alt?' selected':'')+'>Take turns: the next one goes to the other person</option></select>';
+ }
+ h+='<div class="gfoot"><button data-act="del" data-id="'+t.id+'">Delete</button><button class="on" data-act="gclose">Done</button></div>';
+ return h+'</div></div>';
+}
+function gset(t,k,v){if(v===''||v===null||v===undefined)delete t[k];else t[k]=v;touch(t);}
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-tlead')){var ti=(D.triage||[]).filter(function(x){return x.id===e.target.getAttribute('data-tlead');})[0];if(ti){ti.lead=+e.target.value;ti.u=now();changed();}return;}
+ if(e.target&&e.target.id==='tfile'){var f=e.target.files&&e.target.files[0];if(f){var rd=new FileReader();rd.onload=function(){bringIn(rd.result);};rd.readAsText(f);}e.target.value='';return;}
+ var el=e.target,k=el.getAttribute&&el.getAttribute('data-g');if(!k)return;var t=byId(el.getAttribute('data-id'));if(!t)return;
+ if(k==='text'){var v=el.value.trim();if(v&&v!==t.text){t.text=v;touch(t);}}
+ else if(k==='notes')gset(t,'notes',el.value.trim()?el.value:'');
+ else if(k==='waitdate'){delete t.wf;delete t.wh;gset(t,'wait',el.value);}
+ else if(k==='wf'){delete t.wait;delete t.wh;gset(t,'wf',el.value);}
+ else if(k==='partof'){if(!el.value)unnest(t);else{var pj=byId(el.value);if(pj&&pj.id!==t.parent){if(t.parent)delete t.parent;nest(t,pj);}}}
+ else if(k==='mergeinto'){var mj=byId(el.value);if(mj&&confirm('Move the '+kids(t.id).length+' steps of “'+t.text+'” into “'+mj.text+'”? “'+t.text+'” will then be removed.'))nest(t,mj);}
+ else if(k==='area'){t.area=el.value||'wild';kids(t.id).forEach(function(x){x.area=t.area;x.updated=now();});touch(t);}
+ else if(k==='due')gset(t,'due',el.value);
+ else if(k==='rep')gset(t,'rep',el.value);
+ else if(k==='alt')gset(t,'alt',el.value?true:'');
+ else if(k==='lead')gset(t,'lead',el.value?+el.value:'');
+ draw(true);
+});
+/* ---- 3 · TASKS: household jobs worked on Get a grip style. Views: Lauren and Josh (a column each), Lauren, Josh.
+   Each person's column IS their priority order, top first (field `r`, shared; jobs without `r` are newest and sit on top).
+   Drag up or down, or use the arrows, to reorder; drag into the other column to hand a job over. Tap a job for its set-up. ---- */
+function hhOnly(){return false;}
+function ranked(list){
+ var un=list.filter(function(t){return t.r===undefined||t.r===null;}).sort(function(a,b){return (b.n||0)-(a.n||0);});
+ var rk=list.filter(function(t){return !(t.r===undefined||t.r===null);}).sort(function(a,b){return a.r-b.r;});
+ var all=un.concat(rk);return all.filter(function(t){return t.top&&!t.done;}).concat(all.filter(function(t){return !(t.top&&!t.done);}));
+}
+function colList(i){return ranked(live().filter(function(t){return t.to===i&&!t.done;}));}
+function moveJob(t,i,beforeId){
+ var list=colList(i).filter(function(x){return x!==t;}),at=beforeId?list.indexOf(byId(beforeId)):-1;
+ if(at<0)at=list.length;list.splice(at,0,t);
+ if(t.to!==i){t.to=i;kids(t.id).forEach(function(k){k.to=i;k.updated=now();});}
+ list.forEach(function(x,k){if(x.r!==k*10){x.r=k*10;x.updated=now();}});
+ t.updated=now();ui.fresh=t.id;changed();
+}
+var DURW={quick:'15 min','30':'30 min','60':'1 hour',day:'All day'};
+function tjob(t,i,ix,n){
+ var ks=kids(t.id),dn=ks.filter(function(k){return k.done;}).length,bits=[];
+ if(ks.length)bits.push(dn+' of '+ks.length+' steps');
+ if(t.dur&&DURW[t.dur])bits.push(DURW[t.dur]);
+ var w=t.wait&&t.wait>today()?'Waiting':t.wf&&byId(t.wf)&&!byId(t.wf).done?'Waiting':'';if(w)bits.push(w);
+ return '<div class="tjob'+(ui.fresh===t.id?' fresh':'')+'" draggable="true" data-id="'+t.id+'"><span class="tn">'+(ix+1)+'</span><span class="pill '+(t.size==='big'?'big':'small')+'">'+(t.size==='big'?'Big':'Small')+'</span>'
+  +'<div class="tb2" data-act="edit" data-id="'+t.id+'"><div class="tt2">'+esc(t.text)+'</div>'+(bits.length?'<div class="tm2">'+esc(bits.join(' · '))+'</div>':'')+'</div>'
+  +'<span class="tarr"><button data-act="up" data-id="'+t.id+'" aria-label="Higher priority"'+(ix===0?' disabled':'')+'>▲</button><button data-act="down" data-id="'+t.id+'" aria-label="Lower priority"'+(ix===n-1?' disabled':'')+'>▼</button></span></div>';
+}
+function tasksTab(){
+ var v=L.tview||(hhOnly()?'both':String(L.me));
+ var h='<div class="intro"><h2>Household tasks</h2><p class="sub">Each list is in priority order, most important at the top. Drag a job up or down, or use the arrows. Drag it across to hand it to the other person. Tap a job to set it up.</p></div>';
+ h+='<div class="gseg" style="margin:0 0 12px">'+[['both',NAMES[0]+' and '+NAMES[1]],['0',NAMES[0]],['1',NAMES[1]]].map(function(x){return '<button class="'+(v===x[0]?'on':'')+'" data-act="tview" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>';
+ var cols=v==='both'?[0,1]:[+v];
+ h+='<div class="tcols'+(cols.length===1?' one':'')+'">';
+ cols.forEach(function(i){
+  var l=colList(i),big=l.filter(function(t){return t.size==='big';}).length,done=live().filter(function(t){return t.to===i&&t.done;}).length;
+  h+='<section class="tcol" data-col="'+i+'"><div class="ch">'+av(i,34)+'<div><h3>'+esc(NAMES[i])+'</h3><div class="cnt">'+(l.length?big+' big · '+(l.length-big)+' small':'Nothing yet')+(done?' · '+done+' done':'')+'</div></div></div>';
+  h+='<input type="text" data-addfor="'+i+'" placeholder="Add a job for '+esc(NAMES[i])+', then Enter">';
+  if(!l.length)h+='<div class="empty">No jobs yet. Add one above, or give some out on Share out.</div>';
+  l.forEach(function(t,ix){h+=tjob(t,i,ix,l.length);});
+  h+='</section>';
+ });
+ var un=live().filter(function(t){return (t.to===null||t.to===undefined)&&!t.done;}).length;
+ if(un)h+='<p class="sub">'+un+' job'+(un>1?'s are':' is')+' still to share out. <button class="lnk" data-act="tab" data-t="alloc">Go to Share out</button></p>';
+ return h+'</div>';
+}
+function applyMove(n){
+ if(n.me!==undefined){L.whoSet=true;var old=L.me;L.me=n.me;if(old!==L.me&&L.push&&L.code)navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(sub){if(sub)pushSend('/sub/',{who:L.me,sub:sub.toJSON()});}).catch(function(){});}
+ persist();
+}
+function askMove(n){applyMove(n);}
+/* ---- 📬 FROM EMAIL (owner, 24 Nov 2026): a prompt for any AI that can read Gmail, the .md file it returns, and a shared triage
+   list (D.triage) of recurring payments and jobs to Add (as a household job in Still to share out, with due date and repeat) or Skip.
+   Items keep their id (from what + from) so a newer file never brings back what was already added or skipped. ---- */
+function aiPrompt(){
+ var d=new Date();d.setFullYear(d.getFullYear()-2);var since=d.toISOString().slice(0,10);
+ return ['You are helping a household make a list of the recurring things they must act on, for an app called Get a Grip Household. Write in British English. Work in three steps and do not skip step 2.',
+ '',
+ 'STEP 1: SEARCH. Search my Gmail from '+since+' to today (the last two years). Look for anything that comes round again and needs a person to pay it, renew it, decide about it or book it. For example: car tax, MOT, car insurance, breakdown cover, house and contents insurance, health insurance, travel insurance, pet insurance, life insurance, the TV licence, council tax if not paid automatically, boiler service, chimney sweep, domain names and web hosting, professional or club memberships, school and activity fees, tax return deadlines, passport and driving licence renewals, and anything else that comes round and needs action. Useful searches include: renewal, renews, "your policy", annual, "due date", reminder, expires, MOT, "tax your vehicle", invoice, "price change".',
+ '',
+ 'LEAVE OUT anything that is simply paid automatically and needs no thought (for example streaming services, phone and broadband bills, energy and water direct debits, card subscriptions), UNLESS it renews with a decision worth making, such as an insurance policy that auto-renews but should be checked or shopped around.',
+ '',
+ 'ALSO FIND HOW TO RENEW OR PAY each one with the same supplier, so nobody has to search again: the web address of the renewal, account or payment page, the phone number for renewals or payments, the email address renewals come from, how it was paid last time (online, phone, direct debit, cheque, in person), and the policy, customer or account REFERENCE the supplier asks for.',
+ '',
+ 'STEP 2: AGREE THE LIST WITH ME. Before writing any file, show me your list in the chat as a short numbered list: what it is, who it is from, how often, the next date, the last amount, and how to renew. Ask me which to keep and which to drop, and correct anything I tell you. Only go on when I say the list is right.',
+ '',
+ 'STEP 3: THE FILE. Then give me ONLY a Markdown file called recurring.md with exactly this heading and table layout (the example row shows the format; replace it with the agreed items):',
+ '',
+ '# Get a Grip recurring items',
+ '',
+ '| What | Action | How often | Next due | Last amount | From | How to renew | Reference | Area | Notes |',
+ '|---|---|---|---|---|---|---|---|---|---|',
+ '| Car insurance | renew | yearly | 2027-03-14 | £412.60 | Admiral | https://www.admiral.com/account; 0333 220 2000; renewal emails from renewals@example.com; paid online by card | Policy P1234567 | car | Check the renewal price and shop around |',
+ '',
+ 'Action is one of: pay (pay it by hand), renew (it renews and should be checked, renewed or switched), task (a recurring job that is not a payment, such as a service or an MOT). How often is one of weekly, monthly, quarterly, every 6 months, yearly, every 2 years. Next due is written YYYY-MM-DD and must be in the future (if you estimated it, write "estimated" in Notes). Area is one of: house, cleaning, garden, bills, money, car, kids, health, business, trips, paper.',
+ '',
+ 'PRIVACY. Policy, customer and supplier account references are fine, because they are needed to renew. NEVER include passwords, PINs, security answers, payment card numbers, bank account numbers or sort codes, home addresses, dates of birth or other personal details.',
+ '',
+ 'Rules for the table: How to renew gives web addresses in full and phone numbers written normally; separate several ways with semicolons. One row per thing, no duplicates, no "|" inside a cell, nothing after the table. Sort the rows by Next due.'].join('\n');
+}
+var LEADS=[[7,'Comes in a week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']];
+var FREQ={weekly:'week',monthly:'month',quarterly:'3m','every 3 months':'3m','every 6 months':'6m','6 monthly':'6m','twice a year':'6m','half-yearly':'6m',yearly:'year',annual:'year',annually:'year','every year':'year','every 2 years':'2y','every two years':'2y'};
+var ACTS=['pay','renew','task'];
+function slug(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
+function parseMd(text){
+ var rows=String(text||'').split(/\r?\n/).filter(function(l){return /^\s*\|/.test(l);}).map(function(l){return l.trim().replace(/^\||\|$/g,'').split('|').map(function(c){return c.trim();});});
+ if(rows.length<2)return [];
+ var hd=rows[0].map(function(c){return c.toLowerCase();}),col=function(n){return hd.indexOf(n);};
+ var out=[];
+ rows.slice(1).forEach(function(r){
+  if(r.every(function(c){return /^:?-{2,}:?$/.test(c)||!c;}))return;
+  var g=function(n){var i=col(n);return i>=0&&r[i]?r[i]:'';};
+  var what=g('what');if(!what)return;
+  var act=g('action').toLowerCase();if(act==='review')act='renew';if(ACTS.indexOf(act)<0)act='renew';
+  var due=g('next due');if(!/^\d{4}-\d{2}-\d{2}$/.test(due))due='';
+  var ar=g('area').toLowerCase();if(!area(ar)||ar==='wild')ar=ar==='cleaning'?'clean':'bills';
+  out.push({id:'tr-'+slug(what+'-'+g('from')),what:what,act:act,freq:FREQ[g('how often').toLowerCase()]||'',often:g('how often'),due:due,amount:g('last amount'),from:g('from'),how:g('how to renew')||g('how to pay'),ref:g('reference'),area:ar,notes:g('notes')});
+ });
+ return out;
+}
+function bringIn(text){
+ var items=parseMd(text);
+ if(!items.length){ui.status='No table was found in that file. It should start with “# Get a Grip recurring items” and a table.';draw(true);return;}
+ var have={};D.triage.forEach(function(x){have[x.id]=x;});var fresh=0;
+ items.forEach(function(it){if(have[it.id])return;it.st='new';it.size='small';it.lead=28;it.u=now();D.triage.push(it);fresh++;});
+ ui.status=fresh?'Brought in '+fresh+(fresh>1?' items':' item')+(items.length>fresh?' ('+(items.length-fresh)+' were already here)':'')+'. Set them up below, or add them all as they are.':'Nothing new: all '+items.length+' were already here.';changed();draw(true);
+}
+function triAdd(it){
+ var due=it.due,r=it.freq,late='';
+ /* a date already past may mean it is overdue: make it due today and say when it was due, rather than skipping ahead */
+ if(due&&due<today()){late=due;due=today();}
+ var text=it.act==='pay'?'Pay '+it.what:it.act==='renew'?'Renew '+it.what:it.what;
+ var notes=[late?'Was due '+nice(late)+': check whether it has been done.':'',it.from?'From: '+it.from:'',it.how?'How to renew or pay:\n'+it.how.split(/\s*;\s*/).join('\n'):'',it.ref?'Reference: '+it.ref:'',it.amount?'Last amount: '+it.amount:'',it.often?'How often: '+it.often:'',it.notes].filter(Boolean).join('\n');
+ /* lead: 28 = it stays out of the phone's lists until four weeks before it is due, then comes in at the top of Small (owner) */
+ var nid=id();D.tasks.push({id:nid,text:text,size:it.size==='big'?'big':'small',area:it.area,tag:'Regular payment',to:(it.who===0||it.who===1)?it.who:null,by:L.me,done:false,n:Date.now(),updated:now(),due:due||undefined,rep:r||undefined,lead:due?(it.lead||28):undefined,notes:notes||undefined});
+ it.st='added';it.job=nid;it.u=now();ui.fresh=nid;changed();
+}
+function triRow(it){
+ var bits=[it.from,it.often,it.due?'next '+nice(it.due):'',it.amount].filter(Boolean);
+ var h='<div class="trow'+(it.st!=='new'?' tdone':'')+'"><div class="tb2"><div class="tt2">'+esc(it.what)+'</div><div class="tm2">'+esc(bits.join(' · '))+'</div>'+(it.notes?'<div class="tm2">'+esc(it.notes)+'</div>':'')+'</div><div class="tbtn">';
+ if(it.st==='new')h+='<button class="on" data-act="tadd" data-tid="'+it.id+'">Add</button><button data-act="tskip" data-tid="'+it.id+'">Skip</button>';
+ else h+='<span class="tm2">'+(it.st==='added'?'Added':'Skipped')+'</span><button data-act="tundo" data-tid="'+it.id+'">Undo</button>';
+ return h+'</div></div>';
+}
+function whoSeg(act,tid,cur){return '<div class="gseg" role="group" aria-label="Whose job">'+[[0,NAMES[0]],[1,NAMES[1]],['','Decide on Share out']].map(function(o){return '<button class="'+(cur===o[0]?'on':'')+'" data-act="'+act+'"'+(tid?' data-tid="'+tid+'"':'')+' data-v="'+o[0]+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+function mailTab(){
+ var h='<div class="intro"><h2>🔁 Regular payments</h2><p class="sub">Everything that comes round again and needs paying, renewing or booking, with what you need to do it. An AI that can read your Gmail finds them, goes through the list with you, and gives back only what you agreed, including how to renew and who with. Bring that list in here, decide for each one whose job it is, whether it is small or big and how long before it is due it should come into the list. On the phone it appears at the top of the list when its time comes.</p></div>';
+ h+='<div class="note2"><b>1. Copy the prompt</b><br>Paste it into an AI that can read your Gmail, for example Claude with Gmail connected. It will show you what it found and ask what to keep, then give you a file called recurring.md.<div class="srow"><button class="on" data-act="tcopy">Copy the prompt</button></div><details><summary>Show the prompt</summary><textarea id="tprompt" readonly style="width:100%;min-height:220px;box-sizing:border-box;font:inherit;font-size:13px">'+esc(aiPrompt())+'</textarea></details></div>';
+ h+='<div class="note2"><b>2. Bring the file in</b><br><div class="srow"><label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:var(--onacc);font-weight:700"><input type="file" id="tfile" accept=".md,.txt,text/markdown,text/plain" style="display:none">Choose recurring.md…</label></div>or paste what the AI gave you:<textarea id="tpaste" style="width:100%;min-height:80px;box-sizing:border-box;font:inherit;font-size:14px;margin-top:6px" placeholder="Paste the table here"></textarea><div class="srow"><button data-act="tread">Bring in what I pasted</button></div></div>';
+ var N=(D.triage||[]).filter(function(x){return x.st==='new';}).sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1;});
+ if(N.length){
+  var allWho=N.every(function(x){return x.who===N[0].who;})?N[0].who:'mixed';
+  h+='<div class="note2"><b>3. Set them up</b><br>Whose job it is, small or big, and how long before it is due it should come into the list. Big tasks, such as changing insurer, can be broken into steps later.';
+  h+='<div class="glab">Whose job, for all of them</div>'+whoSeg('twhoall','',allWho)+'<div class="srow"><button class="on" data-act="taddall">Add all as they are ('+N.length+')</button><span class="tm2">as set below</span></div>';
+  N.forEach(function(it){
+   var bits=[it.from,it.often,it.due?'due '+nice(it.due):'',it.amount].filter(Boolean);
+   h+='<div class="trow" style="flex-wrap:wrap"><div class="tb2" style="flex-basis:100%"><div class="tt2">'+esc(it.act==='pay'?'Pay '+it.what:it.act==='renew'?'Renew '+it.what:it.what)+'</div><div class="tm2">'+esc(bits.join(' · '))+'</div>'+(it.how?'<div class="tm2">How to renew: '+esc(it.how)+'</div>':'')+(it.ref?'<div class="tm2">Reference: '+esc(it.ref)+'</div>':'')+(it.notes?'<div class="tm2">'+esc(it.notes)+'</div>':'')+'</div>';
+   h+=whoSeg('twho',it.id,it.who===0||it.who===1?it.who:'');
+   h+='<div class="gseg">'+[['small','Small'],['big','Big']].map(function(o){return '<button class="'+((it.size||'small')===o[0]?'on':'')+'" data-act="tsize" data-tid="'+it.id+'" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div>';
+   h+='<select data-tlead="'+it.id+'" aria-label="When it comes into the list" style="font:inherit;min-height:40px;border-radius:10px;border:1.5px solid var(--line);padding:0 8px">'+LEADS.map(function(o){return '<option value="'+o[0]+'"'+((it.lead||28)===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+   h+='<div class="tbtn" style="margin-left:auto"><button class="on" data-act="tadd" data-tid="'+it.id+'">Add</button><button data-act="tskip" data-tid="'+it.id+'">Skip</button></div></div>';
+  });
+  h+='</div>';
+ }
+ var T=(D.triage||[]).filter(function(x){return x.st!=='new';});
+ if(T.length){
+  h+='<details class="note2"><summary><b>Already added or skipped ('+T.length+')</b></summary>';
+  T.slice().sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1;}).forEach(function(it){
+   var bits=[it.from,it.often,it.due?'due '+nice(it.due):'',it.amount].filter(Boolean);
+   h+='<div class="trow"><div class="tb2"><div class="tt2">'+esc(it.what)+'</div><div class="tm2">'+esc((it.st==='skipped'?'Skipped · ':'Added · ')+bits.join(' · '))+'</div></div><div class="tbtn">'+(it.st==='skipped'?'<button data-act="tback" data-tid="'+it.id+'">Bring back</button>':'<button data-act="tundo" data-tid="'+it.id+'">Take it out</button>')+'</div></div>';
+  });
+  h+='</details>';
+ }
+ return h;
+}
+/* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
+   bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
+var APP_VERSION='N0.1';
+function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
+function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
+applyTheme();
+var swReg=null;
+function checkUpdate(){if(swReg){try{swReg.update();}catch(e){}}}
+function updateBanner(){return ui.updateReady?'<div class="note2" role="status" style="display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--acc)"><b>A new version is ready</b><button class="on" data-act="mreload">Update now</button></div>':'';}
+/* the phone/computer and whose-phone questions now live in the header row (head()), so there is no separate card */
+function kindCard(){return '';}
+/* the Help button opens the Help section that matches where you are (owner, 25 Nov 2026) */
+function helpKey(){if(L.tab==='alloc')return 'h-share';if(L.tab==='set')return '';return {warm:'h-planning',areas:'h-planning',vent:'h-planning',year:'h-planning',pay:'h-payments',group:'h-board'}[L.stage]||'h-planning';}
+function head(){
+ var ph=(L.kind==='phone'),g=guessKind();
+ /* one tidy header (owner, 25 Nov 2026): the name at the top left; underneath ONE row: Home, Help, the Planning/Getting a grip switch, the phone/computer
+    toggle and (once a kind is chosen) the Lauren/Josh toggle, which STAY so you can see and change what this device is; ⋮ (Settings) at the far right, the
+    same place on both sides. */
+ var h='<header class="top2"><div class="brandrow"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="brand"><h1>Get a Grip Household</h1></div></div><div class="ctl">';
+ h+='<button class="homeb" data-act="home" aria-label="Home">⌂<span class="lbl2"> Home</span></button><a class="homeb" href="help.html'+(helpKey()?'#'+helpKey():'')+'" aria-label="Help" title="Help for this page">?<span class="lbl2"> Help</span></a>';
+ h+='<button class="sidebtn" data-act="tab" data-t="day" aria-label="Switch to Getting a grip" title="Switch to Getting a grip"><b>Planning</b> <span aria-hidden="true">⇄</span><span class="lbl2"> Getting a grip</span></button>';
+ if(!L.kind){
+  h+='<span class="kindsel" role="group" aria-label="Phone or computer">'+[['phone','📱','Phone'],['computer','💻','Computer']].map(function(o){return '<button class="sel1" data-act="kindfirst" data-v="'+o[0]+'" aria-label="'+o[2]+'" title="'+(g===o[0]?'This looks like a '+o[0]:o[2])+'">'+o[1]+'<span class="lbl2"> '+o[2]+'</span></button>';}).join('')+'</span>';
+ }else if(L.kind==='phone'&&L.whoSet===false){
+  h+='<span class="kindsel" role="group" aria-label="Whose phone"><span class="lbl">Whose phone?</span>'+[0,1].map(function(i){return '<button class="sel1" data-act="whofirst" data-v="'+i+'">'+esc(NAMES[i])+'</button>';}).join('')+'</span>';
+ }else{
+  /* once answered it is just a label; the owner is changed in Settings, This device (owner, 25 Nov 2026) */
+  h+='<span class="devlabel" title="Whose device this is">'+(ph?'📱':'💻')+' '+(L.whoSet?esc(NAMES[L.me===1?1:0]):'Whose?')+'</span>';
+ }
+ h+='<button class="homeb dots" data-act="more" aria-label="Settings" title="Settings">⋮</button>';
+ h+='</div></header>'+'<div class="status" id="st">'+esc(ui.status)+'</div>';
+ return h;
+}
+function typing(){var a=document.activeElement;return a&&(a.id==='qa'||a.id==='pjoin'||a.id==='tpaste'||a.id==='pin1'||a.id==='pin2'||a.hasAttribute('data-brk')||a.hasAttribute('data-addfor')||a.isContentEditable||!!(a.closest&&a.closest('.gpanel')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)));}
+function draw(force){
+ if(!force&&typing()){ui.defer=true;return;}
+ ui.defer=false;
+ var a=document.getElementById('app'),q=document.getElementById('qa'),qv=q?q.value:'',bs=document.querySelector('.board'),sx=bs?bs.scrollLeft:0,nn=document.querySelector('.nnpile'),nno=nn&&nn.open;
+  a.innerHTML=head()+kindCard()+updateBanner()+(L.tab==='brain'?brain():L.tab==='alloc'?alloc():L.tab==='day'?day():settingsView())+'<p class="sub" style="text-align:center;margin:28px 0 8px">Get a Grip Household · version '+APP_VERSION+'</p>'+(ui.sheet?panel():'');
+ var pf=document.getElementById('pin1');if(pf)pf.focus();
+ var q2=document.getElementById('qa');if(q2)q2.value=qv;var b2=document.querySelector('.board');if(b2)b2.scrollLeft=sx;var n2=document.querySelector('.nnpile');if(n2&&nno)n2.open=true;
+ ui.fresh=null;tick();
+}
+function tick(){var el=document.getElementById('tleft');if(!el)return;var s=Math.max(0,Math.round((ui.timer-Date.now())/1000));el.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);if(s===0){ui.timer=0;draw();}}
+setInterval(tick,1000);
+var EXT=['Company website: finish the build and the SEO','Phone app for sale: first working version','Redo the bathroom','Pay the house insurance','Compare energy tariffs','Fix the dripping kitchen tap','Book the boiler service','Clear the gutters','Book the dentist','Renew the car tax','Check passport expiry dates','Update the wills','Job applications: send three this week','Pay the house insurance (every year, must happen)','Fix the leaking kitchen tap','Order the dog food','Call the dentist','Sort passports for the summer','House: redo the bathroom','Phone app for sale: get the first version working','Company website: finish the build and the SEO'];
+function isEx(t){return t.ex||(!t.parent&&EXT.indexOf(t.text)>=0);}
+function exList(){return D.tasks.filter(function(t){return isEx(t)||(t.parent&&byId(t.parent)&&isEx(byId(t.parent)));});}
+function removeAll(list){list.forEach(function(x){D.gone.push({id:x.id,at:now()});});D.tasks=D.tasks.filter(function(x){return list.indexOf(x)<0;});changed();}
+function example(){
+ var ex=[['Company website: finish the build and the SEO','big','business',''],['Phone app for sale: first working version','big','business',''],['Redo the bathroom','big','house','Bathroom'],['Pay the house insurance','small','bills','March'],['Compare energy tariffs','small','bills',''],['Fix the dripping kitchen tap','small','house','Kitchen'],['Book the boiler service','small','house','September'],['Clear the gutters','small','garden',''],['Book the dentist','small','health',''],['Renew the car tax','small','car',''],['Check passport expiry dates','small','trips',''],['Update the wills','small','paper','']];
+ var base=Date.now();ex.forEach(function(x,i){D.tasks.push({id:id(),ex:true,text:x[0],size:x[1],area:x[2],tag:x[3],to:null,by:L.me,done:false,n:base-i,updated:now()});});
+ L.welcomed=true;changed();
+}
+/* how often the cleaning starters usually come round (owner, 25 Nov: Lauren's cleaning idea); a job can be changed in the set-up panel */
+var OFTEN={'Do the washing-up or load the dishwasher':'day','Wipe the kitchen surfaces':'day','Quick tidy of the living room':'day','Empty the kitchen bin when full':'3d','Put things back where they live':'day',
+ 'Clean the hob':'week','Wipe the cupboard fronts':'month','Clean the microwave':'2w','Clean out the fridge':'week','Clean the oven':'3m','Descale the kettle':'3m','Mop the kitchen floor':'week',
+ 'Clean the toilets':'week','Clean the basins and taps':'week','Clean the bath and shower':'week','Wash the bathroom floor':'week','Change the towels':'week','Descale the shower head':'3m',
+ 'Change the beds':'2w','Dust the bedrooms':'2w','Hoover the bedrooms':'week','Turn the mattresses':'3m','Wash the pillows and duvets':'6m',
+ 'Dust the living room':'week','Hoover the sofa':'month','Wipe the light switches and door handles':'month','Clean the skirting boards':'3m',
+ 'Hoover downstairs':'week','Hoover upstairs and the stairs':'week','Mop the hard floors':'week','Shake out the doormats':'week',
+ 'Do a wash':'3d','Hang out or dry the washing':'3d','Fold and put away the washing':'3d','Do the ironing':'week','Wash the tea towels':'week',
+ 'Put the bins out':'week','Bring the bins back in':'week','Sort the recycling':'week','Wash out the bins':'3m',
+ 'Clean the windows inside':'3m','Clean the oven properly':'3m','Defrost the freezer':'6m','Clean the carpets':'6m','Wash the curtains':'6m','Clean behind the furniture':'6m'};
+function addIdea(text,size){text=text.replace(/^[\s\-\*•\d\.\)]+/,'').trim();if(!text)return;var c=context(),nid=id();ui.fresh=nid;D.tasks.push({id:nid,text:text,size:size||ui.dsize,area:c.area,tag:c.tag,to:null,by:L.me,done:false,n:Date.now(),updated:now()});var nt=D.tasks[D.tasks.length-1];if(c.area==='clean'&&OFTEN[text])nt.rep=OFTEN[text];L.welcomed=true;}
+function setOwner(t,v){t.to=v;kids(t.id).forEach(function(k){k.to=v;k.updated=now();});ui.fresh=t.id;touch(t);}
+/* Get a grip's rules (TASK-MODEL.md, adopted 24 Nov 2026): a job put under another becomes its LAST step and takes its area and
+   owner (rule 4); size is never changed for you (rule 2); a job that has steps of its own hands them over instead, in order with
+   their ticks, its details are added to the receiving job's details, and the emptied job is removed (rule 6). */
+function nest(child,parent){
+ if(!child||!parent||child===parent||child.parent||parent.parent)return false;
+ var ks=kids(child.id),base=Date.now();
+ if(ks.length){
+  ks.forEach(function(k,i){k.parent=parent.id;k.area=parent.area;k.to=parent.to;k.n=base+i;k.updated=now();});
+  if(child.notes&&child.notes.trim())parent.notes=(parent.notes&&parent.notes.trim()?parent.notes.replace(/\s+$/,'')+'\n\n':'')+child.notes;
+  D.gone.push({id:child.id,at:now()});D.tasks=D.tasks.filter(function(x){return x!==child;});
+  if(ui.sheet===child.id)ui.sheet=parent.id;
+ }else{child.parent=parent.id;child.area=parent.area;child.to=parent.to;child.n=base;child.updated=now();}
+ parent.updated=now();ui.fresh=parent.id;changed();return true;
+}
+function unnest(t){if(!t||!t.parent)return;delete t.parent;t.n=Date.now();touch(t);}
+/* rule 7: a SMALL job finishes itself when its last step is ticked, and reopens if one is unticked; a big job only by a person */
+function autoFinish(step){
+ var p=step&&step.parent?byId(step.parent):null;if(!p||p.size==='big')return;
+ var ks=kids(p.id);if(!ks.length)return;
+ if(ks.every(function(k){return k.done;})){if(!p.done){p.done=now();p.ad=true;p.updated=now();}}
+ else if(p.done&&p.ad){p.done=false;delete p.ad;p.updated=now();}
+}
+
+/* ---- events ---- */
+document.addEventListener('change',function(e){var el=e.target,t=byId(el.getAttribute('data-id'));if(el.getAttribute('data-act')==='tick'&&t){t.done=el.checked?now():false;autoFinish(t);rollRepeats();touch(t);draw();}});
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter')return;var el=e.target;
+ if(el.id==='pin1'||el.id==='pin2'){e.preventDefault();if(el.id==='pin1'&&document.getElementById('pin2')){document.getElementById('pin2').focus();return;}pinOk();return;}
+ if(el.hasAttribute&&el.hasAttribute('data-addfor')){e.preventDefault();var tx=el.value.trim().replace(/^[\s\-\*•]+/,''),wi=+el.getAttribute('data-addfor');if(tx){D.tasks.push({id:id(),text:tx,size:'small',area:'wild',tag:'',to:wi,by:L.me,done:false,n:Date.now(),updated:now()});changed();}el.value='';draw(true);var nb2=document.querySelector('[data-addfor="'+wi+'"]');if(nb2)nb2.focus();return;}
+ if(el.id==='qa'){e.preventDefault();addIdea(el.value);el.value='';changed();draw(true);var q=document.getElementById('qa');if(q)q.focus();}
+ else if(el.hasAttribute('data-brk')){e.preventDefault();var p=el.getAttribute('data-brk'),tx=el.value.trim(),par=byId(p);if(tx&&par){D.tasks.push({id:id(),text:tx,size:'small',area:par.area,to:par.to,parent:p,by:L.me,done:false,n:Date.now(),updated:now()});par.updated=now();changed();draw(true);var nb=document.querySelector('[data-brk="'+p+'"]');if(nb)nb.focus();}}
+ else if(el.isContentEditable){e.preventDefault();el.blur();}
+});
+document.addEventListener('focusout',function(e){
+ var el=e.target;
+ if(el.isContentEditable){var t=byId(el.getAttribute('data-id')),v=el.textContent.trim();el.contentEditable='false';if(t&&v&&v!==t.text){t.text=v;touch(t);}draw(true);}
+ else if(ui.defer)setTimeout(function(){if(!typing())draw(true);},50);
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;var act=b.getAttribute('data-act'),t=byId(b.getAttribute('data-id'));
+ if(act==='edit'||act==='gopen'){ui.sheet=b.getAttribute('data-id');draw(true);return;}
+ if(act==='gclose'){if(e.target!==b&&b.classList.contains('gsheet'))return;ui.sheet=null;draw(true);return;}
+ else if(act==='me'&&b.getAttribute('data-i')==='2'){applyMove({shared:true});}
+ else if(act==='me'){var wi2=+b.getAttribute('data-i');if(!(wi2===L.me&&!hhOnly()))askMove({me:wi2});}
+ else if(act==='home'){if(opensOnMyDay()){persist();location.href='tasks.html';return;}toStart();ui.sheet=null;scrollTo(0,0);}
+ else if(act==='more'){L.tab='set';L.stab=L.stab||'general';ui.updMsg='';scrollTo(0,0);}
+ else if(act==='stab'){L.stab=b.getAttribute('data-v');}
+ else if(act==='mtheme'){try{localStorage.setItem('gagn.gag.theme',b.getAttribute('data-v'));}catch(x){}applyTheme();}
+ else if(act==='mreload'){location.reload();return;}
+ else if(act==='mcheck'){if(!swReg){location.reload();return;}ui.updMsg='Checking…';draw(true);var fin=function(){setTimeout(function(){ui.updMsg=ui.updateReady?'A new version is ready: tap Update now at the top.':'You have the newest version ('+APP_VERSION+').';draw(true);},2500);};try{swReg.update().then(fin,fin);}catch(x){fin();}return;}
+ else if(act==='mbackup'){var blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),an=document.createElement('a');an.href=u;an.download='household-backup-'+today()+'.json';document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove();},500);return;}
+ else if(act==='kindset'){L.kind=b.getAttribute('data-v');}
+ else if(act==='kindhdr'){L.kind=b.getAttribute('data-v');}
+ else if(act==='joincopy'){var jl=joinLink(b.getAttribute('data-k'));try{navigator.clipboard.writeText(jl).then(function(){ui.status='Link copied.';status();});}catch(e){prompt('Copy this link:',jl);}return;}
+ else if(act==='joinmail'){var jk=b.getAttribute('data-k');location.href='mailto:?subject='+encodeURIComponent(jk==='p'?'Link my personal tasks':'Join our household list')+'&body='+encodeURIComponent((jk==='p'?'Open this link on your other device to join your personal sync:\n\n':'Open this link on the device you want to link to the household list:\n\n')+joinLink(jk));return;}
+ else if(act==='joinshare'){var sk=b.getAttribute('data-k');if(navigator.share){navigator.share({title:'Get a Grip Household',text:sk==='p'?'Link my personal tasks':'Join our household list',url:joinLink(sk)}).catch(function(){});}else{try{navigator.clipboard.writeText(joinLink(sk));ui.status='Link copied (sharing is not available here).';status();}catch(e){prompt('Copy this link:',joinLink(sk));}}return;}
+ else if(act==='pcreate'){L.pcode=pcodeNew();L.pjoin=false;ui.pshow=true;ui.perr='';}
+ else if(act==='pshow'){ui.pshow=true;}
+ else if(act==='phide'){ui.pshow=false;}
+ else if(act==='poff'){if(confirm('Turn personal sync off on this device? Your tasks stay here. Your other devices keep their own copies.')){L.pcode='';L.pjoin=false;ui.pshow=false;try{localStorage.removeItem('gagn.household.pstat.v1');}catch(e){}}}
+ else if(act==='pjoinok'){var pv=pcodeNorm((document.getElementById('pjoin')||{}).value);if(pv.length!==16||/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(pv)){ui.perr='A personal code is 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX.';}else if(L.code&&pv===L.code){ui.perr='That is the household code. Your personal code is a different one, made on your own device.';}else{L.pcode=pv;L.pjoin=true;ui.perr='';ui.pshow=false;try{localStorage.removeItem('gagn.household.pstat.v1');}catch(e){}ui.status='Joined. Open Getting a grip to bring your tasks across.';}}
+ else if(act==='kindfirst'){L.kind=b.getAttribute('data-v');persist();if(opensOnMyDay()){location.href='tasks.html';return;}}
+ else if(act==='whofirst'){L.me=+b.getAttribute('data-v');L.whoSet=true;persist();if(opensOnMyDay()){location.href='tasks.html';return;}}
+ else if(act==='tab'){if(b.getAttribute('data-t')==='day'){persist();location.href='tasks.html';return;}L.tab=b.getAttribute('data-t');scrollTo(0,0);}
+ else if(act==='stage'){var sk=b.getAttribute('data-k');if(sk==='share'){L.tab='alloc';}else{L.tab='brain';L.stage=sk;if(sk==='areas'||sk==='vent')L.walkOpen=false;}scrollTo(0,0);}
+ else if(act==='begin'){L.welcomed=true;L.stage='warm';}
+ else if(act==='previ'){var pk=b.getAttribute('data-k'),pn=pk==='warm'?WARM.length:12;L.idx[pk]=Math.max(0,(idx(pk)%pn)-1);}
+ else if(act==='seti'){L.idx[b.getAttribute('data-k')]=+b.getAttribute('data-i');}
+ else if(act==='prevpart'){var pa=area(L.area)||AREAS[0],pn2=pa.parts?pa.parts.length:12,pc=(L.part[pa.k]||0)%pn2;if(pc>0)L.part[pa.k]=pc-1;else{var tl=tilesList(),pv=tl[(tl.indexOf(pa)-1+tl.length)%tl.length];L.area=pv.k;L.part[pv.k]=(pv.parts?pv.parts.length:12)-1;}}
+ else if(act==='nexti'){var k=b.getAttribute('data-k');L.idx[k]=idx(k)+1;}
+ else if(act==='nextpart'){var ca=area(L.area)||AREAS[0],cn=ca.parts?ca.parts.length:12,cp=(L.part[ca.k]||0)%cn;if(cp<cn-1)L.part[ca.k]=cp+1;else{L.part[ca.k]=0;L.area=nextArea(ca).k;L.part[L.area]=0;}}
+ else if(act==='addcat'){var isv=b.getAttribute('data-v')==='vent';var nm=prompt(isv?'Name the new venture':'Name the new area, for example “Allotment” or “Grandparents”');if(nm&&nm.trim()){var ck='c'+id();D.cats.push(isv?{k:ck,n:nm.trim().slice(0,40),u:now(),v:true}:{k:ck,n:nm.trim().slice(0,40),u:now()});L.walkOpen=true;L.area=ck;L.part[ck]=0;L.stage=isv?'vent':'areas';changed();}}
+ else if(act==='delcat'){var dk=b.getAttribute('data-k');if(confirm('Remove this tile? Its notes stay on the wall.')){D.cats.forEach(function(c){if(c.k===dk){c.gone=true;c.u=now();}});D.tasks.forEach(function(t){if(t.area===dk){t.area='wild';t.updated=now();}});L.area='house';L.walkOpen=false;changed();}}
+ else if(act==='part'){L.part[L.area]=+b.getAttribute('data-i');}
+ else if(act==='allareas'){L.walkOpen=false;}
+ else if(act==='area'){L.walkOpen=true;L.area=b.getAttribute('data-k');L.part[L.area]=0;var ar0=area(L.area);L.stage=(ar0&&ar0.v)?'vent':'areas';L.welcomed=true;}
+ else if(act==='timer'){ui.timer=ui.timer>Date.now()?0:Date.now()+120000;}
+ else if(act==='starter'){addIdea(b.getAttribute('data-v'));changed();}
+ else if(act==='dsize'){ui.dsize=b.getAttribute('data-v');}
+ else if(act==='qadd'){var q=document.getElementById('qa');addIdea(q.value);q.value='';changed();}
+ else if(act==='example'){example();}
+ else if(act==='clearex'){removeAll(exList());}
+ else if(act==='clearall'){{var cn=D.tasks.length;if(cn&&confirm('Are you sure?\n\nThis removes all '+cn+' notes and jobs from the wall and from Share out, for both of you, including everything already shared out. It cannot be undone.'))removeAll(D.tasks.slice());else if(!cn)alert('The wall is already empty.');}}
+ else if(act==='give'&&t){var v=b.getAttribute('data-i');setOwner(t,v===''?null:+v);}
+ else if(act==='gsize'&&t){t.size=b.getAttribute('data-v');touch(t);}
+ else if(act==='gwho'&&t){var gv=b.getAttribute('data-v');setOwner(t,gv===''?null:+gv);ui.fresh=null;}
+ else if(act==='gdur'&&t){gset(t,'dur',b.getAttribute('data-v'));}
+ else if(act==='gdev'&&t){gset(t,'dev',b.getAttribute('data-v'));}
+ else if(act==='gwait'&&t){var wv=b.getAttribute('data-v');delete t.wf;delete t.wh;gset(t,'wait',wv?addDays(1,wv):'');}
+ else if(act==='size'&&t){t.size=t.size==='big'?'small':'big';touch(t);}
+ else if(act==='nn'&&t){t.nn=true;touch(t);}
+ else if(act==='unnn'&&t){delete t.nn;touch(t);}
+ else if(act==='unlink'&&t){delete t.parent;t.n=Date.now();touch(t);}
+ else if(act==='brk'&&t){ui.open[t.id]=!ui.open[t.id];draw(true);var nb=document.querySelector('[data-brk="'+t.id+'"]');if(nb)nb.focus();return;}
+ else if(act==='del'&&t){if(!confirm('Delete “'+t.text+'”'+(kids(t.id).length?' and its steps':'')+'?'))return;if(ui.sheet===t.id)ui.sheet=t.parent||null;var rm=[t].concat(kids(t.id));rm.forEach(function(x){D.gone.push({id:x.id,at:now()});});D.tasks=D.tasks.filter(function(x){return rm.indexOf(x)<0;});changed();}
+ else if(act==='plan'||act==='replan'){D.day[today()+':'+L.me]=pickDay(L.me);changed();}
+ else if(act==='more'){var d=D.day[today()+':'+L.me],used=d.big.concat(d.small),nx=live().filter(function(x){return !x.done&&x.to===L.me&&used.indexOf(x.id)<0;})[0];if(nx){(nx.size==='big'?d.big:d.small).push(nx.id);d.u=now();changed();}else alert('Nothing more belongs to '+NAMES[L.me]+'.');}
+ else if(act==='start'){L.code=newCode();ui.status='Starting…';persist();sync();}
+ else if(act==='join'){var c=(document.getElementById('jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12){alert('That code should have 12 letters and numbers.');return;}L.code=c;ui.status='Joining…';persist();sync();}
+ else if(act==='locally'){L.local=true;L.tab='brain';}
+ else if(act==='syncnow'){sync();}
+ else if((act==='gup'||act==='gdown')&&t){var gl=gList(t.size==='big'?'big':'small'),gi=gl.indexOf(t);if(act==='gup'&&gi>0)gmove(t,t.size==='big'?'big':'small',gl[gi-1].id);else if(act==='gdown'&&gi<gl.length-1)gmove(t,t.size==='big'?'big':'small',gl[gi+2]?gl[gi+2].id:null);}
+ else if(act==='tcopy'){var pr=aiPrompt();(navigator.clipboard?navigator.clipboard.writeText(pr):Promise.reject()).then(function(){ui.status='Prompt copied. Paste it into the AI.';status();},function(){var ta=document.getElementById('tprompt');if(ta){ta.closest('details').open=true;ta.select();}ui.status='Select the prompt below and copy it.';status();});return;}
+ else if(act==='tread'){bringIn((document.getElementById('tpaste')||{}).value||'');return;}
+ else if(act==='taddall'||act==='tadd'||act==='tskip'||act==='tback'||act==='tsize'){var all=(D.triage||[]),one=all.filter(function(x){return x.id===b.getAttribute('data-tid');})[0];
+  if(act==='taddall'){var nn=0;all.forEach(function(x){if(x.st==='new'){triAdd(x);nn++;}});ui.status='Added '+nn+' jobs. Those with an owner are already in their column on Share out.';}
+  else if(one&&act==='tadd'){triAdd(one);ui.status='Added “'+one.what+'”'+(one.who===0||one.who===1?' for '+NAMES[one.who]:' to Still to share out')+'.';}
+  else if(one&&act==='tskip'){one.st='skipped';one.u=now();changed();}
+  else if(one&&act==='tback'){one.st='new';one.u=now();changed();}
+  else if(one&&act==='tsize'){one.size=b.getAttribute('data-v');one.u=now();changed();}}
+ else if(act==='twho'||act==='twhoall'){var wv=b.getAttribute('data-v'),w=wv===''?'':+wv;(D.triage||[]).forEach(function(x){if(x.st==='new'&&(act==='twhoall'||x.id===b.getAttribute('data-tid'))){x.who=w;x.u=now();}});changed();}
+ else if(act==='tundo'){var it=(D.triage||[]).filter(function(x){return x.id===b.getAttribute('data-tid');})[0];if(it){var jb=it.job&&byId(it.job);if(!confirm('Take “'+it.what+'” out? '+(jb?'Its job “'+jb.text+'” is removed from the wall, and a':'A')+' newer file can bring it in again.'))return;if(jb){D.gone.push({id:jb.id,at:now()});D.tasks=D.tasks.filter(function(x){return x!==jb;});}it.st='skipped';it.u=now();changed();}}
+ else if(act==='tview'){L.tview=b.getAttribute('data-v');}
+ else if((act==='up'||act==='down')&&t){var cl=colList(t.to),ix=cl.indexOf(t),nb=act==='up'?cl[ix-1]:cl[ix+2];if(act==='up'&&ix>0)moveJob(t,t.to,nb.id);else if(act==='down'&&ix<cl.length-1)moveJob(t,t.to,nb?nb.id:null);}
+ else if(act==='pushon'){pushOn();return;}
+ else if(act==='pushoff'){pushOff();return;}
+ else if(act==='pushtest'){ui.status='Sending a test reminder…';status();pushSend('/test/',{endpoint:L.push}).then(function(j){ui.status=j.ok?'Test sent. It should appear in a few seconds.':'The test could not be sent ('+j.status+').';status();}).catch(function(e){ui.status='The test could not be sent: '+e.message;status();});return;}
+ else if(act==='leave'){if(confirm('Stop sharing on this device? Your copy stays here.')){if(L.push)pushOff();L.code='';}}
+ persist();draw(true);
+ if(act==='area'||act==='nextpart'||act==='prevpart'){var st=document.querySelector('.stage');if(st&&st.getBoundingClientRect().top<0)st.scrollIntoView({block:'start',behavior:'smooth'});}
+});
+/* drag and drop: onto a note = make it a step; onto a column = give it to that person */
+document.addEventListener('dragstart',function(e){var c=e.target.closest&&e.target.closest('[draggable][data-id]');if(!c)return;e.dataTransfer.setData('text/plain',c.getAttribute('data-id'));e.dataTransfer.effectAllowed='move';c.classList.add('dragging');});
+function clearOver(){document.querySelectorAll('.over,.overtop').forEach(function(x){x.classList.remove('over');x.classList.remove('overtop');});}
+document.addEventListener('dragend',function(e){var c=e.target.closest&&e.target.closest('[data-id]');if(c)c.classList.remove('dragging');clearOver();});
+function target(e){return (e.target.closest&&(e.target.closest('.gcard[data-id]')||e.target.closest('.gcol')||e.target.closest('.tjob[data-id]')||e.target.closest('.tcol')||e.target.closest('.note[data-id]')||e.target.closest('.col')));}
+document.addEventListener('dragover',function(e){var c=target(e);if(!c)return;e.preventDefault();var cls='over';if(c.classList.contains('gcard')){var rc=c.getBoundingClientRect();cls=(e.clientY-rc.top)<rc.height*0.3?'overtop':'over';}if(!c.classList.contains(cls)){clearOver();c.classList.add(cls);}});
+document.addEventListener('drop',function(e){var c=target(e);if(!c)return;e.preventDefault();clearOver();var t=byId(e.dataTransfer.getData('text/plain'));if(!t)return;
+ if(c.classList.contains('gcard')){var gt=byId(c.getAttribute('data-id')),rc2=c.getBoundingClientRect();if(gt&&gt!==t){if((e.clientY-rc2.top)<rc2.height*0.3)gmove(t,gt.size==='big'?'big':'small',gt.id);else nest(t,gt);}}
+ else if(c.classList.contains('gcol')){gmove(t,c.getAttribute('data-size'),null);}
+ else if(c.classList.contains('tjob')){var bt=byId(c.getAttribute('data-id'));if(bt&&bt!==t&&!t.parent)moveJob(t,bt.to,bt.id);}
+ else if(c.classList.contains('tcol')){if(!t.parent)moveJob(t,+c.getAttribute('data-col'),null);}
+ else if(c.classList.contains('note')){nest(t,byId(c.getAttribute('data-id')));}
+ else{var v=c.getAttribute('data-to');setOwner(t,v===''?null:+v);}
+ draw(true);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)sync();});
+setInterval(function(){if(!document.hidden)sync();},20000);
+draw(true);sync();
+if('serviceWorker' in navigator){
+ var hadCtl=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl){ui.updateReady=true;draw(true);}});
+ navigator.serviceWorker.register('sw.js').then(function(r){swReg=r;checkUpdate();}).catch(function(){});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});
+ setInterval(checkUpdate,20*60*1000);
+}
+
+})();
+</script>
+<script>(function(){try{var d=document.createElement('div');d.setAttribute('role','note');d.textContent='PREVIEW';d.style.cssText='position:fixed;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99999;background:#F0B44C;color:#3B2A00;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none';document.body.appendChild(d);}catch(e){}})();</script>
+</body>
+</html>

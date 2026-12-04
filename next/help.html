@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get a Grip Household: help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F3EC;--text:#1F1B24;--muted:#6B6474;--accent:#5B3A7A;--card:#FFFFFF;--line:#E3DCEA;--tint:#ECE4F3;--code:#F1EEF4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17141C;--text:#F0ECF4;--muted:#A79FB2;--accent:#C9A7E8;--card:#252030;--line:#3A3346;--tint:#2A2236;--code:#1E1826}}
+:root[data-theme=dark]{--bg:#17141C;--text:#F0ECF4;--muted:#A79FB2;--accent:#C9A7E8;--card:#252030;--line:#3A3346;--tint:#2A2236;--code:#1E1826}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 16px 56px}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;line-height:1.2}
+h1{font-size:28px;margin:10px 0 6px;color:var(--accent)}
+h2{font-size:22px;margin:34px 0 8px;color:var(--accent)}
+h3{font-size:18px;margin:24px 0 6px}
+p,li{margin:8px 0}
+ul,ol{padding-left:22px}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:15px}
+.back{display:inline-block;margin:2px 0 8px;font-weight:700;text-decoration:none;border:1.5px solid var(--accent);border-radius:999px;padding:6px 14px}
+.toc{background:var(--tint);border-radius:14px;padding:12px 16px;margin:16px 0}
+.toc b{display:block;margin-bottom:2px}
+.toc a{display:inline-block;margin:2px 12px 2px 0}
+.essence{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px;margin:12px 0}
+.essence h3{margin-top:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details>*:last-child{margin-bottom:14px}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);border-radius:10px;padding:12px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;min-width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{white-space:nowrap}
+.note{background:var(--tint);border-radius:10px;padding:8px 12px;margin:12px 0}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.stabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px;padding-bottom:4px}
+.stabs a{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-size:.95rem}
+.stabs a.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Back to the app</a>
+<nav class="stabs" aria-label="Settings"><a href="./#settings">General</a><a href="./#set-link">Link</a><a href="./#set-device">This device</a><a href="./#set-reminders">Reminders</a><a href="help.html" class="on" aria-current="page">Help</a><a href="privacy.html">Privacy</a></nav>
+<h1>Get a Grip Household: help</h1>
+<p class="muted">Short on purpose. Read the first part, dip into the rest when you need it. Last updated 25 November 2026 (H1.37).</p>
+
+<nav class="toc" aria-label="On this page">
+<b>On this page</b>
+<a href="#essence">The idea in three paragraphs</a>
+<a href="#howtos">How things work</a>
+<a href="#tech">For Josh: how it is built</a>
+</nav>
+
+<h2 id="essence">The idea in three paragraphs</h2>
+<div class="essence">
+<h3>The Get a grip approach</h3>
+<p>Every day, make progress on one big task and fit in as many small ones as you can. Big tasks are the things that actually move your life forward: the tax return, redoing the bathroom. Small tasks keep it running. Rather than show you the whole mountain, each morning Get a grip builds a short menu from your own lists: one bite of a big task, with a few small things around it. A big task is broken into steps, so today you do one step, not the whole job. When you find yourself with a spare quarter of an hour, the <b>Slot</b> button asks how long you have and what you have with you, and finds something that fits. There are no scores and no streaks, and the only statement of importance is where something sits in your own list. What you didn’t get to simply stays where it was.</p>
+
+<h3>The household bit</h3>
+<p>Running a home produces an endless pile of jobs between two people, and the trouble is usually in the planning and the dividing up, not the doing. So the household side does two things. First, a structured planning session you do together on a bigger screen: get everything out of your heads area by area, group the notes into jobs, sort them into Big and Small, and put each list in order of importance. Second, share the jobs out. Every job goes to <b>one</b> person, never both, who owns it from start to finish.</p>
+
+<h3>How they fit together</h3>
+<p>Planning is done together, at the start and now and then afterwards. The doing is done alone, every day, on your own phone. The jobs shared out to you arrive there as ordinary Get a grip tasks, mixed in with your own personal ones, so Today builds your day from both. Your personal tasks stay on your own device and are never part of the shared list, so neither of you sees the other’s.</p>
+</div>
+
+<h2 id="howtos">How things work</h2>
+<p class="muted">Each of these opens and closes.</p>
+<p><b>Setting it up for the first time?</b> Start with <a href="#h-start">Getting set up: the main PC first, then each phone</a>.</p>
+
+<details id="h-start"><summary>Getting set up: the main PC first, then each phone</summary>
+<p>Do this once. Allow about twenty minutes. The PC is for planning together; each phone is for doing. Use Chrome on all of them. Nothing here needs an account or a password.</p>
+
+<h3>Part 1: the main PC</h3>
+<ol>
+<li>On the PC, open <a href="https://dmhmca.github.io/get-a-grip-household/">dmhmca.github.io/get-a-grip-household</a> in Chrome. Make it a bookmark. (To get it as an app: Chrome’s ⋮ menu, then “Cast, save and share”, then “Install page as app”.)</li>
+<li>The top row has <b>Phone</b> and <b>Computer</b> buttons. Choose <b>Computer</b>. They are replaced by a small label showing whose device it is. The owner is chosen once, the first time you open Getting a grip on it, and is not changed afterwards. Until a device has a named owner it shows no household jobs, because they go to the person whose device it is. The Planning side is always both of you, so it never asks whose it is. The first time you open <b>Getting a grip</b> on this PC (the <b>Planning ⇄ Getting a grip</b> button at the top), it asks <b>Whose computer is this?</b>: choose whoever mainly uses it.</li>
+<li>Make the household code. Press the ⋮ button at the far right, then the <b>Link</b> tab, then <b>Create a household code</b>. A 12-character code appears, with a <b>QR code</b> under it.</li>
+<li>Keep the QR code on the screen for the phones. You never need to read or type the code: the QR code carries it. It is the key to your shared list, so keep it between the two of you.</li>
+<li>Check it works: on the Brainstorm page, tap one of the starter suggestions. It appears as a note. You are ready for phones.</li>
+</ol>
+
+<h3>Part 2: each phone (do Lauren’s, then Josh’s)</h3>
+<ol>
+<li>On the phone, open the same address in Chrome. Use the phone of the person it belongs to.</li>
+<li>In the top row, tap <b>Phone</b>, then tap that person’s name (<b>Lauren</b> or <b>Josh</b>). That is the device’s owner, chosen once and not changed afterwards. The phone then opens on <b>Getting a grip</b>, the doing side.</li>
+<li>Link it to the household by scanning. Point the phone’s camera (or Google Lens) at the QR code on the PC and open the link it shows. The app opens and links itself, and the top of the page says so. (If you cannot scan, tap ⋮, <b>Settings</b>, the <b>Link</b> tab, type the 12-character code and press <b>Link this device</b>.) Then name the owner as in the step above if the app asks.</li>
+<li>Put it on the home screen so it opens like an app: Chrome’s ⋮ menu, then <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+<li>Turn on reminders on <b>your own</b> phone: ⋮, Settings, the <b>Reminders</b> tab, <b>Turn on reminders</b>, then allow notifications when Android asks. Press <b>Send a test reminder</b>. A notification should arrive within a minute.</li>
+<li>Optional: to have your personal tasks on a second device as well, see “Personal sync” below. Skip it on a first setup.</li>
+</ol>
+
+<h3>A second PC (no camera to scan with)</h3>
+<p>On the first PC, in Settings, Link, under the QR code, press <b>Email the link</b> (or <b>Copy the link</b>, or <b>Share…</b>) and send it to the person who uses the other PC. Opening that link on the second PC links it, exactly as scanning does. Then choose <b>Computer</b> in the top row and, when you first open Getting a grip there, say whose PC it is.</p>
+
+<h3>Part 3: check it all hangs together</h3>
+<ol>
+<li>On the PC, go to round <b>7 · Share out</b> (the last button in the row of rounds) and give one note to Lauren and one to Josh.</li>
+<li>On each phone, open Getting a grip and tap the <b>Household</b> button. Each phone should show just their own job, within about twenty seconds.</li>
+<li>Tick one on a phone. On the PC it should show as done within about twenty seconds.</li>
+<li>If it does, delete those two test notes. You are set up.</li>
+</ol>
+
+<h3>If something goes wrong</h3>
+<p>A phone that opens on the planning pages: ⋮, Settings, This device, “A phone”. A phone that shows no jobs: check it has the same code as the PC (Settings, Link) and the right person under “Whose is it?”. A job that does not appear on the other device: wait twenty seconds, or switch away and back.  See also “When something looks wrong” below.</p>
+</details>
+
+<details id="h-planning"><summary>Planning together: what each round is for</summary>
+<p>Do it together at one screen, ideally a laptop. One of you types, both of you call things out, and you don’t decide who does what yet. Every idea becomes a sticky note on the wall.</p>
+<ul>
+<li><b>Warm up</b>: six questions to shake things loose.</li>
+<li><b>Walk each area</b>: a tile for each part of life (House, Cleaning, Garden, Major bills, Money, Car, Kids, Health, Trips &amp; fun, Paperwork), plus “Add your own”. House, Cleaning, Garden, Car and Paperwork go part by part, room by room for example. The others go month by month through the coming year, because that is how bills and dates arrive. Tap an example to add it, or type your own. The two-minute round is a timer for a quick burst.</li>
+<li><b>Business ventures</b>: a tile for each venture you run between you (Well Spent, Bot League and StoryBella to begin with), plus “Add your own”. Each goes part by part: product, customers and marketing, money and accounts, legal and compliance, technology and hosting, and people and partners. Jobs from a venture are kept under that venture, and on a phone each venture becomes its own activity.</li>
+<li><b>The year ahead</b>: a general sweep, month by month.</li>
+<li><b>Regular payments</b>: see its own section below.</li>
+<li><b>Group, sort and add details</b>: where the pile of notes becomes jobs (next section).</li>
+</ul>
+<p><b>You don’t have to decide straight away whether something is a small task or a big one.</b> Just call it out. Later, on the board in round 6, you can change its size at any time, drop a small task onto a big one to make it a step, or take a step out so it stands on its own again. A big task can be broken into small ones, and small tasks can be gathered into a big one, whenever it becomes clear.</p>
+<p>Skip any round you like. “Show me an example wall” fills the wall with samples so you can see how it works, and “Remove the example notes” clears them again.</p>
+</details>
+
+<details id="h-board"><summary>Group, sort and add details: the board</summary>
+<p>The last round shows two lists, Big and Small. <b>The order in each list is the priority</b>, with the most important at the top. Prioritising is simply putting things in the order you want them.</p>
+<ul>
+<li><b>Big or small</b> is your call, and the app never changes it for you. A small task that gains steps stays small until you drag it across. Roughly: big needs steps or takes days, small is done in one go.</li>
+<li><b>Drag up or down</b> within a list to reorder. On a phone use the ▲ ▼ arrows. The order is shared, and it carries into each person’s own Big and Small lists.</li>
+<li><b>Drag to the other list</b> to change a job from Big to Small or back.</li>
+<li><b>Drop a job on the middle of another</b> to make it a step of that job. It becomes the last step and takes that job’s area and owner. Drop it on the <i>top edge</i> to put it above instead. If the job you drop already has steps of its own, they all move across in order with their ticks, its details are added to the other job’s, and the emptied job disappears.</li>
+<li><b>Not now</b> moves a job out of the way without deleting it. “Bring back” returns it.</li>
+</ul>
+<p>Tap a job’s words to open its set-up panel (next section).</p>
+<p>Remember that big or small is never fixed. You can change it whenever you like, make a small task a step of a big one by dropping it onto the middle of that job, or take a step out again with its small “take it out” button, so you never have to get it right first time.</p>
+</details>
+
+<details id="h-setup"><summary>The set-up panel: everything you can say about a job</summary>
+<p>Tap any job or step on the board or on Share out. The phone’s edit screen has the same fields.</p>
+<ul>
+<li><b>What it is, size, area and whose job.</b> The area decides which category the job lives in on the phone (🏠 House, 🚗 Car and so on).</li>
+<li><b>Part of a big task.</b> Put a small task under a big one, move it to another, or choose None to stand it on its own again. “Move its steps into a big task” does the same for a small task that has steps. On the phone you can only choose big tasks from the same side (household with household, personal with personal), so nothing becomes shared by accident.</li>
+<li><b>Steps.</b> One level only: a step can’t have steps. A small task finishes itself when its last step is ticked. A big task is only ever finished by you.</li>
+<li><b>How long it takes</b> and <b>Needs at least</b> (nothing, phone, tablet or laptop). These feed the Slot finder.</li>
+<li><b>Details.</b> Free text. Web addresses and phone numbers become tappable in the list on the phone.</li>
+<li><b>Wait.</b> A day, a week, a month, a date, or until another job is finished. The job stays in its lists but is left out of your day until then.</li>
+<li><b>Due date, Comes into the list and Repeats</b>: see “Due dates, reminders and repeats”.</li>
+</ul>
+</details>
+
+<details id="h-share"><summary>Sharing out</summary>
+<p>Every job goes to one person, never both, because two people who each own a job each assume the other will do it. Drag a card to Lauren’s or Josh’s column, or tap the round L or J on the card. The strip at the top shows how many big and small tasks each of you holds. It is there for a quick look together, not as a score. You can reassign a job whenever you like, and its steps travel with it.</p>
+</details>
+
+<details id="h-day"><summary>Getting a grip: your day on the phone</summary>
+<p>The Getting a grip side is Get a grip itself. <b>Today</b> builds a short menu: how many big tasks (none to three), how many steps of each, how many small ones. <b>Automatic</b> takes the first big task in your Big list and the first small ones from your Small list. <b>Custom</b> lets you choose. <b>Slot</b> asks how long you have and what you have with you, then offers things that fit. Once a day is built, <b>Refresh</b> rebuilds it from your lists as they are now, <b>Finish</b> closes the day with an optional note, and <b>Redo</b> clears it so you can start again.</p>
+<p>The lists behind it: <b>Big</b> and <b>Small</b> are in your own order (drag to change; the first big task is what Automatic picks), <b>Master</b> is a read-only list of what you could do next, and <b>Activities</b> are your areas of life. Household jobs sit in an activity named after their area, next to your personal ones.</p>
+<p>The buttons at the top, <b>Household</b>, <b>Personal</b> and <b>Everything</b>, filter the lists and also what Automatic and Slot pick from. Choose Household to see only the shared jobs, Personal for only your own, or Everything for the lot. The choice is remembered on that device. The ⋮ menu holds the housekeeping: Tag tasks, Archive, backup and restore, appearance, the Today layout, and “Planning” to get back to the planning pages.</p>
+<p>Once the phone is linked, a fourth button carries the other person’s name (for example <b>Josh’s</b>). It shows their household Big and Small tasks in their order, with an hourglass marker on anything that is waiting, and everything they have finished kept in view under <b>Done</b>. From there you can tick a task, move it up or down with the arrows, or add a task for them; it all goes to their list. Their personal tasks are never shown, and the Today list is not shared.</p>
+<p>When you make a <b>New category</b> you choose <b>Personal</b> (only on your own devices) or <b>Household</b> (shared: it also becomes a new area in the household planning, and its tasks go on the shared list).</p>
+<p><b>Giving tasks to each other.</b> When a household category is chosen in the add box you can pick <b>For me</b> or <b>For Josh</b> (for Lauren’s phone; the other way round on Josh’s). Open any household task and tap <b>Give to Josh</b> to hand it over, and from Josh’s screen tap <b>Mine</b> to take one back. A household category’s own page has <b>Give everything here to Josh</b>. The category picker lists every household category, even ones with nothing in yet.</p>
+<p><b>Top priority.</b> Open a household task and tap <b>Make this top priority</b> (or <b>★ Top</b> on Josh’s screen). It then sits above everything else in its owner’s Big and Small lists, shows a ★ Top priority label, and Automatic and Refresh on Today pick it first. Each person can have at most three at a time; the fourth is refused until one is taken off.</p>
+<p><b>Household or personal?</b> Every category says which it is: <b>🏠 Household · shared</b> or <b>🔒 Personal · private</b>, in the Categories list and at the top of its own page. On that page, <b>Make personal</b> or <b>Make household</b> switches it over. Making a household category personal takes only <i>your</i> tasks in it off the household list (the other person keeps theirs); making a personal category household puts its tasks on the shared list, with you as their owner.</p>
+<p><b>Not linked yet?</b> The For me / For Josh choice, <b>Give to Josh</b> and Josh’s screen are there even on a phone that hasn’t been linked to the household, but what you give only reaches the other phone once both are linked (Settings, Link).</p>
+<p><b>Being told.</b> When one of you gives the other a task, adds one for them, gives a whole category, or makes one of their tasks top priority, the other person’s phone gets a notification (for example “Lauren gave you a task”). It only reaches a phone that has <b>Turn on reminders</b> switched on in Settings, Reminders.</p>
+</details>
+
+<details id="h-chores"><summary>Routine chores and “how often”</summary>
+<p>For cleaning and other jobs that come round again and again, open the job (tap it on the Group board or on Share out) and choose <b>How often</b>: every day, every few days, every week, every 2 weeks, every month, 3 months, 6 months, a year or 2 years. The Cleaning tile’s starters arrive with a sensible how-often already chosen; change it if it does not suit you.</p>
+<p>A chore with a how-often and <b>no due date</b> is a quiet routine. When it is ticked it goes away, and the next one comes back by itself, counted from the day you actually did it (so a chore done late never leaves a pile behind). It stays out of your lists until a little before it is wanted again, so the lists stay short, and it never sends a phone reminder. Add a due date only for things that really have a date, like car tax.</p>
+<p><b>Take turns</b>: for a chore that should alternate, choose “Take turns” under Whose turn next. When one is ticked, the next one goes to the other person. Without it, a chore stays with whoever it was shared out to. There is no separate daily limit on chores: Today only ever offers the number of small tasks you choose at the top of the page, chores included.</p>
+</details>
+<details id="h-quiet"><summary>Due dates, reminders and repeats (the quiet way)</summary>
+<p>Some household jobs really do have dates: car tax, the TV licence, the MOT. But a wall of overdue markers makes people feel they have failed before they begin, so due dates are kept <b>quiet</b>. They show only inside a job, never in the lists, and nothing is ever marked overdue. Instead:</p>
+<ul>
+<li><b>Comes into the list.</b> A dated job can stay out of sight until a chosen time before it is due: a week, two weeks, four weeks or eight weeks. Four weeks is the default for regular payments. When its time comes it arrives at the <i>top</i> of the list, not somewhere down the bottom. Big tasks work the same way. It is still visible on the Activities page.</li>
+<li><b>Reminders.</b> A phone notification comes a week before and the day before, only to the person the job belongs to.</li>
+<li><b>Due within a week</b> and the job goes to the top of what Automatic picks for Today.</li>
+<li><b>Repeats.</b> Every week, month, 3 months, 6 months, year or 2 years. When you tick a repeating job the next one appears with its date moved on.</li>
+</ul>
+<p><b>To turn reminders on</b> (Android): in Settings, open the Reminders tab (the phone must be linked to the household first), tap “Turn on reminders”, then Allow when Chrome asks, then “Send a test reminder”. A notification should appear within a few seconds. Do this on each person’s own phone.</p>
+</details>
+
+<details id="h-payments"><summary>Regular payments from your email</summary>
+<p>Round 5 of Brainstorm finds the things that come round again and need paying, renewing or booking, so nobody has to remember them.</p>
+<ol>
+<li>Tap <b>Copy the prompt</b> and paste it into an AI that can read your Gmail (Claude with Gmail connected, for example).</li>
+<li>The AI searches two years of email and shows you what it found. <b>Agree the list with it in the chat</b>: drop anything that doesn’t matter. Automatic payments that need no decision are left out.</li>
+<li>When you’re happy, it gives you a small file, <code>recurring.md</code>. For each item it includes how to renew or pay with the same supplier (a web address, a phone number, where the renewals come from) and the reference they ask for, so nobody has to search again.</li>
+<li>Bring the file in with “Choose recurring.md…”, or paste its contents.</li>
+<li>Set up each item: <b>whose job</b> it is, <b>small or big</b> (changing insurer is a big one), and <b>how long before it is due</b> it should come into the list. “Add all as they are” adds everything with the settings shown. The jobs land in Share out, or straight in the chosen person’s column.</li>
+</ol>
+<p>Bringing in a newer file never adds the same item twice. Policy and customer references are fine to include. Passwords, PINs, card numbers and bank details never are.</p>
+</details>
+
+<details id="h-code"><summary>Linking devices: what the household code is</summary>
+<p>The household code is a key to one drawer in the shared store: a block of 12 random letters and numbers, such as K7QD-4XMB-92TH. There are no accounts and no passwords.</p>
+<ol>
+<li><b>Creating it.</b> In Settings, open the Link tab and tap “Create a household code”. Your browser makes the code and puts your list in a new drawer labelled with it.</li>
+<li><b>Linking another device.</b> On the other device, open Settings, then the Link tab, type the code and tap “Link this device”. It fetches the drawer, merges it with anything it already has, and is linked.</li>
+<li><b>Staying in step.</b> Every device keeps a full copy. It checks the drawer when you open the app, when you come back to it, a second after any change, and every 20 seconds while it is open. Changes are merged job by job (the newest edit wins, and deletions are remembered), so two people can work at once.</li>
+</ol>
+<p>The code is <b>not a login</b>. Anyone who has it can read and change the list, so keep it between the two of you. Any linked device shows the code on its Link tab, so you only need to find it again if all of them are gone. “Unlink this device” stops that device syncing but leaves its copy. The only way to cancel a code is to start a new household.</p>
+</details>
+
+<details id="h-device"><summary>Phone or computer, and whose device it is</summary>
+<p>Each device says whether it is a <b>phone</b> or a <b>computer</b> (asked once, at the very start), and whose it is, Lauren or Josh. The Planning side is always both of you, so whose it is is asked only for a phone (straight after you choose Phone) and on a computer’s Getting a grip side. You can change a device between phone and computer later in Settings, This device, but not whose it is. A phone is for doing: it opens on Getting a grip and keeps the planning pages behind “Planning” in its ⋮ menu. A computer is for planning together: it opens on Brainstorm. You can change it in Settings, on the This device tab.</p>
+<p><b>A phone</b> is one person’s own device with its own lock, so it just opens on Getting a grip. The rest of this section is about a computer.</p>
+<p><b>Each device belongs to one person.</b> The owner is chosen once and cannot be changed in the app (if it was chosen wrongly, clear this site’s data in the browser settings and open the app again; personal sync brings your tasks back). Lauren has her phone and her computer; Josh has his. Personal tasks stay with the person: they sync between that person’s own devices (see “Personal sync”) and never go onto the other person’s. The joint planning is done on whichever computer is nearest; the Planning side never shows personal tasks, so it is fine to plan on either. There is no PIN: anyone who can use your computer or phone can use anything else on it, so the apps do not pretend otherwise.</p>
+<p><b>Switching sides, and coming back.</b> On a computer the small title at the top (“Planning ⇄” on the planning pages, “Getting a grip · name ⇄ Planning” on the other side) tells you which side you are on, and tapping it takes you to the other. A computer remembers the page and the side it was last on, so it opens where you left off; ⌂ Home always goes to the start of the side you are on.</p>
+</details>
+
+<details id="h-psync"><summary>Personal sync: your own tasks on your other devices</summary>
+<p>Your personal tasks live on the device where you typed them. If you also use a laptop, or have a second phone, you can keep your personal tasks in step between your own devices. It is separate from the household list and from the household code.</p>
+<p>On one device open Settings, then Link, and choose <b>Create a personal code</b>. It is 16 letters and numbers. Write it down somewhere only you can see. On your other device, open the same place, type the code in and choose <b>Join with a personal code</b>, then open Getting a grip: your personal tasks arrive. After that the two keep each other up to date by themselves, and Settings inside Getting a grip shows when it last synced. Today’s menu is not synced: each device builds its own day.</p>
+<p>Your tasks are scrambled on the device before they are sent, so the store, and the person who runs it, cannot read them. That also means <b>if you lose the code, the synced copy cannot be recovered</b>. Do not use the household code here, and do not share your personal code with anyone, including your partner.</p>
+</details>
+<details id="h-where"><summary>Where your information is kept</summary>
+<p><b>Personal tasks</b> are kept in the browser on the device you typed them on, and are never part of the shared household list. If you turn on <b>personal sync</b> (Settings, Link: make a personal code on one device, join with it on your other devices), your personal tasks are also kept in step between <i>your own</i> devices. They are scrambled on the device first, so the store holds only unreadable data and does not know your code. Lose the code and the synced copy cannot be recovered (each device still has its own). <b>The household list</b> is kept on each linked device and in one shared copy in a small store on Cloudflare, under your household code. That copy is readable by the app’s owner, who could in principle read it, so don’t put passwords, card numbers or bank details in it. Supplier references for renewals are fine. The <a href="privacy.html">privacy page</a> says all this in plain English.</p>
+<p><b>Backups.</b> Settings, General, has “Download a backup” of the household list. The ⋮ menu on the Getting a grip side has backup and restore for the tasks on that device. There is no restore button for the household list yet.</p>
+</details>
+
+<details id="h-trouble"><summary>When something looks wrong</summary>
+<p><b>A job isn’t on my phone.</b> Check the phone is linked (Settings, Link tab shows the code), that the job has been shared out to you, and the Everything / Household / Personal buttons. A dated job may not be due to come in yet. The Activities page shows everything. “Sync now” on the Link tab forces a check.</p>
+<p><b>We see different lists.</b> Both devices must be linked with the same code. Give it 20 seconds, or tap “Sync now” on the Link tab.</p>
+<p><b>The app looks out of date.</b> ⋮ Settings, General, then “Check for a new version”, then “Update now” when it appears. The version number is at the foot of the page.</p>
+<p><b>Reminders don’t arrive.</b> They are set up for Chrome on Android, on a phone linked to the household, with notifications allowed for the site. Use “Send a test reminder” on the Reminders tab. They are only sent for jobs with a due date that belong to you.</p>
+<p><b>I lost the household code.</b> See “Linking devices”. For a lost personal code see “Personal sync”.</p>
+</details>
+
+<hr>
+
+<h2 id="tech">For Josh: how it is built, how to fork it, how to scramble personal tasks</h2>
+<p class="muted">Written for a developer. Everything here is in the repository at <a href="https://github.com/DMHMca/get-a-grip-household">github.com/DMHMca/get-a-grip-household</a>, and <code>CLAUDE.md</code> in it is the full project brief and decision log.</p>
+
+<h3>The shape of it</h3>
+<p>No libraries and no build step: two static HTML files with inline CSS and vanilla JavaScript, one service worker, and one Cloudflare Worker. Hosting is GitHub Pages (branch <code>main</code>, root). The app shares the origin <code>dmhmca.github.io</code> with the owner’s personal Get a grip, so every storage key and cache name is prefixed to keep the two apart.</p>
+<div class="scroll"><table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td><code>index.html</code></td><td>The planning side: Brainstorm, Share out, the Settings page with its tabs, the detail panel.</td></tr>
+<tr><td><code>tasks.html</code></td><td>The Getting a grip side: a fork of Get a grip (Today, Big, Small, Master, Categories and every edit screen) plus the household link that brings a person’s household jobs in and sends changes back.</td></tr>
+<tr><td><code>sw.js</code></td><td>Service worker. Pages are fetched network-first with <code>cache:'no-cache'</code> so a release shows at the next open. It also handles push and notification clicks.</td></tr>
+<tr><td><code>worker/worker.js</code></td><td>The Cloudflare Worker: the shared store, the reminder sign-ups, and the daily reminder job.</td></tr>
+<tr><td><code>privacy.html</code>, <code>help.html</code></td><td>This page and the privacy page.</td></tr>
+<tr><td><code>tests/</code></td><td>Scripted-browser checks and a runner (<code>tests/run.sh</code>, see <code>tests/README.md</code>).</td></tr>
+</table></div>
+
+<h3>Data</h3>
+<ul>
+<li><code>household.doc.v2</code>: the shared document <code>{tasks, gone, day, cats, triage}</code>. Each task has Get a grip’s own fields (<code>text</code>, <code>size</code>, <code>parent</code>, <code>done</code>, <code>wait</code>/<code>wf</code>/<code>wh</code>, <code>dur</code>, <code>dev</code>, <code>notes</code>, <code>updated</code>) plus <code>to</code> (0 Lauren, 1 Josh, null unshared), <code>area</code>, <code>r</code> (priority rank), <code>due</code>, <code>rep</code> (<code>week</code>, <code>month</code>, <code>3m</code>, <code>6m</code>, <code>year</code>, <code>2y</code>) and <code>lead</code> (days before the due date that it comes into the lists).</li>
+<li><code>household.local.v2</code>: this device’s settings: <code>code</code>, <code>me</code>, <code>kind</code>, <code>whoSet</code>, <code>pcode</code>, <code>push</code>, plus where you were in the planning rounds.</li>
+<li><code>gagh.*</code>: the Getting a grip side’s own data and settings, behind the <code>LS</code> wrapper in <code>tasks.html</code>. Personal tasks live here and nowhere else.</li>
+<li>On the phone each household job is mirrored into an activity <code>hh:&lt;area&gt;</code>. Only tasks in those activities are ever written back to the shared document (<code>isHH</code>, <code>hhPull</code>, <code>hhPush</code>).</li>
+</ul>
+
+<h3>Sync</h3>
+<p>A device syncs on open, on return to the tab, 1.2 seconds after a change, and every 20 seconds while visible. It GETs <code>/h/&lt;code&gt;</code>, merges with its local document, and PUTs <code>{base, doc}</code> only if the merged result differs (<code>stable()</code> compares them). The merge keeps the later <code>updated</code> per task and per <code>day</code>/<code>cats</code>/<code>triage</code> entry and honours <code>gone</code> tombstones for 90 days. KV is eventually consistent and has no atomic compare-and-set, so the version check is best effort. A rare lost update heals itself on the next cycle, because every device merges its own state back in.</p>
+
+<h3>The Worker</h3>
+<div class="scroll"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /h/&lt;CODE&gt;</code></td><td>Returns <code>{v, doc}</code> or 404.</td></tr>
+<tr><td><code>PUT /h/&lt;CODE&gt;</code></td><td>Body <code>{base, doc}</code>. Saves only if <code>base</code> equals the stored version, otherwise 409 with the current copy. Limit 400,000 characters.</td></tr>
+<tr><td><code>POST /sub|unsub|test/&lt;CODE&gt;</code></td><td>Reminder sign-up, removal, and a test push. Endpoints are checked against a short list of real push hosts.</td></tr>
+<tr><td><code>POST /msg</code></td><td>The service worker collects the waiting reminder text for its own subscription (then it is deleted).</td></tr>
+<tr><td>cron <code>7 8 * * *</code></td><td>Once a day (UTC) every household with a signed-up phone is checked. Jobs due in 7 days or 1 day send a reminder to the owning person’s phones.</td></tr>
+</table></div>
+<p>KV keys: <code>h:&lt;code&gt;</code> (the document), <code>subs:&lt;code&gt;</code>, <code>msg:&lt;hash&gt;</code> (queued text, expires in 7 days), <code>sent:…</code> (de-duplication). Reminders use VAPID: the push is sent <i>empty</i>, signed with the secret <code>VAPID_PRIVATE</code> (a JWK as a JSON string), and the phone’s service worker fetches the text from <code>/msg</code>. That avoids payload encryption. Access control is only that the code is hard to guess (12 characters from a 32-symbol alphabet, about 60 bits) and the Worker cannot list drawers.</p>
+
+<h3>Releasing and testing</h3>
+<p>Bump <code>APP_VERSION</code> in both HTML files (H1.9, H1.10 … H1.99, then H2.0) and the cache name in <code>sw.js</code>. Run <code>tests/run.sh</code>, which needs Node, Python and Playwright, and push to <code>main</code>. The checks print what they saw, so read the output as well as the pass or fail. A real phone, a real notification and a real AI reading a real mailbox have not been tested by them.</p>
+
+<h3>How to fork it</h3>
+<ol>
+<li>Fork the repository on GitHub and switch on GitHub Pages for <code>main</code>. Your site will be at <code>https://&lt;you&gt;.github.io/&lt;repo&gt;/</code>.</li>
+<li>In Cloudflare create a <b>KV namespace</b> and a <b>Worker</b>. Paste in <code>worker/worker.js</code>. Bind the namespace to the Worker with the variable name <code>HOUSEHOLD</code>. Add a cron trigger <code>7 8 * * *</code>.</li>
+<li>Generate a VAPID key pair (below). Store the private half as a Worker <b>secret</b> named <code>VAPID_PRIVATE</code>, and never commit it. Put the public half in <code>worker/worker.js</code> (<code>VAPID_PUBLIC</code>) and in <code>index.html</code> (<code>VAPID_PUBLIC</code>).</li>
+<li>In <code>worker/worker.js</code> set <code>ORIGINS</code> to your Pages origin (CORS). In <code>index.html</code> set <code>SERVER</code>, and in <code>tasks.html</code> set <code>HH.SERVER</code>, to your Worker’s address.</li>
+<li>Change <code>VAPID_SUBJECT</code> in the Worker to your own site, and update the privacy page and the About links.</li>
+<li>Open the site, create a household code in Settings (the Link tab), link a second device with it, and check a note travels. Then turn on reminders and use “Send a test reminder”.</li>
+</ol>
+<p>I deployed the Worker through the Cloudflare API (a multipart upload with <code>main_module</code> and the <code>HOUSEHOLD</code> and <code>VAPID_PRIVATE</code> bindings, then a schedules call). The dashboard route above is the usual alternative, but I haven’t tried it.</p>
+<pre><code>// make the reminder keys (Node)
+const c = require('crypto');
+const k = c.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const j = k.privateKey.export({ format: 'jwk' });
+const pub = Buffer.concat([Buffer.from([4]),
+  Buffer.from(j.x, 'base64url'), Buffer.from(j.y, 'base64url')]).toString('base64url');
+console.log('VAPID_PUBLIC =', pub);                       // goes in the code
+console.log('VAPID_PRIVATE =', JSON.stringify({ kty: 'EC', crv: 'P-256', d: j.d, x: j.x, y: j.y })); // secret</code></pre>
+
+<h3>Scrambling personal tasks</h3>
+<p><b>This is now built (H1.15).</b> The list below is how it works. It has been tested against the real Worker code with a pretend database and two scripted browsers (<code>tests/checks/personal-sync.js</code>), but never against the live store from a real phone. The snippet after the list is the original sketch; the working code is the PERSONAL SYNC block in <code>tasks.html</code> (<code>pPrep</code>, <code>pEnc</code>, <code>pDec</code>, <code>pDoc</code>, <code>pApply</code>, <code>pCycle</code>) and the <code>/p/&lt;sha256 of code&gt;</code> route in <code>worker/worker.js</code>.</p>
+<p>Differences from the sketch: the code is 16 random characters from a 32-letter alphabet (80 bits), the drawer id is <code>SHA-256('gagh-personal-id:'+code)</code>, the key is PBKDF2 (150,000 rounds) of the code, today’s plans are not synced, and the household activities are kept out and put back in their old places after each merge.</p>
+<ul>
+<li><b>Separate drawer, separate code.</b> Each person gets a personal code that is never the household code. Add a second Worker route such as <code>/p/&lt;id&gt;</code> that copies the <code>/h</code> GET/PUT/409 logic with a larger size limit. The drawer id is a hash of the code, so the store never sees the code itself.</li>
+<li><b>Encrypt on the device.</b> Derive an AES-GCM key from the code, encrypt the personal data with a fresh random IV, and upload only <code>{iv, ct}</code>. The store, and anyone with the Cloudflare login, then holds only ciphertext.</li>
+<li><b>Leave the household jobs out.</b> Send everything except activities starting <code>hh</code>, and none of the <code>household.*</code> keys. The household code already covers those, and mixing them would duplicate jobs.</li>
+<li><b>Reuse the merge.</b> <code>tasks.html</code> still contains Get a grip’s Drive sync engine (<code>mergeDocs</code>, <code>driveCycle</code>, <code>applyMerged</code>, with <code>gone</code> and <code>ord</code> for deletions and ordering). Hide the Google bits and swap its transport for these calls.</li>
+<li><b>Make the code longer.</b> The 12-character code is fine as a lookup key, but anyone holding the ciphertext can guess offline. For an encryption key use 20 or more random characters (around 100 bits), or add a passphrase.</li>
+<li><b>Lose the code, lose the cloud copy.</b> Devices keep their own copies, but nothing can recover the drawer.</li>
+</ul>
+<pre><code>// sketch only: personal sync encryption (WebCrypto)
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = u8 =&gt; btoa(String.fromCharCode(...u8));
+const unb64 = s =&gt; Uint8Array.from(atob(s), ch =&gt; ch.charCodeAt(0));
+async function keyFrom(code) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode('gagh-personal-v1'), iterations: 310000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function drawerId(code) {                 // what the store sees instead of the code
+  const h = await crypto.subtle.digest('SHA-256', enc.encode('drawer:' + code));
+  return [...new Uint8Array(h)].slice(0, 16).map(b =&gt; b.toString(16).padStart(2, '0')).join('');
+}
+async function seal(code, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFrom(code), enc.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+}
+async function unseal(code, blob) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, await keyFrom(code), unb64(blob.ct));
+  return JSON.parse(dec.decode(pt));
+}</code></pre>
+<p class="note">The household list cannot be scrambled the same way without losing reminders. The Worker has to read the due dates and owners to send them. Scrambling it would mean dropping server-side reminders, or sending the Worker a separate small reminders index.</p>
+
+<hr>
+<p><a class="back" href="./">← Back to the app</a></p>
+</main>
+<script>
+(function(){
+  try{var t=localStorage.getItem('gagh.gag.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+  function openFor(){
+    var id=location.hash.slice(1);if(!id)return;
+    var target=document.getElementById(id);if(!target)return;
+    for(var el=target;el;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;}
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange',openFor);openFor();
+})();
+</script>
+<script>(function(){try{var d=document.createElement('div');d.setAttribute('role','note');d.textContent='PREVIEW';d.style.cssText='position:fixed;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99999;background:#F0B44C;color:#3B2A00;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none';document.body.appendChild(d);}catch(e){}})();</script>
+</body>
+</html>
