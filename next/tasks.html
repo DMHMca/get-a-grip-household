@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.15';
+var APP_VERSION='N0.16';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3314,7 +3314,7 @@ function editSheet(){
     ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until “'+blockerOf(t).text+'” is finished. Stop waiting'])
     :h('button',{class:'btn',type:'button',onclick:function(){if(!saveEdit())return;ui.waitFor=t.id;ui.sheet={type:'wait'};render();}},['Wait…']));
   var wsum=waitLabel(t)||'Not waiting';
-  var secWait=wBtn?makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[wBtn])):null;
+  var secWait=t.done?null:makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[(!waitUntil(t)&&heldBy(t))?wBtn:waitControls(t,applyFields)]));
   /* Details: always open */
   var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]));
   /* Time and equipment */
@@ -3351,6 +3351,45 @@ function editSheet(){
   return fullSheet('Edit task',closeSheet,'Save',function(){saveEdit();},body,[doneBtn,delBtn]);
 }
 function pinsOpenNext(k){ui.openSec=ui.openSec||{};ui.openSec[k]=true;}
+
+/* the Wait choices (a day, a week, a month, how long, a date, until another big task is finished); used on the Wait screen and inside the Edit task screen's Wait section. pre() saves unsaved edits first. */
+function waitControls(wt,pre){
+  var wb=h('div',{class:'field'});
+  var later=laterOpen(wt),holdCb=null;
+  if(later.length){
+    holdCb=h('input',{type:'checkbox',checked:getWaitHold(),'aria-label':'Also hold the subtasks after this one',onchange:function(e){setWaitHold(e.target.checked);}});
+    wb.appendChild(h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text);display:flex'},[holdCb,h('span',{text:'Also hold the '+later.length+(later.length===1?' subtask':' subtasks')+' after this one'})]));
+  }
+  [['day','For a day'],['week','For a week'],['month','For a month']].forEach(function(o){
+    wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){if(pre&&!pre())return;ui.sheet=null;waitTask(wt,o[0],!!(holdCb&&holdCb.checked));}},[o[1]]));
+  });
+  var MAXN={day:6,week:3,month:6};
+  var nSel=h('select',{'aria-label':'How many'}),uSel=h('select',{'aria-label':'Days, weeks or months'},[h('option',{value:'day',text:'days'}),h('option',{value:'week',text:'weeks'}),h('option',{value:'month',text:'months'})]);
+  function fillN(keep){
+    nSel.replaceChildren();
+    for(var i=1;i<=MAXN[uSel.value];i++)nSel.appendChild(h('option',{value:String(i),text:String(i)}));
+    nSel.value=String(Math.min(keep||1,MAXN[uSel.value]));
+  }
+  fillN(2);uSel.addEventListener('change',function(){fillN(+nSel.value);});
+  wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or choose how long:'}));
+  wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[nSel,uSel,
+    h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){if(pre&&!pre())return;ui.sheet=null;waitTask(wt,{n:+nSel.value,unit:uSel.value},!!(holdCb&&holdCb.checked));}},['Wait'])]));
+  var tom=new Date();tom.setDate(tom.getDate()+1);
+  var dIn=h('input',{type:'date',min:dkey(tom),'aria-label':'Wait until this date'});
+  wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until a date, when it comes back:'}));
+  wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[dIn,
+    h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){
+      if(!dIn.value||dIn.value<=todayKey())return;if(pre&&!pre())return;ui.sheet=null;waitTask(wt,dIn.value,!!(holdCb&&holdCb.checked));}},['Wait'])]));
+  wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until another big task is finished:'}));
+  var blockers=S.tasks.filter(function(b){return isBig(b)&&!isChild(b)&&!b.done&&b.id!==wt.id&&b.id!==wt.parent&&b.wf!==wt.id&&!finishedTask(b);});
+  if(blockers.length){
+    var bSel=h('select',{'aria-label':'Big task to wait for',style:'flex:1;min-width:0;width:auto'},blockers.map(function(b){return h('option',{value:b.id,text:b.text});}));
+    wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[bSel,
+      h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){if(pre&&!pre())return;ui.sheet=null;waitTask(wt,{forTask:bSel.value},false);}},['Wait'])]));
+  }else wb.appendChild(h('p',{class:'note',style:'padding:0',text:'There are no other big tasks to wait for.'}));
+  if(waitUntil(wt)||blockerOf(wt))wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){if(pre&&!pre())return;ui.sheet=null;stopWaiting(wt);}},['Stop waiting']));
+  return wb;
+}
 
 /* ---------- sheets ---------- */
 function sheetEl(){
@@ -3507,42 +3546,8 @@ function sheetEl(){
     var wt=task(ui.waitFor);if(!wt)return null;
     inner.push(h('h2',{text:'Wait'}));
     inner.push(h('p',{class:'note',text:'“'+wt.text+'” stays in your lists, but it is left out of your day until the time is up. Then it comes back by itself.'}));
-    var wb=h('div',{class:'field'});
-    var later=laterOpen(wt),holdCb=null;
-    if(later.length){
-      holdCb=h('input',{type:'checkbox',checked:getWaitHold(),'aria-label':'Also hold the subtasks after this one',onchange:function(e){setWaitHold(e.target.checked);}});
-      wb.appendChild(h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text);display:flex'},[holdCb,h('span',{text:'Also hold the '+later.length+(later.length===1?' subtask':' subtasks')+' after this one'})]));
-    }
-    [['day','For a day'],['week','For a week'],['month','For a month']].forEach(function(o){
-      wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){ui.sheet=null;waitTask(wt,o[0],!!(holdCb&&holdCb.checked));}},[o[1]]));
-    });
-    var MAXN={day:6,week:3,month:6};
-    var nSel=h('select',{'aria-label':'How many'}),uSel=h('select',{'aria-label':'Days, weeks or months'},[h('option',{value:'day',text:'days'}),h('option',{value:'week',text:'weeks'}),h('option',{value:'month',text:'months'})]);
-    function fillN(keep){
-      nSel.replaceChildren();
-      for(var i=1;i<=MAXN[uSel.value];i++)nSel.appendChild(h('option',{value:String(i),text:String(i)}));
-      nSel.value=String(Math.min(keep||1,MAXN[uSel.value]));
-    }
-    fillN(2);uSel.addEventListener('change',function(){fillN(+nSel.value);});
-    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or choose how long:'}));
-    wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[nSel,uSel,
-      h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){ui.sheet=null;waitTask(wt,{n:+nSel.value,unit:uSel.value},!!(holdCb&&holdCb.checked));}},['Wait'])]));
-    var tom=new Date();tom.setDate(tom.getDate()+1);
-    var dIn=h('input',{type:'date',min:dkey(tom),'aria-label':'Wait until this date'});
-    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until a date, when it comes back:'}));
-    wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[dIn,
-      h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){
-        if(!dIn.value||dIn.value<=todayKey())return;ui.sheet=null;waitTask(wt,dIn.value,!!(holdCb&&holdCb.checked));}},['Wait'])]));
-    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until another big task is finished:'}));
-    var blockers=S.tasks.filter(function(b){return isBig(b)&&!isChild(b)&&!b.done&&b.id!==wt.id&&b.id!==wt.parent&&b.wf!==wt.id&&!finishedTask(b);});
-    if(blockers.length){
-      var bSel=h('select',{'aria-label':'Big task to wait for',style:'flex:1;min-width:0;width:auto'},blockers.map(function(b){return h('option',{value:b.id,text:b.text});}));
-      wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[bSel,
-        h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){ui.sheet=null;waitTask(wt,{forTask:bSel.value},false);}},['Wait'])]));
-    }else wb.appendChild(h('p',{class:'note',style:'padding:0',text:'There are no other big tasks to wait for.'}));
-    if(waitUntil(wt)||blockerOf(wt))wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){ui.sheet=null;stopWaiting(wt);}},['Stop waiting']));
-    wb.appendChild(h('div',{class:'btns'},[h('button',{class:'btn',onclick:closeSheet},['Cancel'])]));
-    inner.push(wb);
+    inner.push(waitControls(wt,null));
+    inner.push(h('div',{class:'field'},[h('div',{class:'btns'},[h('button',{class:'btn',onclick:closeSheet},['Cancel'])])]));
   }else if(s.type==='moveover'){
     var pd=previewData();if(!pd)return null;
     inner.push(h('h2',{text:'Bring your tasks over?'}));
