@@ -195,10 +195,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav{flex:none;position:relative;display:flex;border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
 .navscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
 .navscroll::-webkit-scrollbar{display:none}
-.navscroll button{flex:1 0 76px;height:64px;border:0;border-top:3px solid transparent;background:transparent;font-size:13.5px;line-height:1.15;color:var(--muted);padding:0 3px;display:flex;align-items:center;justify-content:center;text-align:center}
-.navscroll button span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.navscroll button[aria-current="page"]{color:var(--accent);font-weight:700;border-top-color:var(--accent);background:var(--tint)}
-.navarrow{flex:none;width:40px;height:64px;border:0;border-top:3px solid transparent;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;padding:0}
+.navscroll button{flex:1 0 64px;height:76px;border:0;background:transparent;font-size:12.5px;line-height:1.15;color:var(--muted);padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center}
+.navscroll button .ni{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.navscroll button span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
+.navscroll button[aria-current="page"]{color:var(--text)}
+.navscroll button[aria-current="page"] .ni{background:var(--tint);color:var(--accent)}
+.navarrow{flex:none;width:40px;height:76px;border:0;border-top:3px solid transparent;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;padding:0}
 .navarrow[hidden]{display:none}
 .handle{flex:none;width:44px;height:48px;border:0;background:none;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .row.dragging,.arow.dragging{position:relative;z-index:5;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:12px}
@@ -219,6 +221,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pad.two{display:flex;gap:8px}
 .pad.two .btn{flex:1;width:auto;min-width:0;padding:0 8px}
 .sorts{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+.scopeseg{flex-wrap:nowrap;gap:0}
+.scopeseg .btn{flex:1 1 0;min-width:0;height:40px;padding:0;font-size:13px;justify-content:center;border-radius:0;margin-left:-1.5px;white-space:nowrap;overflow:visible}
+.scopeseg .btn:first-child{margin-left:0;border-radius:20px 0 0 20px}
+.scopeseg .btn:last-child{border-radius:0 20px 20px 0}
+.scopeseg .btn[aria-pressed="true"]{position:relative;z-index:1;border-color:var(--border);background:var(--tint)}
+.scopeseg .btn[aria-pressed="true"]::before{content:'\2713';content:'\2713' / '';margin-right:2px;font-weight:700;font-size:12px}
 .sorts .btn{height:40px;font-size:15px;padding:0 12px}
 .sorts .btn[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);font-weight:700}
 .hit{font-size:14px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
@@ -335,7 +343,7 @@ function hhAreaOf(f){var k=(f.activityId||'').slice(3);return k||'wild';}
 function scopeBar(){
   var v=ui.view;if(v!=='today'&&v!=='big'&&v!=='small'&&v!=='master')return null;
   var sc=getScope();
-  return h('div',{class:'sorts',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
+  return h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
     [['hh','Household'],['me','Personal'],['all','Everything']].map(function(x){
       return h('button',{class:'btn','aria-pressed':(sc===x[0]&&!otherActive())?'true':'false',onclick:function(){setScope(x[0]);}},[x[1]]);})
     .concat(hhCanOther()?[h('button',{class:'btn','aria-pressed':otherActive()?'true':'false','aria-label':'Show '+HH.NAMES[1-hhMe()]+'’s household tasks',onclick:function(){setOther();}},[HH.NAMES[1-hhMe()]+'’s'])]:[]));
@@ -894,10 +902,14 @@ function topbar(){
 
 /* the bottom bar: three buttons now. Labels wrap, and if more buttons are ever added it scrolls sideways
    with a small arrow at each end that shows only when there is more that way */
-var NAVS=[['today','Today'],['big','Big'],['small','Small'],['master','Master'],['activities','Categories']];
+var NAVS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],
+  ['big','Big','<path d="M4 20V10l8-6 8 6v10z"/>'],
+  ['small','Small','<circle cx="12" cy="12" r="7"/>'],
+  ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>'],
+  ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
-    return h('button',{'aria-current':n[0]===cur?'page':null,onclick:function(){go(n[0]);}},[h('span',{text:n[1]})]);
+    return h('button',{'aria-current':n[0]===cur?'page':null,onclick:function(){go(n[0]);}},[h('i',{class:'ni'},[svg(n[2],24)]),h('span',{text:n[1]})]);
   }));
   var left=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the left',onclick:function(){sc.scrollBy({left:-160});}},[svg('<path d="M15 6l-6 6 6 6"/>',22)]);
   var right=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the right',onclick:function(){sc.scrollBy({left:160});}},[svg(ICON.right,22)]);
@@ -1027,7 +1039,7 @@ function listPage(kind){
   if(rows.length)lk.push(h('div',{class:'smalllist'},rows.map(function(r){return taskRow(r.t,true,{owner:r.owner,master:true});})));
   else lk.push(h('div',{class:'empty',text:'Nothing left to do. Add a task above.'}));
   var list=h('div',{class:'list'},lk);
-  var kids=[titleBar(kind==='small'?'Small':'Master'),addBox('Add a small task','New small task',function(txt){return addTask(txt,ui.pick||scopeAct());},true),
+  var kids=[titleBar(kind==='small'?'Small list':'Master list'),addBox('Add a small task','New small task',function(txt){return addTask(txt,ui.pick||scopeAct());},true),
     h('div',{style:'height:8px'}),list];
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&!lt.nm){
@@ -2623,7 +2635,7 @@ function viewBig(){
   if(!lk.length)lk.push(h('div',{class:'empty',text:'No big tasks yet. Add one above, or open any task and choose Big. A big task is a piece of work you can finish, made of subtasks.'}));
   lk.push(h('div',{style:'height:16px'}));
   var list=h('div',{class:'list'},lk);
-  var kids=[titleBar('Big'),addBox('Add a big task','New big task',function(txt){return addBigTask(txt,ui.pick||scopeAct());},true),h('div',{style:'height:8px'}),list];
+  var kids=[titleBar('Big list'),addBox('Add a big task','New big task',function(txt){return addBigTask(txt,ui.pick||scopeAct());},true),h('div',{style:'height:8px'}),list];
   var sb=syncBanner();if(sb)kids.push(sb);
   kids.push(navBar('big'));
   return kids;
