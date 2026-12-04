@@ -42,3 +42,4 @@ psync-in-app:
 solo-link:
 psync-scan:
 colour-bars:
+pwa-files:
