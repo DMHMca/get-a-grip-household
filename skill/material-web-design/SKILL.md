@@ -7,6 +7,20 @@ description: Material 3 and Google design guidance applied to web apps and PWAs,
 
 Material 3 (M3) is Google's design system, and what Android and Pixel users already know. Use it as the default language for phone-first web apps. Where a project has its own design system, that wins; use this to fill the gaps. If the owner has a personal style skill (for example `phone-app-design`), follow it first: personal rules beat these general ones.
 
+## Why Material 3: the point of using it
+
+Use M3 for what it gives the people using the app, and explain choices to owners in these terms:
+
+- **Familiarity.** Android and Pixel users already know how M3 apps behave: where the navigation is, what a filled button means, that a ⋮ menu holds extra actions, that the back gesture closes a sheet. So a new app feels obvious from the first day, with nothing to learn.
+- **Consistency.** One set of components, each with one job, means the same kind of choice always looks and works the same. People stop having to work out each screen afresh.
+- **Clear priorities.** Levels of emphasis (filled, tonal, outlined, text buttons; surface tones) show at a glance what matters most on a screen, without extra words or decoration.
+- **Accessibility built in.** Its colour roles, contrast, type sizes and 48 px touch targets are designed to be readable and easy to hit for everyone, outdoors and in dark mode.
+- **Works on every screen size.** Its window size classes say how a phone layout grows to a tablet or laptop, so one app works everywhere without being stretched.
+- **Proven, so fewer arguments.** The patterns come from Google's research and wide use. Following them settles many small design decisions quickly and well, leaving effort for what is special about the app.
+- **Easier to keep tidy.** Tokens for colour, type, shape and spacing mean a change made once applies everywhere, and new screens match the old ones automatically.
+
+M3 is a foundation, not a straitjacket: an app keeps its own wording, colours, personality and good ideas on top of it.
+
 ## 1. Foundations
 
 **Colour roles, not raw colours.** Pick one seed (brand) colour and derive tonal palettes from it. Use roles everywhere in the CSS as tokens:
