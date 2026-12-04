@@ -494,7 +494,7 @@ function tiles(lead,v){var a=(L.stage==='areas'||L.stage==='vent')?L.area:null;r
 /* PLANNING IN ONE ROW (owner, 25 Nov 2026, H1.23): the six rounds are the whole planning side. Share out is round 6; there is no separate tab row. */
 function stepper(){
  var onShare=L.tab==='alloc',ci=onShare?STAGES.length:STAGES.map(function(s){return s.k;}).indexOf(L.stage);
- var all=STAGES.concat([{k:'share',n:'Share out'}]);
+ var all=L.hhOff===true?STAGES.slice():STAGES.concat([{k:'share',n:'Share out'}]);
  return '<ol class="steps">'+all.map(function(s,i){var on=s.k==='share'?onShare:(!onShare&&s.k===L.stage);return '<li><button class="'+(on?'on':i<ci?'past':'')+'" data-act="stage" data-k="'+s.k+'"><span class="num">'+(i+1)+'</span>'+s.n+'</button></li>';}).join('')+'</ol>';
 }
 /* the "Let's get it all out of your heads" card was removed (owner, 25 Nov 2026, H1.24): it is all in Help, which has its own button beside Settings */
@@ -629,6 +629,7 @@ function personalBox(){
  return h;
 }
 function linkTab(){
+ if(L.hhOff===true)return personalBox();
  var h='';
  h+='<div class="note2"><b>Link your devices</b><br>';
  if(L.code){
@@ -646,6 +647,7 @@ function generalTab(){
  var th=getTheme();
  var h='<div class="note2"><b>Version</b><br>This is version <b>'+APP_VERSION+'</b>.<div class="srow"><button data-act="mcheck">Check for a new version</button></div>'+(ui.updMsg?'<div class="gnote">'+esc(ui.updMsg)+'</div>':'')+'</div>';
  h+='<div class="note2"><b>Appearance</b> (here and in Getting a grip)<div class="gseg" style="margin-top:6px">'+[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']].map(function(o){return '<button class="'+(th===o[0]?'on':'')+'" data-act="mtheme" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+ h+='<div class="note2"><b>Shared household</b><br>On: Lauren and Josh plan and share jobs together. Off: only your own tasks show, and the household parts are put away (nothing is deleted). Brainstorm and Regular payments stay.<div class="gseg" style="margin-top:6px" role="group" aria-label="Shared household">'+[['on','On'],['off','Off']].map(function(o){return '<button class="'+((o[0]==='off')===(L.hhOff===true)?'on':'')+'" data-act="hhswitch" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
  h+='<div class="note2"><b>Backup</b><br>A copy of the shared household list as a file. Personal tasks are not in it: they have their own backup in the ⋮ menu on the Getting a grip side.<div class="srow"><button data-act="mbackup">Download a backup</button></div></div>';
  h+='<div class="note2"><b>Start again</b><br>Removes every note and every job on the wall and on Share out, for both of you. It cannot be undone, so you are asked to confirm.<div class="srow"><button data-act="clearall">Clear the whole wall…</button></div></div>';
  h+='<div class="note2"><b>About</b><br>Get a Grip Household is a shared to-do app for two. <a href="https://github.com/DMHMca/get-a-grip-household" target="_blank" rel="noopener">The code is public on GitHub</a>.</div>';
@@ -1073,6 +1075,7 @@ document.addEventListener('click',function(e){
  else if(act==='mcheck'){if(!swReg){location.reload();return;}ui.updMsg='Checking…';draw(true);var fin=function(){setTimeout(function(){ui.updMsg=ui.updateReady?'A new version is ready: tap Update now at the top.':'You have the newest version ('+APP_VERSION+').';draw(true);},2500);};try{swReg.update().then(fin,fin);}catch(x){fin();}return;}
  else if(act==='mbackup'){var blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),an=document.createElement('a');an.href=u;an.download='household-backup-'+today()+'.json';document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove();},500);return;}
  else if(act==='kindset'){L.kind=b.getAttribute('data-v');}
+ else if(act==='hhswitch'){L.hhOff=b.getAttribute('data-v')==='off';if(L.hhOff&&L.tab==='alloc'){L.tab='brain';}}
  else if(act==='kindhdr'){L.kind=b.getAttribute('data-v');}
  else if(act==='joincopy'){var jl=joinLink(b.getAttribute('data-k'));try{navigator.clipboard.writeText(jl).then(function(){ui.status='Link copied.';status();});}catch(e){prompt('Copy this link:',jl);}return;}
  else if(act==='joinmail'){var jk=b.getAttribute('data-k');location.href='mailto:?subject='+encodeURIComponent(jk==='p'?'Link my personal tasks':'Join our household list')+'&body='+encodeURIComponent((jk==='p'?'Open this link on your other device to join your personal sync:\n\n':'Open this link on the device you want to link to the household list:\n\n')+joinLink(jk));return;}

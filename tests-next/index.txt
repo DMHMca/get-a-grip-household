@@ -37,3 +37,4 @@ build-before-link:
 convert-category:
 isolation:
 backup-restore:
+shared-household-off:
