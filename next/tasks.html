@@ -110,7 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ahm.static{color:var(--accent)}
 .pinb{flex:none;width:36px;height:36px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:0}
 .pinb.on{color:var(--accent)}.pinb.on svg{fill:currentColor}
-.chev{flex:none;display:flex;color:var(--muted)}
+.chev{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:44px;color:var(--muted)}
 .ab{padding:0 16px 14px}
 .pbody textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;background:var(--surface);color:var(--text)}
 .pair{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:12px}
@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.16';
+var APP_VERSION='N0.17';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3104,8 +3104,9 @@ function makeSec(key,title,summary,bodyEl,always){
   var chev=svg(open?ICON.chevup:ICON.down,22);
   var chevBox=h('span',{class:'chev'},[chev]);
   var sumEl=h('span',{class:'s',text:summary||''});
-  var main=h('button',{class:'ahm',type:'button','aria-expanded':open?'true':'false',onclick:function(){
-    var o=body.hidden;body.hidden=!o;main.setAttribute('aria-expanded',o?'true':'false');chevBox.replaceChildren(svg(o?ICON.chevup:ICON.down,22));}},[h('span',{text:title}),sumEl]);
+  var main=h('button',{class:'ahm',type:'button','aria-expanded':open?'true':'false'},[h('span',{text:title}),sumEl]);
+  /* the whole heading row opens and closes the section (title, summary and arrow), except the pin */
+  function toggleSec(){var o=body.hidden;body.hidden=!o;main.setAttribute('aria-expanded',o?'true':'false');chevBox.replaceChildren(svg(o?ICON.chevup:ICON.down,22));}
   var el;
   if(always){
     el=h('div',{class:'ac'},[h('div',{class:'ah'},[h('span',{class:'ahm static'},[h('span',{text:title}),sumEl]),
@@ -3116,7 +3117,7 @@ function makeSec(key,title,summary,bodyEl,always){
     var on=!isPinned(key);setPinned(key,on);pin.className='pinb'+(on?' on':'');pin.setAttribute('aria-pressed',on?'true':'false');
     pin.setAttribute('aria-label',on?'Pinned open: opens by itself on every task':'Pin open: '+title);
     if(on){body.hidden=false;main.setAttribute('aria-expanded','true');chevBox.replaceChildren(svg(ICON.chevup,22));}}},[svg(PIN_SVG,20)]);
-  el=h('div',{class:'ac'},[h('div',{class:'ah'},[main,pin,chevBox]),body]);
+  el=h('div',{class:'ac'},[h('div',{class:'ah',style:'cursor:pointer',onclick:function(e){if(e.target.closest&&e.target.closest('.pinb'))return;toggleSec();}},[main,pin,chevBox]),body]);
   return {el:el,setSummary:function(t){sumEl.textContent=t;}};
 }
 /* WHOSE AND WHERE: Household | Personal, Lauren | Josh, then one category list showing only that kind. st = {hh,who,act}; changes are made in place */
