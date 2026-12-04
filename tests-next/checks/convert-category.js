@@ -2,6 +2,7 @@
 // H1.45: a category can be switched between Personal and Household from its own page. To household: its tasks go on the shared list (owned by me) under a new
 // shared area. To personal: my tasks leave the household list and become private; the other person's tasks in it stay with them.
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:900}})).newPage();
@@ -17,15 +18,15 @@ await p.locator('.navscroll button',{hasText:'Categories'}).first().click();awai
 console.log('1 the list labels each category:',(await p.locator('.kindtag').allTextContents()).join(' | '));
 // household -> personal
 await p.locator('.navrow',{hasText:'Boot room'}).click();await p.waitForTimeout(300);
-console.log('2 household page says so, with a switch:',(await p.locator('.meta .count').allTextContents()).join(' | ').slice(0,80),'|',await p.locator('button',{hasText:'Make personal'}).count());
-await p.locator('button',{hasText:'Make personal'}).click();await p.waitForTimeout(900);
+console.log('2 household page says so, with a switch:',(await p.locator('.ww .note').allTextContents()).join(' | ').slice(0,80),'|',await p.locator('.ww .sb',{hasText:'Personal'}).count());
+await p.locator('.ww .sb',{hasText:'Personal'}).click();await p.waitForTimeout(900);
 let d=await doc();const acts=await p.evaluate(()=>GAGH.S.activities.map(a=>a.id+'='+a.name));
-console.log('3 now personal:',(await p.locator('.meta .count').first().innerText()).slice(0,40),'| my two tasks left the household list:',!d.tasks.some(t=>t.id==='h1'||t.id==='h2')||d.gone.some(g=>g.id==='h1'),'| Josh\'s stayed:',d.tasks.some(t=>t.id==='j1'&&t.to===1),'| private category:',acts.filter(a=>/Boot room$/.test(a)&&a.indexOf('hh')!==0).join());
+console.log('3 now personal:',(await p.locator('.ww .note').first().innerText()).slice(0,40),'| my two tasks left the household list:',!d.tasks.some(t=>t.id==='h1'||t.id==='h2')||d.gone.some(g=>g.id==='h1'),'| Josh\'s stayed:',d.tasks.some(t=>t.id==='j1'&&t.to===1),'| private category:',acts.filter(a=>/Boot room$/.test(a)&&a.indexOf('hh')!==0).join());
 // personal -> household
 await p.locator('.navscroll button',{hasText:'Categories'}).first().click();await p.waitForTimeout(300);
 await p.locator('.navrow',{hasText:'Conference'}).click();await p.waitForTimeout(300);
-console.log('4 personal page says so:',(await p.locator('.meta .count').allTextContents()).join(' | ').slice(0,70));
-await p.locator('button',{hasText:'Make household'}).click();await p.waitForTimeout(1000);
+console.log('4 personal page says so:',(await p.locator('.ww .note').allTextContents()).join(' | ').slice(0,70));
+await p.locator('.ww .sb',{hasText:'Household'}).click();await p.waitForTimeout(1000);
 d=await doc();const nc=(d.cats||[]).find(c=>c.n==='Conference');const t1=d.tasks.find(t=>t.text==='Write the keynote');
 console.log('5 now household: shared area:',!!nc,'| its tasks on the shared list, mine:',!!t1&&t1.area===(nc&&nc.k)&&t1.to===0,'| personal category gone:',!(await p.evaluate(()=>GAGH.S.activities.some(a=>a.id==='w'))));
 console.log('errors',JSON.stringify(errs));

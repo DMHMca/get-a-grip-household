@@ -2,6 +2,7 @@
 // The Everything / Household / Personal switch on Getting a grip, adding a job under Household, and Today building only from household jobs.
 // Run through tests/run.sh (it serves the repository at http://localhost:8765/get-a-grip-household/next/ and passes a sample data file where one is named).
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -12,14 +13,14 @@ await p.locator('article.card',{hasText:'Clear the gutters'}).locator('[aria-lab
 await p.goto(B+'tasks.html');await p.waitForTimeout(900);
 const small=()=>p.getByRole('button',{name:'Small',exact:true}).last().click();
 await small();await p.waitForTimeout(300);
-const inp=p.locator('input:visible, textarea:visible').first();await inp.fill('Ring the dentist');await inp.press('Enter');await p.waitForTimeout(500);
+await H.addTask(p,'Ring the dentist');
 const show=async(n)=>{await p.getByRole('button',{name:n,exact:true}).first().click();await p.waitForTimeout(300);const t=await p.locator('.list').textContent();return [t.includes('Clear the gutters'),t.includes('Ring the dentist')];};
 console.log('Everything [hh,personal]:',await show('Everything'));
 console.log('Household:',await show('Household'));
 await p.screenshot({path:'scope.png'});
 console.log('Personal:',await show('Personal'));
 await show('Household');
-const inp2=p.locator('input:visible, textarea:visible').first();await inp2.fill('Bleed the radiators');await inp2.press('Enter');await p.waitForTimeout(1200);
+await H.addTask(p,'Bleed the radiators');await p.waitForTimeout(700);
 const d=await p.evaluate(()=>JSON.parse(localStorage.getItem('gagn.household.doc.v2')));
 console.log('added under Household reaches shared list:', !!d.tasks.find(t=>t.text==='Bleed the radiators'&&t.to===0), ' dentist in shared:', JSON.stringify(d).includes('dentist'));
 await p.goto(B+'#share');await p.waitForTimeout(500);

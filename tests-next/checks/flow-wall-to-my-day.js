@@ -2,6 +2,7 @@
 // The basic flow: add a note on the wall, share it out to Lauren, find it in Getting a grip, set it up, give it to Josh, delete a step; nothing personal reaches the shared list.
 // Run through tests/run.sh (it serves the repository at http://localhost:8765/get-a-grip-household/next/ and passes a sample data file where one is named).
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
@@ -20,7 +21,7 @@ await p.screenshot({path:'myday.png'});
 await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.waitForTimeout(300);
 console.log('household job in Small list:', (await p.textContent('body')).includes('Fix the gutter'));
 // personal task
-const inp=p.locator('input:visible, textarea:visible').first();await inp.fill('PERSONAL SECRET');await inp.press('Enter');await p.waitForTimeout(800);
+await H.addTask(p,'PERSONAL SECRET');
 // edit household task in place: make big, add subtask, set duration via data
 await p.evaluate(()=>{var S=GAGH.S,iso=GAGH.iso,uid=GAGH.uid,commit=GAGH.commit;var t=S.tasks.find(x=>x.text==='Fix the gutter');t.size='big';t.dur='60';t.notes='Ladder in the shed';t.updated=iso();var n={id:uid(),text:'Buy a gutter scoop',activityId:t.activityId,created:iso(),done:null,updated:iso(),parent:t.id};S.tasks.push(n);commit();});
 await p.waitForTimeout(800);

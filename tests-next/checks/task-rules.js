@@ -2,6 +2,7 @@
 // The adopted Get a grip task rules: nesting, merging steps, Part of a big job, a small job finishing itself, and the same-side rule on the phone.
 // Run through tests/run.sh (it serves the repository at http://localhost:8765/get-a-grip-household/next/ and passes a sample data file where one is named).
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:1300}});const p=await c.newPage();
@@ -46,11 +47,11 @@ await p.goto(B+'tasks.html');await p.waitForTimeout(1200);
 await p.setViewportSize({width:390,height:844});
 await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.waitForTimeout(300);
 await p.locator('.list').getByText('Buy grout',{exact:true}).click();await p.waitForTimeout(300);
-const opts=await p.locator('select[aria-label="Part of a big task"] option').allTextContents();console.log('phone options for household task:',opts.join(' | '));
+await H.expand(p);const opts=await p.locator('select[aria-label="Part of a big task"] option').allTextContents();console.log('phone options for household task:',opts.join(' | '));
 await p.selectOption('select[aria-label="Part of a big task"]',{label:'Redo the bathroom'});await p.waitForTimeout(1500);
 d=await doc();console.log('phone attach reached shared list:',by('lone').parent==='big1',' area:',by('lone').area);
 await p.locator('.list').getByText('Personal small',{exact:true}).click();await p.waitForTimeout(300);
-console.log('phone options for personal task:',(await p.locator('select[aria-label="Part of a big task"] option').allTextContents()).join(' | '));
+await H.expand(p);console.log('phone options for personal task:',(await p.locator('select[aria-label="Part of a big task"] option').allTextContents()).join(' | '));
 await p.getByRole('button',{name:'Cancel',exact:true}).click();await p.waitForTimeout(200);
 // phone rule 6: Fix the tap (small with subtasks) into bathroom
 await p.locator('.list').getByText('Fix the tap',{exact:true}).first().click();await p.waitForTimeout(300);

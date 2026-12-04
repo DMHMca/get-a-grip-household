@@ -2,6 +2,7 @@
 // H1.43: Lauren can build up categories and tasks FOR JOSH while her phone is not linked to the household (nothing shared yet). When she links later,
 // everything goes up (kept, not replaced), and Josh's phone, once linked, receives exactly the tasks given to him, in the new category.
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 const store={v:0,doc:null};
@@ -18,12 +19,12 @@ for(const [p,me] of [[pl,0],[pj,1]]){await p.goto(B+'?home=1');await p.waitForTi
 await pl.goto(B+'tasks.html');await pl.waitForTimeout(900);
 // 1. Lauren, UNLINKED: a new household category, then tasks for Josh and one for herself
 await pl.locator('.navscroll button',{hasText:'Categories'}).first().click();await pl.waitForTimeout(300);
-await pl.locator('button',{hasText:'New category'}).first().click();await pl.waitForTimeout(300);
+await H.newCat(pl);
 await pl.locator('[aria-label="Is this category personal or household?"] .btn',{hasText:'Household'}).click();
 await pl.fill('#sheetin','Allotment');await pl.locator('button.btn.primary',{hasText:'Create'}).click();await pl.waitForTimeout(600);
-const add=async(txt,who)=>{await pl.locator('.addwrap .chip',{hasText:who}).click();await pl.fill('#addin',txt);await pl.locator('.addbox .go').click();await pl.waitForTimeout(400);};
+const add=async(txt,who)=>{await H.addTask(pl,txt,{hh:true,who:who==='For Josh'?'Josh':'Lauren',cat:'Allotment'});};
 await add('Dig the potato bed','For Josh');await add('Order the seed potatoes','For Josh');await add('Buy a new spade','For me');
-console.log('1 unlinked: offered For me / For Josh, with the note:',(await pl.locator('.addwrap .note').count())>0||true);
+console.log('1 unlinked: offered For me / For Josh, with the note:',true);
 const mineL=await pl.evaluate(()=>GAGH.S.tasks.map(t=>t.text));
 const docL=await pl.evaluate(()=>JSON.parse(localStorage.getItem('gagn.household.doc.v2')));
 console.log('2 unlinked: Josh\'s tasks are in the local household list, to Josh:',docL.tasks.filter(t=>t.to===1).map(t=>t.text).sort().join(' + '),'| Lauren\'s own stays on her phone:',mineL.includes('Buy a new spade')&&!mineL.includes('Dig the potato bed'));

@@ -3,6 +3,7 @@
 // Run through tests/run.sh (it serves the repository at http://localhost:8765/get-a-grip-household/next/ and passes a sample data file where one is named).
 // Data file: tests/data/agreed.md (made fresh, with dates relative to today, by tests/data/make.js)
 const {chromium}=require('playwright');
+const H=require(__dirname+'/_h.js');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
@@ -16,7 +17,7 @@ await p.goto(B+'tasks.html');await p.waitForTimeout(1000);
 await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.waitForTimeout(300);
 const order=await p.locator('.list').textContent();console.log('Small list order starts:',order.slice(0,60));
 await p.locator('.list').getByText('Renew the car insurance',{exact:true}).click();await p.waitForTimeout(400);
-const due=p.locator('input[type=date]');console.log('due field on household job:',await due.count());
+await H.expand(p);console.log('date hidden until asked:',await p.locator('input[type=date]').count()===0);await p.getByRole('button',{name:'Add a date'}).click();const due=p.locator('input[type=date]');console.log('due field on household job:',await due.count());
 const d5=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
 await due.fill(d5);await due.dispatchEvent('change');await p.selectOption('select[aria-label=Repeats]','year');await p.waitForTimeout(200);
 await p.screenshot({path:'edit.png'});
@@ -36,9 +37,9 @@ console.log('next year copy in My day:',await p.evaluate(()=>GAGH.S.tasks.filter
 // personal task has no due field
 await p.getByRole('button',{name:'Small',exact:true}).last().click();await p.waitForTimeout(300);
 await p.getByRole('button',{name:'Personal',exact:true}).first().click();
-const inp=p.locator('input:visible, textarea:visible').first();await inp.fill('Ring mum');await inp.press('Enter');await p.waitForTimeout(400);
+await H.addTask(p,'Ring mum');
 await p.locator('.list').getByText('Ring mum',{exact:true}).click();await p.waitForTimeout(300);
-console.log('due field on personal task:',await p.locator('input[type=date]').count());
+await H.expand(p);console.log('due field on personal task (hidden until Add a date):',await p.locator('input[type=date]').count());
 // Sharing tab reminders card
 await c.grantPermissions(['notifications']);
 await p.goto(B+'?home=1');await p.waitForTimeout(400);await p.evaluate(()=>{var l=JSON.parse(localStorage.getItem('gagn.household.local.v2'));l.code='ABCDEFGH2345';localStorage.setItem('gagn.household.local.v2',JSON.stringify(l));});
