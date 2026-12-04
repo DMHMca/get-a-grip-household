@@ -1222,12 +1222,15 @@ function viewPsync(){
     if(ui.psShow){
       parts.push(h('div',{style:'padding:6px 16px'},[h('div',{class:'note',style:'padding:0 0 4px',text:'Your personal code'}),h('div',{style:'font-size:22px;font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere',text:pcShow(code)})]));
       parts.push(h('p',{class:'note',text:'To link your other phone or computer, open this app there, choose Personal sync in the three-dot menu, and type this code under “Join with a personal code”, or use the QR code or link below. Keep the code to yourself. If you lose it, the synced copy cannot be recovered (the tasks on each device stay).'}));
-      pcLoadQr();var qr=pcQr(pcLink());
-      parts.push(h('div',{class:'qrwrap',style:'padding:6px 16px'},[qr?h('div',{style:'width:200px;max-width:100%;background:#fff;border-radius:8px;padding:4px','role':'img','aria-label':'QR code for linking another device'},[qr]):h('p',{class:'note',style:'padding:0',text:'The QR code is loading…'})]));
-      parts.push(h('div',{class:'pad two'},[
-        h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();if(navigator.share)navigator.share({title:'Get a grip',text:'Link my personal tasks',url:u}).catch(function(){});else{try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}}},['Share…']),
-        h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}},['Copy the link'])]));
     }
+    parts.push(h('h3',{class:'sect',text:'Link another device'}));
+    parts.push(h('p',{class:'note',text:'On your other phone or computer, open this app, scan this QR code with the camera and open the link, or send yourself the link by email. It links itself.'}));
+    pcLoadQr();var qr=pcQr(pcLink());
+    parts.push(h('div',{class:'qrwrap',style:'padding:6px 16px'},[qr?h('div',{style:'width:200px;max-width:100%;background:#fff;border-radius:8px;padding:4px','role':'img','aria-label':'QR code for linking another device'},[qr]):h('p',{class:'note',style:'padding:0',text:'The QR code is loading…'})]));
+    parts.push(h('div',{class:'pad two'},[
+      h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();if(navigator.share)navigator.share({title:'Get a grip',text:'Link my personal tasks',url:u}).catch(function(){});else{try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}}},['Share…']),
+      h('button',{class:'btn',type:'button',onclick:function(){var u=pcLink();try{navigator.clipboard.writeText(u);ui.psMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}},['Copy the link'])]));
+    parts.push(h('div',{class:'pad two'},[h('a',{class:'btn',role:'button',id:'psemail',style:'text-decoration:none',href:'mailto:?subject='+encodeURIComponent('Link my personal tasks')+'&body='+encodeURIComponent('Open this link on your other device to link your personal tasks:\n\n'+pcLink())},['Email the link'])]));
     parts.push(h('div',{class:'pad'},[h('button',{class:'btn danger',type:'button',onclick:function(){
       if(!confirm('Turn personal sync off on this device? Your tasks stay here. Your other devices keep their own copies.'))return;
       hhSetLoc({pcode:'',pjoin:false});ui.psShow=false;pcReset();render();}},['Turn personal sync off'])]));
@@ -1351,7 +1354,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.3';
+var APP_VERSION='N0.4';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
