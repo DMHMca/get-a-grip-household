@@ -1194,28 +1194,104 @@ function footEl(){
     h('button',{onclick:backup},['Download a backup']),' ',
     h('button',{onclick:function(){document.getElementById('restorefile').click();}},['Restore from backup']),file]);
 }
-function backup(){
+/* ---------- BACKUP AND RESTORE (owner, 4 Dec 2026) ----------
+   A backup file is the whole of the person's own task list (the same file the older personal Get a grip writes, so those files restore here too).
+   Restore REPLACES the personal tasks but leaves household tasks alone (they belong to the shared list). A copy of what was there is kept first.
+   Automatic: one copy a day on this device (IndexedDB, so a big list does not fill the browser's small storage), the newest N days kept (default 7). */
+var BK={db:null,keep:7};
+function bkKeep(){try{var v=LS.getItem('autoKeep');if(v===null||v===undefined)return 7;var n=+v;return isFinite(n)&&n>=0?n:7;}catch(e){return 7;}}
+function bkOpen(cb){
+  if(BK.db)return cb(null,BK.db);
   try{
-    var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement('a');
-    a.href=url;a.download='get-a-grip-household-backup-'+new Date().toISOString().slice(0,10)+'.json';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},2000);
-  }catch(e){alert('Could not create the backup file.');}
+    var rq=indexedDB.open(LS.P+'backups',1);
+    rq.onupgradeneeded=function(){rq.result.createObjectStore('b',{keyPath:'id'});};
+    rq.onsuccess=function(){BK.db=rq.result;cb(null,BK.db);};
+    rq.onerror=function(){cb(rq.error||new Error('no store'));};
+  }catch(e){cb(e);}
+}
+function bkAll(cb){
+  bkOpen(function(err,db){if(err)return cb([]);
+    var out=[],rq=db.transaction('b','readonly').objectStore('b').openCursor();
+    rq.onsuccess=function(){var c=rq.result;if(c){out.push(c.value);c.continue();}else cb(out.sort(function(a,b){return a.at<b.at?1:-1;}));};
+    rq.onerror=function(){cb([]);};});
+}
+function bkPut(rec,cb){bkOpen(function(err,db){if(err)return cb&&cb(false);var tx=db.transaction('b','readwrite');tx.objectStore('b').put(rec);tx.oncomplete=function(){cb&&cb(true);};tx.onerror=function(){cb&&cb(false);};});}
+function bkDel(ids,cb){bkOpen(function(err,db){if(err||!ids.length)return cb&&cb();var tx=db.transaction('b','readwrite'),st=tx.objectStore('b');ids.forEach(function(i){st.delete(i);});tx.oncomplete=function(){cb&&cb();};tx.onerror=function(){cb&&cb();};});}
+function bkRec(id,kind){return {id:id,at:iso(),kind:kind,tasks:S.tasks.length,acts:S.activities.length,json:JSON.stringify(S)};}
+/* once a day, when the app is opened or comes back to the front */
+function autoBackup(){
+  var n=bkKeep();if(!n||!S.tasks.length)return;
+  var id='auto-'+todayKey();
+  bkAll(function(all){
+    if(!all.some(function(r){return r.id===id;}))bkPut(bkRec(id,'auto'),function(){bkPrune(n);});else bkPrune(n);
+  });
+}
+function bkPrune(n){
+  bkAll(function(all){
+    var autos=all.filter(function(r){return r.kind==='auto';}),befores=all.filter(function(r){return r.kind==='before';});
+    var del=autos.slice(n).concat(befores.slice(5)).map(function(r){return r.id;});
+    if(del.length)bkDel(del,function(){if(ui.view==='backup')render();});
+  });
+}
+function bkBody(text){
+  var d=JSON.parse(text);
+  if(d&&!Array.isArray(d.tasks)&&d.data&&Array.isArray(d.data.tasks))d=d.data;
+  if(!d||!Array.isArray(d.activities)||!Array.isArray(d.tasks))throw new Error('bad');
+  return d;
+}
+/* replace the personal tasks with a backup, keeping what the household owns */
+function restoreText(text,label){
+  var d;try{d=bkBody(text);}catch(e){alert('That is not a Get a grip backup.');return;}
+  var np=(d.plans||[]).length;
+  if(!confirm('Replace your tasks with '+(label||'this backup')+' ('+d.activities.length+' categories, '+d.tasks.length+' tasks'+(np?', '+np+' days':'')+')? A copy of what you have now is kept first, so you can go back.'))return;
+  var keepT=S.tasks.filter(isHH),keepA=S.activities.filter(function(a){return a.id.indexOf('hh')===0;});
+  var snap=bkRec('before-'+iso(),'before');
+  function go(){
+    var inT={},inA={};
+    d.tasks=d.tasks.filter(function(t){return !isHH(t);});
+    d.activities=d.activities.filter(function(a){return a.id.indexOf('hh')!==0;});
+    d.tasks.forEach(function(t){inT[t.id]=1;});d.activities.forEach(function(a){inA[a.id]=1;});
+    keepA.forEach(function(a){if(!inA[a.id])d.activities.push(a);});keepT.forEach(function(t){if(!inT[t.id])d.tasks.push(t);});
+    S=d;ensureShape();ui.sheet=null;ui.view='today';ui.back=[];ui.lastTicked=null;ui.lastActivityId=null;ui.refreshNote='Restored: '+label+'.';commit();
+  }
+  if(S.tasks.length||S.activities.length)bkPut(snap,function(ok){if(!ok&&!confirm('A safety copy could not be saved on this device. Restore anyway?'))return;go();});else go();
 }
 function restoreFile(f){
   if(!f)return;
   var r=new FileReader();
-  r.onload=function(){
-    try{
-      var d=JSON.parse(r.result);
-      if(!d||!Array.isArray(d.activities)||!Array.isArray(d.tasks))throw new Error('bad');
-      if(!confirm('Replace everything in the app with this backup ('+d.activities.length+' activities, '+d.tasks.length+' tasks)?'))return;
-      S=d;ensureShape();ui.sheet=null;ui.view='today';ui.back=[];ui.lastTicked=null;ui.lastActivityId=null;commit();
-    }catch(e){alert('That file is not a Get a grip backup.');}
-  };
+  r.onload=function(){restoreText(String(r.result),'this backup');};
   r.readAsText(f);
+}
+function bkDownload(text,name){
+  try{var blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);}catch(e){alert('Could not create the backup file.');}
+}
+function backup(){bkDownload(JSON.stringify(S,null,2),'get-a-grip-backup-'+new Date().toISOString().slice(0,10)+'.json');}
+function bkLabel(r){
+  var d=r.at.slice(0,10),t=r.at.slice(11,16);
+  return (r.kind==='before'?'Before a restore · ':'')+niceDate(d)+(r.kind==='before'?', '+t:'');
+}
+function viewBackup(){
+  var parts=[],keep=bkKeep();
+  var file=h('input',{type:'file',accept:'application/json,.json',id:'restorefile',style:'display:none',onchange:function(e){restoreFile(e.target.files&&e.target.files[0]);e.target.value='';}});
+  parts.push(h('h3',{class:'sect',text:'Your tasks as a file'}));
+  parts.push(h('div',{class:'pad two'},[h('button',{class:'btn',onclick:backup},['Download a backup']),h('button',{class:'btn',onclick:function(){document.getElementById('restorefile').click();}},['Restore from backup']),file]));
+  parts.push(h('p',{class:'note',text:'Restore replaces your own tasks with the ones in the file. A backup from the older Get a grip works too. Tasks that belong to the household are not touched.'}));
+  parts.push(h('h3',{class:'sect',text:'Automatic backups'}));
+  parts.push(h('div',{class:'sorts',role:'group','aria-label':'How many days of automatic backups to keep',style:'padding:10px 16px 0'},[[0,'Off'],[3,'3 days'],[7,'7 days'],[14,'14 days'],[30,'30 days']].map(function(x){
+    return h('button',{class:'btn','aria-pressed':keep===x[0]?'true':'false',onclick:function(){try{LS.setItem('autoKeep',String(x[0]));}catch(e){}if(x[0])autoBackup();render();}},[x[1]]);})));
+  parts.push(h('p',{class:'note',text:keep?'A copy is saved on this device once a day, when you open the app. The last '+keep+' days are kept. They live in this browser only, so also download a file now and then.':'Automatic backups are off.'}));
+  var box=h('div',{id:'bklist'},[h('p',{class:'note',text:'Looking…'})]);parts.push(box);
+  bkAll(function(all){
+    var q=document.getElementById('bklist');if(!q)return;
+    if(!all.length){q.replaceChildren(h('p',{class:'note',text:'No saved copies yet.'}));return;}
+    q.replaceChildren.apply(q,all.map(function(r){
+      return h('div',{class:'bkrow',style:'padding:10px 16px;border-top:1px solid var(--line)'},[
+        h('div',{style:'font-weight:700',text:bkLabel(r)}),h('div',{class:'note',style:'padding:0 0 6px',text:r.tasks+' tasks, '+r.acts+' categories'}),
+        h('div',{class:'two'},[h('button',{class:'btn',type:'button','aria-label':'Restore the copy from '+bkLabel(r),onclick:function(){restoreText(r.json,'the copy from '+bkLabel(r));}},['Restore']),
+          h('button',{class:'btn',type:'button','aria-label':'Download the copy from '+bkLabel(r),onclick:function(){bkDownload(r.json,'get-a-grip-backup-'+r.at.slice(0,10)+'.json');}},['Download'])])]);
+    }));
+  });
+  return [pageHeader('Backup and restore'),h('div',{class:'list'},parts),navBar(null)];
 }
 
 
@@ -3383,8 +3459,7 @@ function sheetEl(){
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
     /* Google Drive sync is hidden in the household app (owner, 21 Nov 2026: it asks to sign in too often). Personal sync will move to the Cloudflare store instead. */
-    inner.push(line(svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),'Download a backup','',function(){ui.sheet=null;render();backup();}));
-    inner.push(line(svg('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'),'Restore from backup','',function(){document.getElementById('restorefile').click();}));
+    inner.push(line(svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),'Backup and restore',bkKeep()?'Automatic: '+bkKeep()+' days':'Automatic backups off',function(){goSub('backup');}));
     inner.push(h('div',{class:'sep'}));
     inner.push(choices('Appearance',[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']],th,function(v){setTheme(v);}));
     inner.push(h('div',{style:'padding:6px 20px 2px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Colour'}),colourPicker()]));
@@ -3568,7 +3643,7 @@ function viewKids(){
 }
 function viewBody(){
   var v=ui.view;
-  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
+  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
 }
 function render(){
   ui.dirty=false;
@@ -4087,6 +4162,7 @@ window.GAGH={get S(){return S;},commit:commit,iso:iso,uid:uid,pull:hhPull,push:h
 try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringify(S));}}catch(e){}
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
 render();
+setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(autoBackup,1500);});
 (function(){
   var c=cfg(),d=dcfg(),hadCid=d.cid;
   if(checkSignIn()||d.cid!==hadCid)commit(true);
