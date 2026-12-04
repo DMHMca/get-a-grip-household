@@ -383,7 +383,7 @@ function setOther(){try{LS.setItem('other','1');}catch(e){}if(ui.view==='today'|
 /* BROUGHT IN LATER: a household job with `lead` (days) and a due date stays out of Today, Big, Small and Master until `lead` days
    before it is due (jobs from email: 28). It is still on the Activities page. When its time comes, hhSurface puts it at the top. */
 function notYet(t){var x=t&&t.parent?task(t.parent):t;if(!x||!isHH(x)||!x.lead||!x.due||x.done)return false;var n=daysTo(x.due);return n!==null&&n>x.lead;}
-function inScope(t){if(notYet(t))return false;var sc=getScope();if(sc==='all')return true;var hh=isHH(t);return sc==='hh'?hh:!hh;}
+function inScope(t){if(notYet(t))return false;if(hhOff()&&isHH(t))return false;var sc=getScope();if(sc==='all')return true;var hh=isHH(t);return sc==='hh'?hh:!hh;}
 function scopeAct(){return getScope()==='hh'?hhActFor('wild'):null;}
 /* HOUSEHOLD ACTIVITIES: each area of the planning wall (House, Car, Health…) is an activity here, id 'hh:<area key>'.
    Any activity whose id starts 'hh' holds household jobs; every other activity is personal. */
@@ -398,6 +398,7 @@ function hhActFor(k){
 }
 function hhAreaOf(f){var k=(f.activityId||'').slice(3);return k||'wild';}
 function scopeBar(){
+  if(hhOff())return null;
   var v=ui.view;if(v!=='today'&&v!=='big'&&v!=='small'&&v!=='master')return null;
   var sc=getScope();
   return h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
@@ -437,7 +438,7 @@ if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()
 /* ---------- helpers ---------- */
 function act(id){return S.activities.find(function(a){return a.id===id;})||null;}
 function task(id){return S.tasks.find(function(t){return t.id===id;})||null;}
-function live(){return S.activities.filter(function(a){return !a.archived;});}
+function live(){return S.activities.filter(function(a){return !a.archived&&!(hhOff()&&a.id.indexOf('hh')===0);});}
 function archived(){return S.activities.filter(function(a){return a.archived;});}
 function tasksOf(id){return S.tasks.filter(function(t){return t.activityId===id;});}
 function openCount(id){return tasksOf(id).filter(function(t){return !t.done;}).length;}
@@ -962,7 +963,7 @@ function appHeader(){
   if(ht){
     if(ui.view==='activity')main.push(h('h1',{class:'htitle'},[h('button',{type:'button','aria-label':'Switch category: '+ht,onclick:function(){ui.sheet={type:'switch'};render();}},[h('span',{text:ht}),svg(ICON.down,20)])]));
     else main.push(h('h1',{class:'htitle',text:ht}));
-  }else main.push(h('p',{class:'brand',style:'margin:0 auto 0 0',text:'Getting a grip · '+nm}));
+  }else main.push(h('p',{class:'brand',style:'margin:0 auto 0 0',text:hhOff()?'Getting a grip':'Getting a grip · '+nm}));
   var wb=whoseBtn();if(wb)main.push(wb);
   if(pa)main.push(h('button',{class:'plusbtn','aria-label':PLUS_ARIA[ui.view]||'Add',onclick:pa},[svg('<path d="M12 5v14M5 12h14"/>',26)]));
   main.push(h('button',{class:'menubtn','aria-label':isPhone?'More: Archive and Settings':'More: Archive and backup',onclick:function(){ui.sheet={type:'menu'};render();}},
@@ -1158,8 +1159,8 @@ function viewActivity(){
       h('button',{class:'sb',type:'button','aria-pressed':ui.forOther?'true':'false',onclick:function(){ui.forOther=true;render();}},['For '+HH.NAMES[1-hhMe()]])]));
   }
   var openTs=ts.filter(function(t){return !t.done;});
-  var kids=[h('div',{class:'ww',style:'padding-top:2px'},[h('div',{class:'wwrow'},rowTop),
-      h('p',{class:'note',style:'padding:8px 0 0',text:done+' of '+ts.length+' done'+(isHHcat?'':' · Personal, only on your devices')})]),list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
+  var kids=[h('div',{class:'ww',style:'padding-top:2px'},[hhOff()?null:h('div',{class:'wwrow'},rowTop),
+      h('p',{class:'note',style:'padding:8px 0 0',text:done+' of '+ts.length+' done'+((isHHcat||hhOff())?'':' · Personal, only on your devices')})].filter(Boolean)),list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&lt.activityId===a.id){/* ticked tasks stay visible here, no strip needed */}
   return kids;
@@ -1171,7 +1172,7 @@ function pageHeader(title){
     h('h2',{class:'title',text:title})]);
 }
 
-function kindTag(a){var hh=a.id.indexOf('hh')===0;return h('small',{class:'kindtag'+(hh?' hh':''),text:hh?'🏠 Household · shared':'🔒 Personal · private'});}
+function kindTag(a){if(hhOff())return null;var hh=a.id.indexOf('hh')===0;return h('small',{class:'kindtag'+(hh?' hh':''),text:hh?'🏠 Household · shared':'🔒 Personal · private'});}
 function viewActivities(){
   var rows=live().map(function(a){
     return h('div',{class:'arow','data-id':a.id},[
@@ -2948,9 +2949,9 @@ function whoWhere(st,opts){
   }
   sync();
   return h('div',{class:'ww'},[
-    h('div',{class:'wwrow'},[h('div',{class:'seg segj',role:'group','aria-label':'Household or personal'},[bH,bP]),
+    hhOff()?null:h('div',{class:'wwrow'},[h('div',{class:'seg segj',role:'group','aria-label':'Household or personal'},[bH,bP]),
       hhCanOther()?h('div',{class:'seg segj',role:'group','aria-label':'Whose task'},[bL,bJ]):null].filter(Boolean)),
-    h('label',{class:'wwsel'},[h('span',{text:'Category'}),sel]),note]);
+    h('label',{class:'wwsel'},[h('span',{text:'Category'}),sel]),note].filter(Boolean));
 }
 function listLines(txt){return String(txt||'').split(/\r?\n/).map(function(x){return x.replace(/^[\s\-*•\d.)]+/,'').trim();}).filter(Boolean);}
 function fullSheet(title,onCancel,saveLabel,onSave,bodyKids,footKids){
@@ -3463,6 +3464,8 @@ function sheetEl(){
     inner.push(h('div',{class:'sep'}));
     inner.push(choices('Appearance',[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']],th,function(v){setTheme(v);}));
     inner.push(h('div',{style:'padding:6px 20px 2px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Colour'}),colourPicker()]));
+    inner.push(choices('Shared household',[['on','On'],['off','Off']],hhOff()?'off':'on',function(v){hhSetLoc({hhOff:v==='off'});try{if(v==='off')LS.setItem('other','0');}catch(e){}ui.sheet=null;if(v==='on'&&hhPull())commit(true);else render();}));
+    inner.push(h('p',{class:'note',style:'padding:2px 20px 6px',text:hhOff()?'Off: only your own tasks show. Nothing household is deleted.':'On: Lauren and Josh share a household list.'}));
     inner.push(choices('Today layout',[['blocks','Blocks'],['list','List']],lay,function(v){setLayout(v);}));
     inner.push(h('div',{class:'sep'}));
     inner.push(line(svg('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>'),'Check for a new version',ui.updMsg||('This is '+APP_VERSION),function(){checkForUpdateNow();}));
@@ -3797,7 +3800,8 @@ function hhEnsureAct(){
 }
 /* shared document -> this app */
 /* a device with no named owner yet (whoSet false) takes and sends no household jobs: they go to the person whose device it is (owner, 25 Nov 2026, H1.34) */
-function hhNoOwner(){return hhLoc().whoSet===false;}
+function hhOff(){return hhLoc().hhOff===true;}
+function hhNoOwner(){return hhOff()||hhLoc().whoSet===false;}
 function hhPull(){
   if(hhNoOwner())return false;
   var d=hhDoc(),mine=hhMine(d),changed=hhEnsureAct(),mirror=hhMirror(),inMirror={};
