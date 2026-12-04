@@ -27,7 +27,7 @@ const B='http://localhost:8765/get-a-grip-household/next/';
   const code=await A.evaluate(()=>JSON.parse(localStorage.getItem('gagn.household.local.v2')).pcode);
   console.log('2 code made inside the app:',/^[A-Z2-9]{16}$/.test(code),'| shown:',(await A.locator('text=/[A-Z2-9]{4}-[A-Z2-9]{4}/').first().innerText()),'| QR drawn:',await A.locator('.qrwrap svg').count()===1,'| Email link:',(await A.locator('#psemail').getAttribute('href')).slice(0,40));
   await open(A);await toPage(A);await A.waitForTimeout(600);
-  console.log('2b after reopening the page, QR and Email link show without pressing Show my code:',await A.locator('.qrwrap svg').count()===1,await A.locator('#psemail').count()===1,'| code hidden:',await A.locator('text=Your personal code').count()===0);
+  console.log('2b after reopening the page, QR and Email link show without pressing Show my code:',await A.locator('.qrwrap svg').count()===1,await A.locator('#psemail').count()===1,'| Scan a QR code also offered while sync is on:',await A.getByRole('button',{name:'Scan a QR code'}).count()===1,'| code hidden:',await A.locator('text=Your personal code').count()===0);
   await A.evaluate(()=>{const S=GAGH.S,n=GAGH.iso();S.activities.push({id:'act1',name:'Home admin',created:n,updated:n});S.tasks.push({id:GAGH.uid(),text:'Renew my passport',activityId:'act1',created:n,updated:n});GAGH.commit();});
   await A.waitForTimeout(6000);
   const blob=JSON.parse(kv.get([...kv.keys()].find(k=>k.startsWith('p:'))));
