@@ -974,7 +974,7 @@ function appHeader(){
   var kids=[];
   kids.push(h('button',{class:'brand',type:'button','aria-label':'Home: back to Today',style:pillCss,onclick:function(){go('today');}},['⌂ Home']));
   kids.push(h('a',{class:'brand',href:'help.html#h-day','aria-label':'Help',style:pillCss},['? Help']));
-  kids.push(h('a',{class:'brand',href:'./?side=plan','aria-label':'Switch to Planning',title:'Switch to Planning',style:'margin:0 8px 0 auto;padding-left:12px;text-decoration:none;color:inherit;white-space:nowrap'},[h('b',{style:'color:var(--accent)',text:'Getting a grip · '+nm}),' ⇄ Planning']));
+  kids.push(h('a',{class:'brand',href:'./?side=plan','aria-label':'Switch to Planning',title:'Switch to Planning',style:'margin:0 8px 0 auto;padding-left:12px;text-decoration:none;color:inherit;white-space:nowrap'},[h('b',{style:'color:var(--accent)',text:hhOff()?'Getting a grip':'Getting a grip · '+nm}),' ⇄ Planning']));
   return h('div',null,[h('div',{class:'headrow'},kids),head]);
 }
 function titleBar(title,tools){return null;} /* the title now lives in the top bar (appHeader) */
@@ -1351,7 +1351,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.1';
+var APP_VERSION='N0.2';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3687,7 +3687,7 @@ function checkForUpdateNow(){
 function phoneNote(){return null;}
 /* whose device is this? Asked only here (a computer) or on the phone's set-up bar; Planning is always both of them (owner, 25 Nov 2026, H1.20) */
 function whoBar(){
-  var l=hhLoc();if(l.whoSet!==false)return null;
+  var l=hhLoc();if(l.whoSet!==false||hhOff())return null;
   return h('div',{role:'group','aria-label':'Whose device is this',style:'margin:6px 16px 0;padding:8px 12px;border:1.5px solid var(--accent);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px'},[
     h('b',{text:'Whose '+(l.kind==='phone'?'phone':'computer')+' is this?'}),
     h('span',{style:'display:flex;gap:8px'},[0,1].map(function(i){return h('button',{class:'btn',type:'button',onclick:function(){hhSetLoc({me:i,whoSet:true});if(hhPull())commit(true);render();}},[HH.NAMES[i]]);}))]);
