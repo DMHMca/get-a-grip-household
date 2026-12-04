@@ -354,7 +354,9 @@ var JOINMSG='';
   var q=new URLSearchParams(location.search),hc=(q.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),pc=(q.get('pjoin')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(hc.length===12&&(!L.code||L.code===hc||confirm('This device is already linked to a household. Switch it to the one in this link?'))){L.code=hc;JOINMSG='Linked to your household. Your list will appear in a moment.';}
   if(pc.length===16&&(!L.pcode||L.pcode===pc||confirm('Personal sync is already on for this device. Switch it to the code in this link?'))){L.pcode=pc;L.pjoin=true;JOINMSG='Personal sync joined. Open Getting a grip to bring your tasks across.';}
-  if(hc||pc){localStorage.setItem(LKEY,JSON.stringify(L));history.replaceState(null,'',location.pathname+location.hash);}
+  /* ?solo=1: a one-time link that sets this device up for ONE person with the household side put away (owner's own use) */
+  if(q.get('solo')==='1'){L.hhOff=true;L.whoSet=true;L.me=0;L.kind=Math.min(screen.width,innerWidth)<700?'phone':'computer';L.side='grip';JOINMSG='Set up for one person. The household side is put away: you can turn it on again in the three-dot menu.';}
+  if(hc||pc||q.get('solo')==='1'){localStorage.setItem(LKEY,JSON.stringify(L));history.replaceState(null,'',location.pathname+location.hash);}
  }catch(e){}
 })();
 /* always open at the start: Brainstorm, Warm up, first question (owner, 25 Nov 2026) */
@@ -959,7 +961,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
-var APP_VERSION='N0.1';
+var APP_VERSION='N0.2';
 function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();
