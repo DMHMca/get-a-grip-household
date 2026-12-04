@@ -60,11 +60,68 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tab span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title{flex:1;margin:0;font-size:20px;font-weight:700}
 .tools{flex:none;display:flex;gap:6px}
-.apphead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 16px;min-height:52px}
+.apphead{flex:none;display:flex;align-items:center;gap:4px;padding:6px 4px 0 16px;min-height:60px}
+.apphead.row2{padding-top:0;min-height:56px}
 .apphead + .topbar{padding-top:2px}
 .brand{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:.02em;color:var(--accent)}
-.menubtn{flex:none;width:48px;height:44px;border:1.5px solid var(--accent);background:var(--card);padding:0;color:var(--accent);display:flex;align-items:center;justify-content:center;border-radius:999px}
-.menubtn svg{stroke-width:3;width:28px;height:28px}
+.htitle{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.htitle button{border:0;background:none;padding:0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:4px;text-align:left}
+.menubtn,.plusbtn{flex:none;width:48px;height:48px;border:0;background:none;padding:0;color:var(--text);display:flex;align-items:center;justify-content:center;border-radius:50%}
+.menubtn svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.plusbtn svg{width:26px;height:26px;stroke-width:3.2}
+.whoseb{flex:none;height:40px;display:flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:0 6px 0 4px}
+.whoseb i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:14px}
+
+.sheet.full{top:0;max-height:none;height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.sheet.full.plain{overflow-y:auto;display:block;padding:8px 0 calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet.full .grab{display:none}
+.fhead{flex:none;display:flex;align-items:center;gap:4px;height:56px;padding:0 12px 0 4px}
+.fhead .ft{flex:1;font-size:15px;font-weight:700;color:var(--muted)}
+.xbtn{width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.savebtn{height:40px;border:0;border-radius:20px;background:var(--accent);color:var(--on-accent);padding:0 22px;font-size:14px;font-weight:700}
+.fbody{flex:1;min-height:0;overflow-y:auto;padding-bottom:8px}
+.ffoot{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.ffoot .btn{width:100%;border-radius:22px;min-height:44px;height:auto;line-height:1.2;font-size:14px;padding:0 8px}
+.band{margin:0 16px 8px;padding:12px 14px;border-radius:12px;background:var(--surface);border-left:5px solid var(--small)}
+.band.big{border-left-color:var(--big)}
+.band .bl{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--small-edge)}
+.band.big .bl{color:var(--big)}
+.band textarea{outline:0;box-shadow:none;padding:0!important;min-height:0!important;width:100%;border:0!important;background:transparent;padding:0;font:inherit;font-size:21px;font-weight:700;line-height:1.25;resize:none;color:var(--text);min-height:0;height:auto;overflow:hidden}
+.partof{margin:0 16px 8px;display:flex;align-items:center;gap:6px;min-height:36px;border:0;background:none;padding:0;font-size:14px;font-weight:700;color:var(--accent);text-align:left}
+.ww{padding:0 16px 10px}
+.wwrow{display:flex;gap:8px}
+.seg.segj{display:flex;flex:1;border:1px solid var(--border);border-radius:20px;overflow:hidden;height:40px;gap:0}
+.seg.segj .sb{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;font-size:14px;font-weight:700;padding:0 2px;color:var(--text)}
+.seg.segj .sb+.sb{border-left:1px solid var(--border)}
+.seg.segj .sb[aria-pressed="true"]{background:var(--tint);color:var(--text)}
+.seg.segj .sb:disabled{opacity:.45}
+.wwsel{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:8px;height:48px;border:1px solid var(--border);border-radius:8px;padding:0 10px 0 14px;font-size:16px}
+.wwsel span{font-size:12px;color:var(--muted);flex:none}
+.wwsel select{flex:1;min-width:0;border:0;background:transparent;height:44px;font:inherit;color:var(--text)}
+.ac{border-top:1px solid var(--line)}
+.ah{display:flex;align-items:center;gap:2px;min-height:52px;padding:0 6px 0 16px}
+.ahm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:700;color:var(--accent)}
+.ahm .s{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.ahm.static{color:var(--accent)}
+.pinb{flex:none;width:36px;height:36px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:0}
+.pinb.on{color:var(--accent)}.pinb.on svg{fill:currentColor}
+.chev{flex:none;display:flex;color:var(--muted)}
+.ab{padding:0 16px 14px}
+.pbody textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;background:var(--surface);color:var(--text)}
+.pair{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:12px}
+.pair>div{margin-top:0!important}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three .btn{width:100%;padding:0 4px;border-radius:22px;font-size:15px}
+.startcard .tags{gap:6px;padding:0}
+.startcard .tags .btn{width:40px;padding:0}
+.bblock{background:var(--surface)}
+.bblock .blab{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--big)}
+.bblock.compact{padding:6px 10px;margin-top:6px}
+.bblock.compact .tt{font-size:14px}
+.bblock.compact .bi{min-height:38px;margin-top:0}
+.bblock.compact .pb{margin-top:4px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;display:flex;align-items:center;justify-content:center;padding:0;color:#1B1F1D;font-weight:700;font-size:18px}
 .addwrap{padding:8px 16px 0}
 .addbox{display:flex;align-items:center;min-height:56px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:0 6px 0 16px;gap:8px}
 .addbox input,.addbox textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:17px;color:var(--text);height:48px}
@@ -345,8 +402,7 @@ function scopeBar(){
   var sc=getScope();
   return h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
     [['hh','Household'],['me','Personal'],['all','Everything']].map(function(x){
-      return h('button',{class:'btn','aria-pressed':(sc===x[0]&&!otherActive())?'true':'false',onclick:function(){setScope(x[0]);}},[x[1]]);})
-    .concat(hhCanOther()?[h('button',{class:'btn','aria-pressed':otherActive()?'true':'false','aria-label':'Show '+HH.NAMES[1-hhMe()]+'’s household tasks',onclick:function(){setOther();}},[HH.NAMES[1-hhMe()]+'’s'])]:[]));
+      return h('button',{class:'btn','aria-pressed':(sc===x[0]&&!otherActive())?'true':'false',onclick:function(){setScope(x[0]);}},[x[1]]);}));
 }
 /* ---------- DUE DATES (household app, owner 22 Nov 2026) ----------
    A household job can carry `due` (YYYY-MM-DD) and `rep` (week, month, 3m, 6m, year, 2y). The date is kept quiet: it shows only in the edit
@@ -859,7 +915,7 @@ function archiveActivity(id){
   ui.view='activities';commit();
 }
 function unarchive(id){var a=act(id);if(a){a.archived=null;a.updated=iso();}commit();}
-function closeSheet(){ui.sheet=null;ui.afterCreate=null;render();}
+function closeSheet(){ui.sheet=null;ui.afterCreate=null;ui.openSec=null;render();}
 
 /* ---------- views ---------- */
 var app=document.getElementById('app');
@@ -870,35 +926,60 @@ function lastAct(){
   var l=live();return l.length?l[l.length-1]:null;
 }
 
-function appHeader(){
-  var isPhone=hhLoc().kind==='phone',nm=(hhLoc().me===1?HH.NAMES[1]:HH.NAMES[0]);
-  var pillCss='text-decoration:none;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;flex:none;width:auto;white-space:nowrap;background:transparent;font:inherit;cursor:pointer;min-height:0;margin-right:8px';
-  var kids=[];
-  if(isPhone){kids.push(h('p',{class:'brand',style:'margin:0 auto 0 12px',text:'Getting a grip · '+nm}));}
-  else{
-    /* a computer: Home = the start of THIS side (Today); the title says which side you are on and switches to Planning */
-    kids.push(h('button',{class:'brand',type:'button','aria-label':'Home: back to Today',style:pillCss,onclick:function(){go('today');}},['⌂ Home']));
-    /* the same Home / Settings / Help buttons as the Planning side (owner, 25 Nov 2026, H1.28); a phone keeps its compact ⋮ menu */
-    kids.push(h('a',{class:'brand',href:'help.html#h-day','aria-label':'Help',style:pillCss},['? Help']));
-    kids.push(h('a',{class:'brand',href:'./?side=plan','aria-label':'Switch to Planning',title:'Switch to Planning',style:'margin:0 8px 0 auto;padding-left:12px;text-decoration:none;color:inherit;white-space:nowrap'},[h('b',{style:'color:var(--accent)',text:'Getting a grip · '+nm}),' ⇄ Planning']));
-  }
-  kids.push(h('button',{class:'menubtn','aria-label':isPhone?'More: Archive and Settings':'More: Archive and backup',onclick:function(){ui.sheet={type:'menu'};render();}},
-      [svg('<circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>',26)]));
-  return h('div',{class:'apphead'},kids);
+function isPhoneDev(){return hhLoc().kind==='phone';}
+function headTitle(){
+  var v=ui.view;
+  if(v==='today')return planFor(todayKey())?'Today’s Achievable Tasks':'Set Up Today’s Tasks';
+  if(v==='big')return 'Big list';
+  if(v==='small')return 'Small list';
+  if(v==='master')return 'Master list';
+  if(v==='activities')return 'Categories';
+  if(v==='activity'){var a=act(ui.activityId);return a?a.name:'Category';}
+  return null;
 }
-function titleBar(title,tools){return h('div',{class:'topbar'},[h('h2',{class:'title',text:title})].concat(tools||[]));}
+/* + always means ADD (owner, 4 Dec 2026): on every list screen, just left of the three dots */
+function plusAction(){
+  var v=ui.view;
+  if(otherActive())return null;
+  if(v==='big')return function(){openNew('big');};
+  if(v==='small'||v==='master')return function(){openNew('small');};
+  if(v==='activity')return function(){openNew('small',ui.activityId);};
+  if(v==='activities')return function(){ui.afterCreate='open';ui.sheet={type:'new'};render();};
+  return null;
+}
+var PLUS_ARIA={big:'Add a big task',small:'Add a small task',master:'Add a small task',activity:'Add a task to this category',activities:'New category'};
+function whoseBtn(){
+  if(!hhCanOther())return null;
+  var me=hhMe(),cur=otherActive()?1-me:me,nm=HH.NAMES[cur],on=HH.NAMES[1-cur];
+  return h('button',{class:'whoseb','aria-label':'Whose lists: '+nm+'. Tap to see '+on+'’s',title:nm,onclick:function(){ui.sheet={type:'whose'};render();}},
+    [h('i',{text:nm.charAt(0)}),svg('<path d="M6 9l6 6 6-6"/>',18)]);
+}
+function appHeader(){
+  var isPhone=isPhoneDev(),nm=(hhLoc().me===1?HH.NAMES[1]:HH.NAMES[0]);
+  var pillCss='text-decoration:none;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;width:auto;white-space:nowrap;background:transparent;font:inherit;cursor:pointer;min-height:0;margin-right:8px;flex:none';
+  var ht=headTitle(),pa=plusAction();
+  var main=[];
+  if(ht){
+    if(ui.view==='activity')main.push(h('h1',{class:'htitle'},[h('button',{type:'button','aria-label':'Switch category: '+ht,onclick:function(){ui.sheet={type:'switch'};render();}},[h('span',{text:ht}),svg(ICON.down,20)])]));
+    else main.push(h('h1',{class:'htitle',text:ht}));
+  }else main.push(h('p',{class:'brand',style:'margin:0 auto 0 0',text:'Getting a grip · '+nm}));
+  var wb=whoseBtn();if(wb)main.push(wb);
+  if(pa)main.push(h('button',{class:'plusbtn','aria-label':PLUS_ARIA[ui.view]||'Add',onclick:pa},[svg('<path d="M12 5v14M5 12h14"/>',26)]));
+  main.push(h('button',{class:'menubtn','aria-label':isPhone?'More: Archive and Settings':'More: Archive and backup',onclick:function(){ui.sheet={type:'menu'};render();}},
+      [svg('<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',24)]));
+  var head=h('div',{class:'apphead'},main);
+  if(isPhone)return head;
+  /* a computer: Home = the start of THIS side (Today); the title says which side you are on and switches to Planning */
+  var kids=[];
+  kids.push(h('button',{class:'brand',type:'button','aria-label':'Home: back to Today',style:pillCss,onclick:function(){go('today');}},['⌂ Home']));
+  kids.push(h('a',{class:'brand',href:'help.html#h-day','aria-label':'Help',style:pillCss},['? Help']));
+  kids.push(h('a',{class:'brand',href:'./?side=plan','aria-label':'Switch to Planning',title:'Switch to Planning',style:'margin:0 8px 0 auto;padding-left:12px;text-decoration:none;color:inherit;white-space:nowrap'},[h('b',{style:'color:var(--accent)',text:'Getting a grip · '+nm}),' ⇄ Planning']));
+  return h('div',null,[h('div',{class:'apphead row2'},kids),head]);
+}
+function titleBar(title,tools){return null;} /* the title now lives in the top bar (appHeader) */
 
 /* the row at the top of an activity page: the activity's name (tap to switch) and a new-activity button */
-function topbar(){
-  var a=act(ui.activityId);
-  var kids=[];
-  if(a){
-    kids.push(h('button',{class:'btn tab on','aria-label':'Switch category: '+a.name,onclick:function(){ui.sheet={type:'switch'};render();}},
-      [h('span',{text:a.name}),svg(ICON.down,18)]));
-  }
-  kids.push(h('button',{class:'btn icon','aria-label':'New category',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus)]));
-  return h('div',{class:'topbar'},kids);
-}
+function topbar(){return null;}
 
 /* the bottom bar: three buttons now. Labels wrap, and if more buttons are ever added it scrolls sideways
    with a small arrow at each end that shows only when there is more that way */
@@ -1000,7 +1081,7 @@ function taskRow(t,showAct,opts){
 }
 
 /* a text box that grows to show everything typed in it */
-function grow(el){el.style.height='auto';el.style.height=Math.max(el.scrollHeight+(el.offsetHeight-el.clientHeight),el.classList.contains('tt')?52:48)+'px';}
+function grow(el){el.style.height='auto';el.style.height=Math.max(el.scrollHeight+(el.offsetHeight-el.clientHeight),el.classList.contains('btt')?28:el.classList.contains('tt')?52:48)+'px';}
 function addBox(placeholder,aria,onAdd,withPicker,actId){
   var input=h('textarea',{rows:'1',id:'addin','aria-label':aria,placeholder:placeholder,autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
     oninput:function(e){ui.draft=e.target.value.replace(/\n/g,' ');grow(e.target);},
@@ -1037,10 +1118,9 @@ function listPage(kind){
   var rows=kind==='small'?smallRows():masterRows();
   var lk=[];
   if(rows.length)lk.push(h('div',{class:'smalllist'},rows.map(function(r){return taskRow(r.t,true,{owner:r.owner,master:true});})));
-  else lk.push(h('div',{class:'empty',text:'Nothing left to do. Add a task above.'}));
+  else lk.push(h('div',{class:'empty',text:'Nothing left to do. Tap + to add a task.'}));
   var list=h('div',{class:'list'},lk);
-  var kids=[titleBar(kind==='small'?'Small list':'Master list'),addBox('Add a small task','New small task',function(txt){return addTask(txt,ui.pick||scopeAct());},true),
-    h('div',{style:'height:8px'}),list];
+  var kids=[list];
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&!lt.nm){
     kids.push(h('div',{class:'strip'},[
@@ -1057,30 +1137,29 @@ function viewActivity(){
   if(!a||a.archived){ui.view='activities';return viewActivities();}
   var ts=tasksOf(a.id),done=ts.filter(function(t){return t.done;}).length;
   var list=h('div',{class:'list'},ts.length?ts.filter(topLevel).map(function(t){return taskRow(t,false);}):[
-    h('div',{class:'empty',text:'No tasks in this category yet. Add the first one above.'})]);
-  var meta=h('div',{class:'meta'},[
-    h('span',{class:'count',text:done+' of '+ts.length+' done'}),
-    h('div',{class:'acts'},[
-      h('button',{class:'btn',onclick:function(){ui.sheet={type:'rename'};render();}},['Rename']),
-      h('button',{class:'btn',onclick:function(){archiveActivity(a.id);}},[svg(ICON.box,20),h('span',{text:'Archive'})])])]);
-  var isHHcat=a.id.indexOf('hh')===0,nOpen=ts.filter(function(t){return !t.done&&!t.parent;}).length;
-  var kindRow=h('div',{class:'meta',style:'padding-top:0'},[
-    h('span',{class:'count',style:'font-weight:700;'+(isHHcat?'color:var(--accent)':''),text:isHHcat?'🏠 Household'+(hhCanOther()?' · shared with '+HH.NAMES[1-hhMe()]:''):'🔒 Personal · only on your devices'}),
-    hhNoOwner()?null:h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
+    h('div',{class:'empty',text:'No tasks in this category yet. Tap + to add the first one.'})]);
+  var isHHcat=a.id.indexOf('hh')===0;
+  function kindSeg(){
+    function go2(toHH){
+      if(toHH===isHHcat)return;
       var msg=isHHcat
         ?'Make “'+stripEmoji(a.name)+'” personal? Your '+ts.length+' task'+(ts.length===1?'':'s')+' in it will leave the household list and become private to you. '+(hhCanOther()?HH.NAMES[1-hhMe()]+' keeps any tasks of theirs in it.':'')
         :'Make “'+a.name+'” a household category? Its '+ts.length+' task'+(ts.length===1?'':'s')+' will go on the household list, with you as their owner'+(hhCanOther()?', and '+HH.NAMES[1-hhMe()]+' will be able to see them':'')+'.';
-      if(confirm(msg))convertCategory(a.id,!isHHcat);}},[isHHcat?'Make personal':'Make household'])].filter(Boolean));
-  var giveAll=(isHHcat&&hhCanOther())?h('div',{class:'meta',style:'padding-top:0'},[
-      h('span',{class:'count',text:'Give your open tasks here to '+HH.NAMES[1-hhMe()]}),
-      h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){
-        var n=hhOpenMine(a.id);if(!n){alert('There are no open tasks here to give.');return;}
-        if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?'))hhGiveAll(a.id,1-hhMe());}},['Give everything here to '+HH.NAMES[1-hhMe()]])]):null;
-  var openTs=ts.filter(function(t){return !t.done;}),hid=openTs.filter(function(t){return t.nm;}).length;
-  var mrow=openTs.length?h('div',{class:'meta',style:'padding-top:0'},[
-    h('span',{class:'count',text:hid?hid+' of '+openTs.length+' open hidden from the Small and Master lists':'All open tasks show in the Small and Master lists'}),
-    h('button',{class:'btn',style:'height:40px;font-size:15px;padding:0 12px',onclick:function(){setActivityMaster(a.id,hid===openTs.length);}},[hid===openTs.length?'Show in lists':'Hide from lists'])]):null;
-  var kids=[topbar(),addBox('Add a task to this category','New task in '+a.name,function(txt){return addTask(txt,a.id);},false,a.id),meta,kindRow,giveAll,mrow,list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
+      if(confirm(msg))convertCategory(a.id,toHH);
+    }
+    return h('div',{class:'seg segj',role:'group','aria-label':'Household or personal'},[
+      h('button',{class:'sb',type:'button','aria-pressed':isHHcat?'true':'false',onclick:function(){go2(true);}},['Household']),
+      h('button',{class:'sb',type:'button','aria-pressed':isHHcat?'false':'true',onclick:function(){go2(false);}},['Personal'])]);
+  }
+  var rowTop=[kindSeg()];
+  if(isHHcat&&hhCanOther()){
+    rowTop.push(h('div',{class:'seg segj',role:'group','aria-label':'Whose tasks are added here'},[
+      h('button',{class:'sb',type:'button','aria-pressed':!ui.forOther?'true':'false',onclick:function(){ui.forOther=false;render();}},['For me']),
+      h('button',{class:'sb',type:'button','aria-pressed':ui.forOther?'true':'false',onclick:function(){ui.forOther=true;render();}},['For '+HH.NAMES[1-hhMe()]])]));
+  }
+  var openTs=ts.filter(function(t){return !t.done;});
+  var kids=[h('div',{class:'ww',style:'padding-top:2px'},[h('div',{class:'wwrow'},rowTop),
+      h('p',{class:'note',style:'padding:8px 0 0',text:done+' of '+ts.length+' done'+(isHHcat?'':' · Personal, only on your devices')})]),list].filter(Boolean).concat(syncBanner()||[],[navBar('activities')]);
   var lt=ui.lastTicked?task(ui.lastTicked):null;
   if(lt&&lt.done&&lt.activityId===a.id){/* ticked tasks stay visible here, no strip needed */}
   return kids;
@@ -1103,10 +1182,9 @@ function viewActivities(){
         [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
   });
   var body=h('div',{style:'flex:1;min-height:0;overflow-y:auto'},[
-    h('div',{class:'pad'},[h('button',{class:'btn primary',onclick:function(){ui.afterCreate='open';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{text:'New category'})])]),
     h('div',{style:'border-top:1px solid var(--line)'},rows.length?rows:[h('div',{class:'empty',text:'No categories yet. Create one to group related tasks.'})])
   ]);
-  return [titleBar('Categories'),body,navBar('activities')];
+  return [body,navBar('activities')];
 }
 
 function footEl(){
@@ -2315,20 +2393,19 @@ function startView(key){
       h('div',{class:'tags',style:'padding-left:0',role:'group','aria-label':label},vals.map(function(v){
         return h('button',{class:'btn',type:'button','aria-pressed':cur===v?'true':'false',onclick:function(){fn(v);saveDayOpts(o);render();}},[String(v)]);}))]);
   }
-  return h('div',{class:'card'},[
-    h('h3',{text:'Start today'}),
-    h('p',{text:'A short menu for the day, not a timetable. It starts blank and nothing is carried over.'}),
-    pickRow('How many big tasks?',[0,1,2,3],o.bigs,function(v){o.bigs=v;if(v>0)o.subs=v===1?3:1;}),
-    o.bigs>0?pickRow('Subtasks of each?',[1,2,3],o.subs,function(v){o.subs=v;}):null,
+  var bigRow=pickRow('How many big tasks?',[0,1,2,3],o.bigs,function(v){o.bigs=v;if(v>0)o.subs=v===1?3:1;});
+  var subRow=o.bigs>0?pickRow('Subtasks of each?',[1,2,3],o.subs,function(v){o.subs=v;}):null;
+  return h('div',{class:'card startcard'},[
+    h('div',{class:'pair'},[bigRow,subRow].filter(Boolean)),
     pickRow('How many small ones?',[0,1,2,3,4,5,6],o.smalls,function(v){o.smalls=v;}),
-    h('div',{class:'two',style:'margin-top:10px'},[
+    h('div',{class:'three',style:'margin-top:14px'},[
       h('button',{class:'btn primary',onclick:function(){
         var items=autoItems(o.bigs,o.subs,o.smalls);
         if(!items.length&&(o.bigs>0||o.smalls>0)){alert('There is nothing to suggest yet. Add a few tasks first, or mark a task as big and give it subtasks.');return;}
         /* the choices stay with the plan, so Refresh keeps to them (0 and 0 gives a blank day to fill by hand) */
         var np=newPlan(key,'auto',items);np.cap={bigs:o.bigs,subs:o.subs,smalls:o.smalls};commit();}},['Automatic']),
-      h('button',{class:'btn',onclick:function(){ui.cust={step:1,kind:'both',bigId:'',partId:'',newPart:'',extra:[],littles:[]};render();}},['Custom'])]),
-    h('div',{class:'two',style:'margin-top:8px'},[h('button',{class:'btn',style:'height:40px;font-size:15px','aria-label':'I’ve got a slot',onclick:openSlot},['Slot'])]),
+      h('button',{class:'btn',onclick:function(){ui.cust={step:1,kind:'both',bigId:'',partId:'',newPart:'',extra:[],littles:[]};render();}},['Custom']),
+      h('button',{class:'btn','aria-label':'I’ve got a slot',onclick:openSlot},['Slot'])]),
     h('p',{text:'Automatic builds the day from the first big tasks in your Big list, with the number of subtasks you chose, and the first small ones from your Small list. Choose 0 to leave big or small out. Custom lets you choose. Slot suggests something for a spare gap.'})]);
 }
 
@@ -2459,8 +2536,7 @@ function planBlocks(pl){
     var a=g.par&&g.par.activityId?act(g.par.activityId):null;
     var ps=g.par?childrenOf(g.par):[],dn=g.par?partsDone(g.par):0;
     var openId=g.par?g.par.id:g.items[0].tid;
-    var blk=h('div',{class:'bblock'},[h('button',{class:'tt','aria-label':'Open task: '+g.title,style:'border:0;background:none;padding:0;text-align:left;width:100%;color:inherit;font:inherit;font-weight:700;cursor:pointer',onclick:function(){if(task(openId)){ui.editId=openId;ui.sheet={type:'edit'};render();}}},[house(true),h('span',{text:g.title})])]);
-    if(a)blk.appendChild(h('div',{class:'sm',text:a.name}));
+    var blk=h('div',{class:'bblock'+(groups.length>1?' compact':'')},[h('p',{class:'blab',text:'BIG TASK'+(a?' · '+stripEmoji(a.name).toUpperCase():'')}),h('button',{class:'tt','aria-label':'Open task: '+g.title,style:'border:0;background:none;padding:0;text-align:left;width:100%;color:inherit;font:inherit;font-weight:700;cursor:pointer',onclick:function(){if(task(openId)){ui.editId=openId;ui.sheet={type:'edit'};render();}}},[house(true),h('span',{text:g.title})])]);
     if(ps.length>1)blk.appendChild(h('div',{class:'pb'},[h('i',{style:'width:'+Math.round(100*dn/ps.length)+'%'})]));
     if(ps.length)blk.appendChild(h('div',{class:'sm',text:dn+' of '+ps.length+' subtasks done'}));
     g.items.forEach(function(it){
@@ -2519,8 +2595,7 @@ function planView(pl){
   }
   return h('div',null,[
     main,
-    h('div',{class:'two',style:'padding:12px 12px 0;gap:6px'},[
-      h('button',{class:'btn primary',style:'height:42px;font-size:15px',onclick:function(){ui.sheet={type:'finish',pid:pl.id};render();}},['Finish']),
+    h('div',{class:'three',style:'padding:12px 16px 0'},[
       h('button',{class:'btn',style:'height:42px;font-size:15px','aria-label':'Refresh: bring in the next items',onclick:function(){refreshDay(pl);}},['Refresh']),
       h('button',{class:'btn',style:'height:42px;font-size:15px',onclick:function(){
         if(!confirm('Clear this plan and start again? Nothing in your tasks changes.'))return;
@@ -2632,10 +2707,10 @@ function viewBig(){
     lk.push(h('p',{class:'note',text:'In your order. Drag the grip to sort them: Automatic on Today starts from the top one.'}));
     lk.push(h('div',{class:'bigcards'},bigs.map(function(t){return bigCard(t);})));
   }
-  if(!lk.length)lk.push(h('div',{class:'empty',text:'No big tasks yet. Add one above, or open any task and choose Big. A big task is a piece of work you can finish, made of subtasks.'}));
+  if(!lk.length)lk.push(h('div',{class:'empty',text:'No big tasks yet. Tap + to add one, or open any task and choose Big. A big task is a piece of work you can finish, made of subtasks.'}));
   lk.push(h('div',{style:'height:16px'}));
   var list=h('div',{class:'list'},lk);
-  var kids=[titleBar('Big list'),addBox('Add a big task','New big task',function(txt){return addBigTask(txt,ui.pick||scopeAct());},true),h('div',{style:'height:8px'}),list];
+  var kids=[list];
   var sb=syncBanner();if(sb)kids.push(sb);
   kids.push(navBar('big'));
   return kids;
@@ -2649,6 +2724,29 @@ function applyTheme(){
 }
 function setTheme(t){try{LS.setItem('gag.theme',t);}catch(e){}applyTheme();render();}
 applyTheme();
+/* COLOUR CHOICE (owner, 4 Dec 2026): ten softer colours, none red or green; stored per device. Big (blue) and small (amber) never change. */
+var COLOURS=[['plum','Plum','#5B3A7A','#ECE5F2','#C3A5E6','#2E2638'],['indigo','Indigo','#3F4A8A','#E6E8F6','#AEB6F0','#262A3E'],
+  ['blue','Blue','#1F5A9E','#E3EDF8','#9CC4F0','#1F2C3A'],['sky','Sky','#1F6F8F','#E1F0F6','#8CCDE6','#1D3038'],
+  ['slate','Slate','#475569','#E8ECF1','#B4C0CF','#262C33'],['graphite','Graphite','#3F3F46','#EAEAEC','#C4C4CC','#2B2B2F'],
+  ['amber','Amber','#8A5A00','#F8EBD0','#F0C060','#3A2E14'],['brown','Brown','#6B4A3A','#F1E7E2','#D6B3A0','#35291F'],
+  ['lilac','Lilac','#7A5FA8','#EFE9F7','#CDB8EE','#2F2740'],['mauve','Mauve','#8A4A72','#F5E6EF','#E0A8CC','#3A2433']];
+function getColour(){try{var v=LS.getItem('gag.accent')||'plum';return COLOURS.some(function(c){return c[0]===v;})?v:'plum';}catch(e){return 'plum';}}
+function applyColour(){
+  var c=COLOURS.filter(function(x){return x[0]===getColour();})[0],el=document.getElementById('accentcss');
+  if(!el){el=document.createElement('style');el.id='accentcss';document.head.appendChild(el);}
+  el.textContent=c[0]==='plum'?'':':root{--accent:'+c[2]+';--tint:'+c[3]+'}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:'+c[4]+';--tint:'+c[5]+'}}:root[data-theme="dark"]{--accent:'+c[4]+';--tint:'+c[5]+'}';
+}
+function setColour(v){try{LS.setItem('gag.accent',v);}catch(e){}applyColour();render();}
+applyColour();
+function colourPicker(){
+  var cur=getColour();
+  return h('div',{class:'swatches',role:'group','aria-label':'Colour'},COLOURS.map(function(c){
+    var on=c[0]===cur;
+    return h('button',{type:'button',class:'swatch','aria-pressed':on?'true':'false','aria-label':c[1],title:c[1],style:'background:color-mix(in srgb,'+c[2]+' 38%,#fff);border-color:'+(on?c[2]:'transparent'),onclick:function(){setColour(c[0]);}},
+      [on?h('span',{class:'tk2',text:'✓','aria-hidden':'true'}):null]);
+  }));
+}
+
 
 /* BRINGING THE TASKS OVER FROM THE PREVIEW. The old preview lived at /next/ on this same site, so its tasks are in this
    browser's storage under next.* keys. This copies them to this app's own keys (the preview's copy is left as it was, and
@@ -2691,6 +2789,8 @@ function viewSettings(){
   parts.push(h('div',{class:'sorts',style:'padding-top:10px'},[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']].map(function(x){
     return h('button',{class:'btn','aria-pressed':th===x[0]?'true':'false',onclick:function(){setTheme(x[0]);}},[x[1]]);
   })));
+  parts.push(h('h3',{class:'sect',text:'Colour'}));
+  parts.push(h('div',{style:'padding:10px 16px 0'},[colourPicker()]));
   parts.push(h('h3',{class:'sect',text:'Today page layout'}));
   var lay=getLayout();
   parts.push(h('div',{class:'sorts',style:'padding-top:10px'},[['blocks','Blocks'],['list','List']].map(function(x){
@@ -2709,6 +2809,254 @@ function viewSettings(){
   parts.push(h('div',{class:'foot'},[h('a',{href:'privacy.html',target:'_blank',rel:'noopener',text:'Privacy'}),' · ',h('a',{href:'https://github.com/DMHMca/get-a-grip-household',target:'_blank',rel:'noopener',text:'About this app'}),' · Version '+APP_VERSION]));
   return [pageHeader('Settings'),h('div',{class:'list'},parts),navBar(null)];
 }
+
+/* ---------- full-screen screens: New task and Edit task (redesign, 4 Dec 2026) ---------- */
+var PIN_SVG='<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>';
+function pinsGet(){try{var v=JSON.parse(LS.getItem('gag.pins')||'null');if(v&&typeof v==='object')return v;}catch(e){}return {};}
+function isPinned(k){var p=pinsGet();return p[k]===undefined?k==='details':!!p[k];}
+function setPinned(k,on){var p=pinsGet();p[k]=!!on;try{LS.setItem('gag.pins',JSON.stringify(p));}catch(e){}}
+/* an open/close heading with a short summary on the right and a push-pin that keeps it open on every task */
+function makeSec(key,title,summary,bodyEl,always){
+  var open=always||isPinned(key);
+  var body=h('div',{class:'ab',hidden:!open},[bodyEl]);
+  var chev=svg(open?ICON.chevup:ICON.down,22);
+  var chevBox=h('span',{class:'chev'},[chev]);
+  var sumEl=h('span',{class:'s',text:summary||''});
+  var main=h('button',{class:'ahm',type:'button','aria-expanded':open?'true':'false',onclick:function(){
+    var o=body.hidden;body.hidden=!o;main.setAttribute('aria-expanded',o?'true':'false');chevBox.replaceChildren(svg(o?ICON.chevup:ICON.down,22));}},[h('span',{text:title}),sumEl]);
+  var el;
+  if(always){
+    el=h('div',{class:'ac'},[h('div',{class:'ah'},[h('span',{class:'ahm static'},[h('span',{text:title}),sumEl]),
+      h('span',{class:'pinb on',role:'img','aria-label':'Pinned open: opens by itself on every task'},[svg(PIN_SVG,20)]),h('span',{style:'width:22px'})]),body]);
+    return {el:el,setSummary:function(t){sumEl.textContent=t;}};
+  }
+  var pin=h('button',{class:'pinb'+(isPinned(key)?' on':''),type:'button','aria-pressed':isPinned(key)?'true':'false','aria-label':isPinned(key)?'Pinned open: opens by itself on every task':'Pin open: '+title,onclick:function(){
+    var on=!isPinned(key);setPinned(key,on);pin.className='pinb'+(on?' on':'');pin.setAttribute('aria-pressed',on?'true':'false');
+    pin.setAttribute('aria-label',on?'Pinned open: opens by itself on every task':'Pin open: '+title);
+    if(on){body.hidden=false;main.setAttribute('aria-expanded','true');chevBox.replaceChildren(svg(ICON.chevup,22));}}},[svg(PIN_SVG,20)]);
+  el=h('div',{class:'ac'},[h('div',{class:'ah'},[main,pin,chevBox]),body]);
+  return {el:el,setSummary:function(t){sumEl.textContent=t;}};
+}
+/* WHOSE AND WHERE: Household | Personal, Lauren | Josh, then one category list showing only that kind. st = {hh,who,act}; changes are made in place */
+function whoWhere(st,opts){
+  opts=opts||{};
+  var canHH=!hhNoOwner(),me=hhMe();
+  var bH=h('button',{class:'sb',type:'button',onclick:function(){if(!canHH)return;st.hh=true;if(!st.act||String(st.act).indexOf('hh')!==0)st.act=(st.hhLast||'hh:wild');sync();}},['Household']);
+  var bP=h('button',{class:'sb',type:'button',onclick:function(){st.hhLast=String(st.act||'').indexOf('hh')===0?st.act:st.hhLast;st.hh=false;st.who=me;if(String(st.act||'').indexOf('hh')===0)st.act='';sync();}},['Personal']);
+  var bL=h('button',{class:'sb',type:'button',onclick:function(){if(st.hh)st.who=0;sync();}},[HH.NAMES[0]]);
+  var bJ=h('button',{class:'sb',type:'button',onclick:function(){if(st.hh)st.who=1;sync();}},[HH.NAMES[1]]);
+  var sel=h('select',{'aria-label':'Category',onchange:function(){
+    if(sel.value==='__new'){sel.value=st.act||'';if(opts.onNew)opts.onNew();return;}
+    st.act=sel.value;}});
+  var note=h('p',{class:'note',style:'padding:6px 0 0',hidden:true});
+  function fill(){
+    sel.replaceChildren();
+    if(st.hh){
+      hhAreaList().forEach(function(x){sel.appendChild(h('option',{value:'hh:'+x[0],text:hhAreaName(x[0])}));});
+      if(st.act&&!Array.prototype.some.call(sel.options,function(o){return o.value===st.act;}))sel.appendChild(h('option',{value:st.act,text:hhAreaName(String(st.act).slice(3))}));
+    }else{
+      sel.appendChild(h('option',{value:'',text:'No category'}));
+      S.activities.filter(function(a){return a.id.indexOf('hh')!==0&&(!a.archived||a.id===st.act);}).forEach(function(a){sel.appendChild(h('option',{value:a.id,text:a.name+(a.archived?' (archived)':'')}));});
+    }
+    sel.appendChild(h('option',{value:'__new',text:'New category…'}));
+    sel.value=st.act||'';
+  }
+  function sync(){
+    bH.setAttribute('aria-pressed',st.hh?'true':'false');bP.setAttribute('aria-pressed',st.hh?'false':'true');
+    bL.setAttribute('aria-pressed',st.hh&&st.who===0?'true':'false');bJ.setAttribute('aria-pressed',st.hh&&st.who===1?'true':'false');
+    bH.disabled=!canHH;bL.disabled=bJ.disabled=!st.hh||!hhCanOther();
+    fill();
+    var other=st.hh&&hhCanOther()&&st.who!==me;
+    note.hidden=!(other&&!hhLinked());note.textContent=HH_UNLINKED;
+    if(opts.onChange)opts.onChange();
+  }
+  sync();
+  return h('div',{class:'ww'},[
+    h('div',{class:'wwrow'},[h('div',{class:'seg segj',role:'group','aria-label':'Household or personal'},[bH,bP]),
+      hhCanOther()?h('div',{class:'seg segj',role:'group','aria-label':'Whose task'},[bL,bJ]):null].filter(Boolean)),
+    h('label',{class:'wwsel'},[h('span',{text:'Category'}),sel]),note]);
+}
+function listLines(txt){return String(txt||'').split(/\r?\n/).map(function(x){return x.replace(/^[\s\-*•\d.)]+/,'').trim();}).filter(Boolean);}
+function fullSheet(title,onCancel,saveLabel,onSave,bodyKids,footKids){
+  var head=h('div',{class:'fhead'},[
+    h('button',{class:'xbtn','aria-label':'Cancel',type:'button',onclick:onCancel},[svg('<path d="M6 6l12 12M18 6L6 18"/>',24)]),
+    h('span',{class:'ft',text:title}),
+    h('button',{class:'savebtn',type:'button',onclick:onSave},[saveLabel])]);
+  var kids=[head,h('div',{class:'fbody'},bodyKids)];
+  if(footKids)kids.push(h('div',{class:'ffoot'},footKids));
+  return h('div',{class:'sheet full',role:'dialog','aria-modal':'true'},kids);
+}
+function bandEl(label,cls,input){return h('div',{class:'band '+cls},[h('p',{class:'bl',text:label}),input]);}
+
+/* NEW big / small task: a full screen with the same layout as Edit task; Save at the top */
+function openNew(kind,actId){
+  var hh0=actId?String(actId).indexOf('hh')===0:getScope()==='hh';
+  if(hhNoOwner())hh0=false;
+  ui.ni={kind:kind,text:'',hh:hh0,who:(hh0&&ui.forOther&&hhCanOther())?1-hhMe():hhMe(),act:actId||(hh0?'hh:wild':''),subs:[],list:''};
+  ui.sheet={type:'newitem'};render();
+}
+function newItemSheet(){
+  var N=ui.ni;if(!N)return null;
+  var big=N.kind==='big';
+  var ti=h('textarea',{rows:'1',class:'btt',id:'sheetin','aria-label':big?'New big task':'New small task',placeholder:'What needs doing?',autocomplete:'off',autocapitalize:'sentences',
+    oninput:function(e){N.text=e.target.value.replace(/\n/g,' ');grow(e.target);}});
+  ti.value=N.text;setTimeout(function(){grow(ti);},0);
+  var ww=whoWhere(N,{onNew:function(){ui.afterCreate='ni';ui.sheet={type:'new'};render();}});
+  var lb=h('textarea',{id:'nilist','aria-label':'Create or paste a list, one per line',placeholder:'One per line',style:'min-height:110px;resize:none',autocapitalize:'sentences',
+    oninput:function(e){N.list=e.target.value;}});lb.value=N.list||'';
+  var turn=h('button',{class:'btn',type:'button',onclick:function(){
+    var ls=listLines(N.list);if(!ls.length)return;ls.forEach(function(x){N.subs.push(x);});N.list='';render();}},['Turn lines into subtasks']);
+  var secList=makeSec('list','Create or paste a list','one per line',h('div',{class:'pbody'},[lb,h('div',{class:'btns'},[turn])]));
+  var subBody=h('div',{class:'pbody'},N.subs.length?N.subs.map(function(x,i){
+    return h('div',{class:'subrow',style:'display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)'},[
+      h('span',{style:'flex:1;overflow-wrap:anywhere',text:x}),
+      h('button',{class:'btn',type:'button','aria-label':'Take out: '+x,style:'height:36px;font-size:14px',onclick:function(){N.subs.splice(i,1);render();}},['Take out'])]);
+  }):[h('p',{class:'note',style:'padding:0',text:'None yet.'})]);
+  var secSubs=makeSec('newsubs','Subtasks',N.subs.length?N.subs.length+' to add':'none yet',subBody);
+  function cancel(){ui.ni=null;closeSheet();}
+  function save(){
+    var txt=(N.text||'').trim();if(!txt){ti.focus();return;}
+    var subs=N.subs.concat(listLines(N.list)),actId=N.hh?hhActFor(String(N.act||'hh:wild').slice(3)):(N.act||null);
+    try{var sc=getScope();if((N.hh&&sc==='me')||(!N.hh&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
+    if(N.hh&&hhCanOther()&&N.who!==hhMe()){hhGiveNew(txt,big?'big':'small',actId,subs);ui.ni=null;ui.sheet=null;render();return;}
+    var id=uid(),n={id:id,text:txt,activityId:actId,created:iso(),done:null,updated:iso()};
+    if(big)n.size='big';
+    S.tasks.unshift(n);subs.forEach(function(x){addSub(id,x);});
+    ui.ni=null;ui.sheet=null;commit();
+  }
+  return fullSheet(big?'New big task':'New small task',cancel,'Save',save,
+    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),ww,secList.el,secSubs.el]);
+}
+
+/* EDIT task: one layout for a big task, a small task and a subtask */
+function editSheet(){
+  var t=task(ui.editId);if(!t)return null;
+  var child=isChild(t),par=child?task(t.parent):null,wasBig=isBig(t),nowBig=wasBig;
+  var ti=h('textarea',{rows:'1',class:'btt',id:'sheetin','aria-label':'Task text',autocomplete:'off',autocapitalize:'sentences',
+    oninput:function(e){grow(e.target);},
+    onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();saveEdit();}}});
+  ti.value=t.text;setTimeout(function(){grow(ti);},0);
+  var st={hh:isHH(t),who:hhMe(),act:t.activityId||''};
+  var shownCb=h('input',{type:'checkbox',checked:!t.nm,'aria-label':'Show in the Small and Master lists'});
+  var ww=child?null:whoWhere(st,{onNew:function(){if(!applyFields())return;ui.afterCreate={editId:t.id};ui.sheet={type:'new'};commit();},
+    onChange:function(){shownCb.disabled=!st.act;if(!st.act)shownCb.checked=true;}});
+  shownCb.disabled=!st.act&&!child;
+  var nt=h('textarea',{id:'sheetnotes','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',autocapitalize:'sentences',style:'min-height:96px;resize:none;overflow:hidden',
+    oninput:function(e){grow(e.target);}});
+  nt.value=t.notes||'';setTimeout(function(){grow(nt);},0);
+  function radioGroup(name,label,opts,cur){
+    var cur2=cur||'',rows=[['','Not set']].concat(opts),box=h('div',{role:'radiogroup','aria-label':label,style:'display:flex;flex-direction:column'});
+    rows.forEach(function(o){
+      var r=h('input',{type:'radio',name:name,value:o[0],checked:o[0]===cur2});
+      box.appendChild(h('label',{style:'flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--text)'},[r,h('span',{text:o[1]})]));
+    });
+    return {el:h('div',{style:'flex:1;min-width:0'},[h('div',{style:'font-size:14px;color:var(--muted);padding:6px 0 2px',text:label}),box]),value:function(){var c=box.querySelector('input:checked');return c?c.value:'';}};
+  }
+  var durRadio=radioGroup('dur','How long it takes',DURS,t.dur),devRadio=radioGroup('dev','Needs at least',DEVS,t.dev);
+  function applyFields(openParts){
+    var v=ti.value.trim();if(!v)return false;
+    if(!child&&nowBig!==wasBig)setSize(t,nowBig);
+    if(openParts===true)ui.partsOpen[t.id]=true;
+    t.text=v;
+    if(!child)t.activityId=(st.act&&String(st.act).indexOf('hh:')===0)?hhActFor(st.act.slice(3)):(st.act||null);
+    t.updated=iso();
+    if(durRadio.value())t.dur=durRadio.value();else delete t.dur;
+    if(devRadio.value())t.dev=devRadio.value();else delete t.dev;
+    if(child&&t.activityId!==par.activityId)t.activityId=par.activityId||null;
+    if(t.activityId&&!shownCb.checked)t.nm=true;else delete t.nm;
+    var nv=nt.value.trim();
+    if(nv)t.notes=nv;else delete t.notes;
+    if(!nv)delete ui.open[t.id];
+    return true;
+  }
+  function saveEdit(openParts){
+    if(!applyFields(openParts))return false;
+    var give=(!child&&isHH(t)&&hhCanOther()&&st.hh&&st.who!==hhMe())?st.who:null;
+    ui.sheet=null;
+    if(give!==null){var id=t.id;commit(true);hhGive(id,give);return true;}
+    commit();return true;
+  }
+  function reorderSubs(ids){applyFields();applyOrder(ids);}
+  function goEdit(id){if(!applyFields())return;ui.editId=id;ui.sheet={type:'edit'};commit();}
+  var subNow=childrenOf(t),allSubsDone=subNow.length>0&&subNow.every(function(c){return c.done;});
+
+  /* Create or paste a list: every line becomes a subtask and the box empties */
+  var secList=null,secSubs=null;
+  if(!child){
+    var lb=h('textarea',{id:'editlist','aria-label':'Create or paste a list, one per line',placeholder:'One per line',style:'min-height:96px;resize:none',autocapitalize:'sentences'});
+    var turn=h('button',{class:'btn',type:'button',onclick:function(){
+      var ls=listLines(lb.value);if(!ls.length)return;if(!applyFields())return;
+      var have={};childrenOf(t).forEach(function(c){have[c.text.trim().toLowerCase()]=1;});
+      ls.forEach(function(x){if(!have[x.toLowerCase()]){addSub(t.id,x);have[x.toLowerCase()]=1;}});
+      lb.value='';ui.partsOpen[t.id]=true;pinsOpenNext('subs');commit();}},['Turn lines into subtasks']);
+    secList=makeSec('list','Create or paste a list','one per line',h('div',{class:'pbody'},[lb,h('div',{class:'btns'},[turn])]));
+    var addIn=h('input',{type:'text',id:'subadd','aria-label':'Add a subtask',placeholder:'Add a subtask',autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
+      onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();doAdd();}}});
+    function doAdd(){
+      var v=addIn.value.trim();if(!v)return;if(!applyFields())return;
+      addSub(t.id,v);ui.partsOpen[t.id]=true;pinsOpenNext('subs');commit();
+      setTimeout(function(){var e=document.getElementById('subadd');if(e)e.focus();},0);
+    }
+    var subBody=h('div',{class:'pbody'},[h('div',{class:'sublist'},subNow.map(function(c){
+      var cb=h('input',{type:'checkbox',checked:!!c.done,'aria-label':'Tick “'+c.text+'”',style:'flex:none;width:24px;height:24px',
+        onchange:function(){if(!applyFields()){cb.checked=!cb.checked;return;}toggle(c.id);}});
+      return h('div',{class:'subrow','data-id':c.id,style:'display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)'},[cb,
+        h('button',{type:'button','aria-label':'Open “'+c.text+'”',onclick:function(){goEdit(c.id);},
+          style:'flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;min-height:48px;background:none;border:0;padding:0;font:inherit;font-size:16px;color:'+(c.done?'var(--muted)':'var(--text)')+(c.done?';text-decoration:line-through':'')},
+          [h('span',{text:c.text,style:'flex:1;overflow-wrap:anywhere'}),h('span',{text:'›','aria-hidden':'true',style:'color:var(--muted);font-size:20px'})]),
+        h('button',{class:'handle',type:'button','data-handle':c.id,'aria-label':'Reorder: '+c.text+'. Drag, or use the up and down arrow keys.',style:'flex:none',
+          onpointerdown:function(e){startDrag(e,c.id,'.subrow',reorderSubs);},onkeydown:function(e){nudge(e,c.id,'.subrow',reorderSubs);}},
+          [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
+    })),h('div',{style:'display:flex;gap:10px;align-items:center;padding-top:8px'},[addIn,h('button',{class:'btn',type:'button',style:'flex:none',onclick:doAdd},['Add'])])]);
+    secSubs=makeSec('subs','Subtasks',subNow.length?partsDone(t)+' of '+subNow.length+' done':'none yet',subBody);
+    if(ui.openSec&&ui.openSec.subs){var sb0=secSubs.el.querySelector('.ab'),m0=secSubs.el.querySelector('.ahm');if(sb0){sb0.hidden=false;m0.setAttribute('aria-expanded','true');}}
+  }
+  /* Wait */
+  var wBtn=t.done?null:(!waitUntil(t)&&heldBy(t)
+    ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(heldBy(t));ui.sheet=null;render();}},['Held until '+niceDate(waitInfo(t))+' behind “'+heldBy(t).text+'”. Stop waiting'])
+    :waitUntil(t)
+    ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until '+niceDate(waitUntil(t))+'. Stop waiting'])
+    :blockerOf(t)
+    ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until “'+blockerOf(t).text+'” is finished. Stop waiting'])
+    :h('button',{class:'btn',type:'button',onclick:function(){if(!saveEdit())return;ui.waitFor=t.id;ui.sheet={type:'wait'};render();}},['Wait…']));
+  var wsum=waitLabel(t)||'Not waiting';
+  var secWait=wBtn?makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[wBtn])):null;
+  /* Details: always open */
+  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]),true);
+  /* Time and equipment */
+  var secTime=makeSec('time','Time and equipment',tagText(t)||'not set',h('div',{class:'pbody',style:'display:flex;gap:14px'},[durRadio.el,devRadio.el]));
+  /* Set up: the once-only choices */
+  var bSmall=h('button',{class:'sb',type:'button','aria-pressed':wasBig?'false':'true',onclick:function(){nowBig=false;bSmall.setAttribute('aria-pressed','true');bBig.setAttribute('aria-pressed','false');}},[house(false),'Small']);
+  var bBig=h('button',{class:'sb',type:'button','aria-pressed':wasBig?'true':'false',onclick:function(){nowBig=true;bBig.setAttribute('aria-pressed','true');bSmall.setAttribute('aria-pressed','false');}},[house(true),'Big']);
+  var setKids=[];
+  if(!child)setKids.push(h('div',{class:'seg segj',role:'group','aria-label':'Size'},[bSmall,bBig]));
+  if(child)setKids.push(h('button',{class:'btn',type:'button',onclick:function(){delete t.parent;t.updated=iso();ui.sheet=null;commit();}},['Take out of “'+par.text+'”']));
+  if(!child)setKids.push(partSel(t,applyFields));
+  if(isHH(t)&&!child&&!t.done){
+    if(ui.topMsg)setKids.push(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
+    setKids.push(h('button',{class:'btn',type:'button','aria-pressed':t.top?'true':'false',onclick:function(){
+      if(!applyFields())return;
+      if(!t.top&&topCountMine(t.id)>=3){ui.topMsg='Three tasks are already top priority. Take one off first.';render();return;}
+      if(t.top)delete t.top;else t.top=true;t.updated=iso();ui.topMsg='';ui.sheet=null;commit();}},[t.top?'★ Top priority. Tap to remove':'Make this top priority']));
+  }
+  setKids.push(dueRow(t));
+  if(!child)setKids.push(h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text);display:flex'},[shownCb,h('span',{text:'Show in the Small and Master lists'})]));
+  else setKids.push(h('label',{style:'display:none'},[shownCb]));
+  var catName=(t.activityId&&act(t.activityId))?act(t.activityId).name:'No category';
+  var secSet=makeSec('setup','Set up',child?'From its task: '+stripEmoji(catName)+' · '+(isHH(t)?'Household':'Personal'):(wasBig?'Big':'Small'),h('div',{class:'pbody',style:'display:flex;flex-direction:column;gap:10px'},setKids.filter(Boolean)));
+  var catTail=child?'':' · '+stripEmoji(catName).toUpperCase();
+  var band=bandEl((child?'SUBTASK':wasBig?'BIG TASK':'SMALL TASK')+catTail,(child?(par&&isBig(par)):wasBig)?'big':'small',ti);
+  var partOf=par?h('button',{class:'partof',type:'button',onclick:function(){goEdit(par.id);}},[svg('<path d="M15 5l-7 7 7 7"/>',16),'Part of: '+par.text]):null;
+  var body=[partOf,band,ww,secList&&secList.el,secSubs&&secSubs.el,secWait&&secWait.el,secDet.el,secTime.el,secSet.el].filter(Boolean);
+  var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;toggle(t.id);}},
+    [child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':allSubsDone?'All subtasks done. Mark the whole task finished':'Mark the whole task finished')]);
+  var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){
+    [t.sid,t.gid].forEach(function(l){if(l)S.deleted.push({gid:l,text:t.text,at:iso()});});
+    S.gone.push({id:t.id,at:iso()});
+    S.tasks=S.tasks.filter(function(x){return x.id!==t.id;});delete ui.open[t.id];if(ui.lastTicked===t.id)ui.lastTicked=null;ui.sheet=null;commit();}},['Delete']);
+  return fullSheet('Edit task',closeSheet,'Save',function(){saveEdit();},body,[doneBtn,delBtn]);
+}
+function pinsOpenNext(k){ui.openSec=ui.openSec||{};ui.openSec[k]=true;}
 
 /* ---------- sheets ---------- */
 function sheetEl(){
@@ -2735,31 +3083,31 @@ function sheetEl(){
     inner.push(h('div',{class:'sep'}));
     inner.push(h('button',{class:'opt link',onclick:function(){ui.afterCreate='pick';ui.sheet={type:'new'};render();}},[svg(ICON.plus),h('span',{class:'l',text:'New category'})]));
   }else if(s.type==='bulk'){
-    var ba=s.actId?act(s.actId):null;
-    inner.push(h('h2',{text:'Add several tasks'}));
+    inner.push(h('h2',{text:'Create or paste a list'}));
     if(s.msg){
       inner.push(h('p',{class:'note',text:s.msg}));
       inner.push(h('div',{class:'field'},[h('div',{class:'btns'},[h('button',{class:'btn primary',onclick:closeSheet},['Done'])])]));
     }else{
       var bta=h('textarea',{id:'bulkin','aria-label':'Tasks, one per line',placeholder:'One task per line',style:'min-height:180px',autocapitalize:'sentences'});
-      inner.push(h('p',{class:'note',text:'One task per line. They go at the top of '+(ba?'“'+ba.name+'”':'the Small list, with no category')+', in the order you type them. Nothing already there is changed.'}));
-      var qcb=null,bigcb=h('input',{type:'checkbox','aria-label':'Make these big'});
-      if(ba){
-        var qv=false;try{qv=LS.getItem('gag.bulkQuiet')==='1';}catch(e){}
-        qcb=h('input',{type:'checkbox',checked:qv,'aria-label':'Keep these out of the Small and Master lists'});
-      }
-      inner.push(h('div',{class:'field'},[h('label',null,['Tasks',bta]),
-        qcb?h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text)'},[qcb,h('span',{text:'Keep these out of the Small and Master lists'})]):null,
+      var bsel=h('select',{'aria-label':'Category'},[h('option',{value:'',text:'No category'})].concat(live().map(function(x){return h('option',{value:x.id,text:x.name});})));
+      bsel.value=s.actId||'';
+      inner.push(h('p',{class:'note',text:'One task per line. They go at the top of the chosen category (or the Small list, with no category), in the order you type them. Nothing already there is changed.'}));
+      var bqv=false;try{bqv=LS.getItem('gag.bulkQuiet')==='1';}catch(e){}
+      var qcb=h('input',{type:'checkbox',checked:bqv,'aria-label':'Keep these out of the Small and Master lists'}),bigcb=h('input',{type:'checkbox',checked:!!s.big,'aria-label':'Make these big'});
+      qcb.disabled=!bsel.value;
+      bsel.addEventListener('change',function(){qcb.disabled=!bsel.value;});
+      inner.push(h('div',{class:'field'},[h('label',null,['Tasks',bta]),h('label',null,['Category',bsel]),
+        h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text)'},[qcb,h('span',{text:'Keep these out of the Small and Master lists'})]),
         h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text)'},[bigcb,h('span',{text:'Make these big'})]),
         h('div',{class:'btns'},[
         h('button',{class:'btn',onclick:closeSheet},['Cancel']),
         h('button',{class:'btn primary',onclick:function(){
           if(!bta.value.trim())return;
-          var quiet=!!(qcb&&qcb.checked);
-          if(qcb){try{LS.setItem('gag.bulkQuiet',quiet?'1':'0');}catch(e){}}
-          var r=addMany(bta.value,s.actId,quiet,bigcb.checked);
+          var actB=bsel.value||null,quiet=!!(actB&&qcb.checked);
+          if(actB){try{LS.setItem('gag.bulkQuiet',quiet?'1':'0');}catch(e){}}
+          var r=addMany(bta.value,actB,quiet,bigcb.checked);
           var m=r.error?'Something went wrong, so nothing was added.':(r.added===0?'Nothing was added.':r.added+(r.added===1?' task':' tasks')+' added'+(quiet&&r.added?', and kept out of the Small and Master lists':'')+'.')+(r.skipped?' '+r.skipped+(r.skipped===1?' was':' were')+' skipped because '+(r.skipped===1?'it was':'they were')+' already there.':'');
-          ui.sheet={type:'bulk',actId:s.actId,msg:m};render();}},['Add'])])]));
+          ui.sheet={type:'bulk',actId:actB,msg:m};render();}},['Turn lines into tasks'])])]));
     }
   }else if(s.type==='swap'){
     var sw=ui.swap||{},spl=plans().find(function(x){return x.id===sw.pid;});
@@ -3018,6 +3366,19 @@ function sheetEl(){
     }
     var restoreIn=h('input',{type:'file',accept:'application/json,.json',id:'restorefile',style:'display:none',onchange:function(e){var f=e.target.files&&e.target.files[0];ui.sheet=null;restoreFile(f);e.target.value='';}});
     inner.push(h('h2',{text:'More'}));
+    var vv=ui.view,pg=(vv==='big'||vv==='small'||vv==='master'||vv==='activity')&&!otherActive();
+    if(pg)inner.push(line(svg(ICON.list),'Create or paste a list','',function(){ui.sheet={type:'bulk',actId:vv==='activity'?ui.activityId:null,big:vv==='big'};render();}));
+    var ca=vv==='activity'?act(ui.activityId):null;
+    if(ca){
+      var cts=tasksOf(ca.id),isHc=ca.id.indexOf('hh')===0,cOpen=cts.filter(function(x){return !x.done;}),cHid=cOpen.filter(function(x){return x.nm;}).length;
+      inner.push(line(svg('<path d="M4 20h4L18 10l-4-4L4 16z"/>'),'Rename','',function(){ui.sheet={type:'rename'};render();}));
+      inner.push(line(svg(ICON.box),'Archive','',function(){archiveActivity(ca.id);}));
+      if(cOpen.length)inner.push(line(svg(ICON.list),cHid===cOpen.length?'Show in lists':'Hide from lists',cHid?cHid+' of '+cOpen.length+' open hidden from the Small and Master lists':'All open tasks show in the Small and Master lists',function(){setActivityMaster(ca.id,cHid===cOpen.length);}));
+      if(isHc&&hhCanOther())inner.push(line(svg(ICON.right),'Give everything here to '+HH.NAMES[1-hhMe()],'',function(){
+        var n=hhOpenMine(ca.id);if(!n){alert('There are no open tasks here to give.');return;}
+        if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?')){ui.sheet=null;hhGiveAll(ca.id,1-hhMe());}}));
+    }
+    if(pg||ca)inner.push(h('div',{class:'sep'}));
     inner.push(line(svg(ICON.right),'Planning','Brainstorm, regular payments, share out',function(){location.href='./?home=1';}));
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
@@ -3026,6 +3387,7 @@ function sheetEl(){
     inner.push(line(svg('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'),'Restore from backup','',function(){document.getElementById('restorefile').click();}));
     inner.push(h('div',{class:'sep'}));
     inner.push(choices('Appearance',[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']],th,function(v){setTheme(v);}));
+    inner.push(h('div',{style:'padding:6px 20px 2px'},[h('div',{style:'font-size:14px;color:var(--muted);padding-bottom:4px',text:'Colour'}),colourPicker()]));
     inner.push(choices('Today layout',[['blocks','Blocks'],['list','List']],lay,function(v){setLayout(v);}));
     inner.push(h('div',{class:'sep'}));
     inner.push(line(svg('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>'),'Check for a new version',ui.updMsg||('This is '+APP_VERSION),function(){checkForUpdateNow();}));
@@ -3059,7 +3421,9 @@ function sheetEl(){
       /* so the new task or category does not vanish behind the Household / Personal filter */
       try{var sc=getScope();if((kind==='hh'&&sc==='me')||(kind==='me'&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
       var mode=ui.afterCreate;ui.afterCreate=null;ui.sheet=null;
-      if(mode&&mode.assign){var I=impState();if(mode.assign==='bulk'){I.bulk=n.id;I.items.forEach(function(it){if(!it.dup)it.act=n.id;});}else{I.items.forEach(function(it){if(it.gid===mode.assign)it.act=n.id;});}saveDraft();commit();}
+      if(mode==='ni'&&ui.ni){ui.ni.act=n.id;ui.ni.hh=n.id.indexOf('hh')===0;ui.sheet={type:'newitem'};commit();}
+      else if(mode&&mode.editId){var et=task(mode.editId);if(et){et.activityId=n.id;et.updated=iso();}ui.editId=mode.editId;ui.sheet={type:'edit'};commit();}
+      else if(mode&&mode.assign){var I=impState();if(mode.assign==='bulk'){I.bulk=n.id;I.items.forEach(function(it){if(!it.dup)it.act=n.id;});}else{I.items.forEach(function(it){if(it.gid===mode.assign)it.act=n.id;});}saveDraft();commit();}
       else if(mode==='pick'){ui.pick=n.id;commit();}
       else if(mode==='stay'){commit();}
       else{ui.view='activity';ui.activityId=n.id;ui.lastActivityId=n.id;commit();}
@@ -3071,134 +3435,20 @@ function sheetEl(){
       inner.push(h('p',{class:'note',style:'padding:0 0 8px',text:kind==='hh'?'Household: shared with '+HH.NAMES[1-hhMe()]+'. It becomes a new area in the household planning too, and its tasks are on the shared list.':'Personal: only on your own devices.'}));
     }
     inner.push(h('div',{class:'field'},[inp,h('div',{class:'btns'},[
-      h('button',{class:'btn',onclick:function(){ui.newName='';ui.newKind=null;closeSheet();}},['Cancel']),
+      h('button',{class:'btn',onclick:function(){var m=ui.afterCreate;ui.newName='';ui.newKind=null;if(m==='ni'&&ui.ni){ui.afterCreate=null;ui.sheet={type:'newitem'};render();}else if(m&&m.editId){ui.afterCreate=null;ui.editId=m.editId;ui.sheet={type:'edit'};render();}else closeSheet();}},['Cancel']),
       h('button',{class:'btn primary',onclick:save},[renaming?'Save':'Create'])])]));
   }else if(s.type==='edit'){
-    var t=task(ui.editId);if(!t)return null;
-    var ti=h('textarea',{rows:'1',class:'tt',id:'sheetin','aria-label':'Task text',autocomplete:'off',autocapitalize:'sentences',
-      oninput:function(e){grow(e.target);},
-      onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();saveEdit();}}});
-    ti.value=t.text;setTimeout(function(){grow(ti);},0);
-    var sel=h('select',{'aria-label':'Category'},[h('option',{value:'',text:'No category'}),
-      h('optgroup',{label:'Personal'},S.activities.filter(function(a){return a.id.indexOf('hh')!==0&&(!a.archived||a.id===t.activityId);}).map(function(a){return h('option',{value:a.id,text:a.name+(a.archived?' (archived)':'')});})),
-      hhNoOwner()?null:h('optgroup',{label:'Household (shared)'},hhAreaList().map(function(x){return h('option',{value:'hh:'+x[0],text:hhAreaName(x[0])});}))].filter(Boolean));
-    sel.value=t.activityId||'';
-    var shownCb=h('input',{type:'checkbox',checked:!t.nm,'aria-label':'Show in the Small and Master lists'});
-    shownCb.disabled=!sel.value;
-    sel.addEventListener('change',function(){shownCb.disabled=!sel.value;if(!sel.value)shownCb.checked=true;});
-    var hasN=!!(t.notes&&t.notes.trim());
-    var nt=h('textarea',{id:'sheetnotes','aria-label':isBig(t)?'Thinking':'Details',placeholder:isBig(t)?'Think it through here: what are the parts of this?':'A list of steps, a web address, a phone number, anything useful',autocapitalize:'sentences',style:'min-height:120px;resize:none;overflow:hidden',
-      oninput:function(e){grow(e.target);}});
-    nt.value=t.notes||'';
-    function applyFields(openParts){
-      var v=ti.value.trim();if(!v)return false;
-      if(nowBig!==wasBig)setSize(t,nowBig);
-      if(openParts===true)ui.partsOpen[t.id]=true;
-      t.text=v;t.activityId=(sel.value&&sel.value.indexOf('hh:')===0)?hhActFor(sel.value.slice(3)):(sel.value||null);t.updated=iso();
-      if(durRadio.value())t.dur=durRadio.value();else delete t.dur;
-      if(devRadio.value())t.dev=devRadio.value();else delete t.dev;
-      if(isChild(t)&&t.activityId!==task(t.parent).activityId)t.activityId=task(t.parent).activityId||null;
-      if(t.activityId&&!shownCb.checked)t.nm=true;else delete t.nm;
-      var nv=nt.value.trim();
-      if(nv)t.notes=nv;else delete t.notes;
-      if(!nv)delete ui.open[t.id];
-      return true;
-    }
-    function saveEdit(openParts){if(!applyFields(openParts))return false;ui.sheet=null;commit();return true;}
-    /* open another task (a subtask, or the task it belongs to) in this same sheet, keeping what has been typed */
-    /* dragging a subtask in this sheet: save what has been typed first, so the redraw loses nothing */
-    function reorderSubs(ids){applyFields();applyOrder(ids);}
-    function goEdit(id){if(!applyFields())return;ui.editId=id;ui.sheet={type:'edit'};commit();}
-    var wasBig=isBig(t),nowBig=wasBig;
-    var bSmall=h('button',{class:'btn',type:'button','aria-pressed':wasBig?'false':'true',onclick:function(){nowBig=false;bSmall.setAttribute('aria-pressed','true');bBig.setAttribute('aria-pressed','false');}},[house(false),'Small']);
-    var bBig=h('button',{class:'btn',type:'button','aria-pressed':wasBig?'true':'false',onclick:function(){nowBig=true;bBig.setAttribute('aria-pressed','true');bSmall.setAttribute('aria-pressed','false');}},[house(true),'Big']);
-    function radioGroup(name,label,opts,cur){
-      var cur2=cur||'',rows=[['','Not set']].concat(opts),box=h('div',{role:'radiogroup','aria-label':label,style:'display:flex;flex-direction:column'});
-      rows.forEach(function(o){
-        var r=h('input',{type:'radio',name:name,value:o[0],checked:o[0]===cur2});
-        box.appendChild(h('label',{style:'flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--text)'},[r,h('span',{text:o[1]})]));
-      });
-      return {el:h('div',{style:'flex:1;min-width:0'},[h('div',{style:'font-size:14px;color:var(--muted);padding:6px 0 2px',text:label}),box]),value:function(){var c=box.querySelector('input:checked');return c?c.value:'';}};
-    }
-    var durRadio=radioGroup('dur','How long it takes',DURS,t.dur),devRadio=radioGroup('dev','Needs at least',DEVS,t.dev);
-    var panelT=h('div',{style:'display:flex;gap:14px'},[durRadio.el,devRadio.el]);
-    var addP=(!isChild(t)&&!childrenOf(t).length&&!ui.partsOpen[t.id])?h('button',{class:'btn',type:'button',onclick:function(){if(!applyFields())return;ui.partsOpen[t.id]=true;commit();}},['Add subtasks']):null;
-    var linesBtn=isChild(t)?null:h('button',{class:'btn',type:'button',onclick:function(){
-      if(!saveEdit())return;ui.linesFor=t.id;ui.sheet={type:'lines'};render();}},['Turn lines into subtasks']);
-    var toOwn=isChild(t)?h('button',{class:'btn',type:'button',onclick:function(){delete t.parent;t.updated=iso();ui.sheet=null;commit();}},['Take out of “'+task(t.parent).text+'”']):null;
-    var wBtn=t.done?null:(!waitUntil(t)&&heldBy(t)
-      ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(heldBy(t));ui.sheet=null;render();}},['Held until '+niceDate(waitInfo(t))+' behind “'+heldBy(t).text+'”. Stop waiting'])
-      :waitUntil(t)
-      ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until '+niceDate(waitUntil(t))+'. Stop waiting'])
-      :blockerOf(t)
-      ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until “'+blockerOf(t).text+'” is finished. Stop waiting'])
-      :h('button',{class:'btn',type:'button',onclick:function(){if(!saveEdit())return;ui.waitFor=t.id;ui.sheet={type:'wait'};render();}},['Wait…']));
-    inner.push(h('h2',{text:'Edit task'}));
-    var subNow=childrenOf(t);
-    var allSubsDone=subNow.length>0&&subNow.every(function(c){return c.done;});
-    var doneBtn=isChild(t)?null:h('button',{class:'btn'+(!t.done&&allSubsDone?' primary':''),type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;toggle(t.id);}},
-      [t.done?'Finished. Untick the whole task':allSubsDone?'All subtasks done. Mark the whole task finished':'Mark the whole task finished']);
-    var par=isChild(t)?task(t.parent):null;
-    var partOf=par?h('button',{class:'btn',type:'button',onclick:function(){goEdit(par.id);}},['‹ Part of: '+par.text]):null;
-    var subBox=null;
-    if(!isChild(t)&&(subNow.length||ui.partsOpen[t.id])){
-      var addIn=h('input',{type:'text',id:'subadd','aria-label':'Add a subtask',placeholder:'Add a subtask',autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',
-        onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();doAdd();}}});
-      function doAdd(){
-        var v=addIn.value.trim();if(!v)return;if(!applyFields())return;
-        addSub(t.id,v);ui.partsOpen[t.id]=true;commit();
-        setTimeout(function(){var e=document.getElementById('subadd');if(e)e.focus();},0);
-      }
-      subBox=h('div',{style:'display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--border);border-radius:12px;padding:8px 12px'},
-        [h('div',{style:'font-size:14px;color:var(--muted);padding:2px 0 4px',text:subNow.length?'Subtasks ('+partsDone(t)+' of '+subNow.length+' done)':'Subtasks'})]
-        .concat([h('div',{class:'sublist'},subNow.map(function(c){
-          var cb=h('input',{type:'checkbox',checked:!!c.done,'aria-label':'Tick “'+c.text+'”',style:'flex:none;width:24px;height:24px',
-            onchange:function(){if(!applyFields()){cb.checked=!cb.checked;return;}toggle(c.id);}});
-          return h('div',{class:'subrow','data-id':c.id,style:'display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)'},[cb,
-            h('button',{type:'button','aria-label':'Open “'+c.text+'”',onclick:function(){goEdit(c.id);},
-              style:'flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;min-height:48px;background:none;border:0;padding:0;font:inherit;font-size:16px;color:'+(c.done?'var(--muted)':'var(--text)')+(c.done?';text-decoration:line-through':'')},
-              [h('span',{text:c.text,style:'flex:1;overflow-wrap:anywhere'}),h('span',{text:'›','aria-hidden':'true',style:'color:var(--muted);font-size:20px'})]),
-            h('button',{class:'handle',type:'button','data-handle':c.id,'aria-label':'Reorder: '+c.text+'. Drag, or use the up and down arrow keys.',style:'flex:none',
-              onpointerdown:function(e){startDrag(e,c.id,'.subrow',reorderSubs);},onkeydown:function(e){nudge(e,c.id,'.subrow',reorderSubs);}},
-              [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
-        }))]).concat([h('div',{style:'display:flex;gap:10px;align-items:center;padding-top:8px'},[addIn,
-          h('button',{class:'btn',type:'button',style:'flex:none',onclick:doAdd},['Add'])])]));
-    }
-    var panelD=h('div',{style:'display:flex;flex-direction:column;gap:10px'},[nt,linesBtn?h('div',{class:'btns'},[linesBtn]):null]);
-    var tagNow=tagText(t);
-    var bD=h('button',{class:'btn',type:'button','aria-pressed':'false',onclick:function(){showPanel(shown==='d'?'':'d');}},[(isBig(t)?'Thinking':'Details')+((t.notes&&t.notes.trim())?' •':'')]);
-    var bT=h('button',{class:'btn',type:'button','aria-pressed':'false',style:'height:auto;min-height:64px;padding-top:8px;padding-bottom:8px',onclick:function(){showPanel(shown==='t'?'':'t');}},[h('span',{style:'display:flex;flex-direction:column;align-items:center;gap:2px'},['Time and equipment',
-      h('small',{style:'font-weight:400;color:var(--muted)',text:tagNow||'not set'})])]);
-    var panel=h('div',{style:'border:1.5px solid var(--border);border-radius:12px;padding:12px',hidden:true},[panelD,panelT]);
-    var shown='';
-    function showPanel(w){
-      shown=w;
-      panel.hidden=!w;panelD.hidden=w!=='d';panelT.hidden=w!=='t';
-      bD.setAttribute('aria-pressed',w==='d'?'true':'false');bT.setAttribute('aria-pressed',w==='t'?'true':'false');
-      if(w==='d')setTimeout(function(){grow(nt);},0);
-    }
-    showPanel('');
-    var hhBtns=[];
-    if(isHH(t)&&!isChild(t)&&!t.done){
-      hhBtns.push(h('button',{class:'btn',type:'button','aria-pressed':t.top?'true':'false',onclick:function(){
-        if(!applyFields())return;
-        if(!t.top&&topCountMine(t.id)>=3){ui.topMsg='Three tasks are already top priority. Take one off first.';render();return;}
-        if(t.top)delete t.top;else t.top=true;t.updated=iso();ui.topMsg='';ui.sheet=null;commit();}},[t.top?'★ Top priority. Tap to remove':'Make this top priority']));
-      if(hhCanOther()){hhBtns.push(h('button',{class:'btn',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;hhGive(t.id,1-hhMe());}},['Give to '+HH.NAMES[1-hhMe()]]));
-        if(!hhLinked())hhBtns.push(h('p',{class:'note',style:'padding:0',text:HH_UNLINKED}));}
-    }
-    if(ui.topMsg)hhBtns.unshift(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
-    inner.push(h('div',{class:'field'},[partOf,h('label',null,['Category',sel]),ti,h('div',{class:'seg',role:'group','aria-label':'Size'},[bSmall,bBig]),subBox||addP,doneBtn].concat(hhBtns,[
-      h('div',{class:'seg',role:'group','aria-label':'Panels'},[bT,bD]),panel,
-      h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text)'},[shownCb,h('span',{text:'Show in the Small and Master lists'})]),toOwn,partSel(t,applyFields),wBtn,dueRow(t),
-      h('div',{class:'btns'},[
-        h('button',{class:'btn danger',onclick:function(){
-          [t.sid,t.gid].forEach(function(l){if(l)S.deleted.push({gid:l,text:t.text,at:iso()});});
-          S.gone.push({id:t.id,at:iso()});
-          S.tasks=S.tasks.filter(function(x){return x.id!==t.id;});delete ui.open[t.id];if(ui.lastTicked===t.id)ui.lastTicked=null;ui.sheet=null;commit();}},['Delete']),
-        h('button',{class:'btn',onclick:closeSheet},['Cancel']),
-        h('button',{class:'btn primary',onclick:function(){saveEdit();}},['Save'])])])));
+    return editSheet();
+  }else if(s.type==='newitem'){
+    return newItemSheet();
+  }else if(s.type==='whose'){
+    var meI=hhMe(),curI=otherActive()?1-meI:meI;
+    inner.push(h('h2',{text:'Whose lists'}));
+    [meI,1-meI].forEach(function(i){
+      inner.push(h('button',{class:'opt'+(i===curI?' sel':''),onclick:function(){ui.sheet=null;if(i===meI){try{LS.setItem('other','0');}catch(e){}render();}else setOther();}},[i===curI?svg(ICON.check,22):null,h('span',{class:'l',text:HH.NAMES[i]})]));
+    });
   }
+  if(s.type==='new'||s.type==='bulk'||s.type==='lines')return h('div',{class:'sheet full plain',role:'dialog','aria-modal':'true'},inner);
   return h('div',null,[h('div',{class:'scrim',onclick:closeSheet}),h('div',{class:'sheet',role:'dialog','aria-modal':'true'},inner)]);
 }
 
@@ -3261,17 +3511,29 @@ function hhNextCopy(t){
   return o;
 }
 function dueRow(t){
-  if(!isHH(t))return null;
-  var inp=h('input',{type:'date','aria-label':'Due date',value:t.due||'',style:'font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)',
-    onchange:function(e){var v=e.target.value;if(v)t.due=v;else delete t.due;t.updated=iso();quietSave();}});
-  var cb=h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();quietSave();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});}));
-  return h('div',{style:'display:flex;flex-direction:column;gap:6px;padding-top:4px'},[
-    h('div',{style:'font-size:14px;color:var(--muted)',text:'Due date (optional). A reminder comes to the phone a week before and the day before.'}),inp,
-    h('div',{style:'font-size:14px;color:var(--muted)',text:'How often (when it is ticked, the next one comes back by itself)'}),cb,
-    t.rep?h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();quietSave();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]):null,
-    t.due?h('div',{style:'font-size:14px;color:var(--muted)',text:'Comes into the list'}):null,
-    t.due?h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();quietSave();}},
-      [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o){return h('option',{value:String(o[0]),text:o[1],selected:(t.lead||0)===o[0]});})):null].filter(Boolean));
+  /* any task may have a date (owner, 4 Dec 2026), added from the set-up; with no date nothing about dates shows */
+  var wrap=h('div',{style:'display:flex;flex-direction:column;gap:6px;padding-top:4px'}),hh=isHH(t),lab='font-size:14px;color:var(--muted)';
+  var showDate=!!t.due;
+  function draw(){
+    var kids=[];
+    kids.push(h('div',{style:lab,text:'How often (when it is ticked, the next one comes back by itself)'}));
+    kids.push(h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();quietSave();draw();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});})));
+    if(t.rep&&hh&&hhCanOther())kids.push(h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();quietSave();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]));
+    if(!showDate){
+      kids.push(h('button',{class:'btn',type:'button',onclick:function(){showDate=true;draw();}},['Add a date']));
+    }else{
+      kids.push(h('div',{style:lab,text:hh?'Due date (optional). A reminder comes to the phone a week and the day before.':'Date (optional)'}));
+      kids.push(h('input',{type:'date','aria-label':'Due date',value:t.due||'',style:'font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)',
+        onchange:function(e){var v=e.target.value;if(v)t.due=v;else{delete t.due;delete t.lead;showDate=false;}t.updated=iso();quietSave();draw();}}));
+      if(t.due&&hh){
+        kids.push(h('div',{style:lab,text:'Comes into the list'}));
+        kids.push(h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();quietSave();}},
+          [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o){return h('option',{value:String(o[0]),text:o[1],selected:(t.lead||0)===o[0]});})));
+      }
+    }
+    wrap.replaceChildren.apply(wrap,kids);
+  }
+  draw();return wrap;
 }
 /* ---------- render ---------- */
 function ensureShape(){plans();migrateParts();}
@@ -3302,7 +3564,7 @@ function whoBar(){
 }
 function viewKids(){
   app.classList.toggle('wide',ui.view==='today');
-  return [appHeader(),whoBar(),scopeBar(),updateBanner(),phoneNote()].filter(Boolean).concat(viewBody());
+  return [appHeader(),whoBar(),scopeBar(),updateBanner(),phoneNote()].filter(Boolean).concat(viewBody().filter(Boolean));
 }
 function viewBody(){
   var v=ui.view;
@@ -3325,7 +3587,7 @@ function render(){
   if(ui.focusHandle){var fh=app.querySelector('[data-handle="'+ui.focusHandle+'"]');if(fh)fh.focus();ui.focusHandle=null;}
   if(ui.sheet&&ui.sheet.type==='bulk'&&!ui.sheet.msg){var bi=document.getElementById('bulkin');if(bi)bi.focus();}
   if(ui.sheet&&ui.sheet.type==='quick'){var qq=document.getElementById('quickin');if(qq)qq.focus();}
-  if(ui.sheet&&(ui.sheet.type==='new'||ui.sheet.type==='rename'||ui.sheet.type==='edit'||ui.sheet.type==='finish'||ui.sheet.type==='newsmall')){
+  if(ui.sheet&&(ui.sheet.type==='new'||ui.sheet.type==='rename'||ui.sheet.type==='newitem'||ui.sheet.type==='finish'||ui.sheet.type==='newsmall')){
     var si=document.getElementById('sheetin');if(si){si.focus();si.select();}
   }
 }
@@ -3720,9 +3982,10 @@ function hhGiveAll(actId,toIdx){
   hhPutDoc(d);if(n)hhNotify(toIdx,HH.NAMES[hhMe()]+' gave you '+n+' task'+(n===1?'':'s'),hhAreaName(area));if(hhPull())commit(true);else render();hhSync();return n;
 }
 /* a new task made for the other person, straight into the shared list under a chosen category */
-function hhGiveNew(text,size,actId){
-  var o=1-hhMe(),d=hhDoc();
-  d.tasks.push({id:uid(),text:text,size:size,area:hhAreaOf({activityId:actId}),tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
+function hhGiveNew(text,size,actId,subs){
+  var o=1-hhMe(),d=hhDoc(),id=uid(),area=hhAreaOf({activityId:actId});
+  d.tasks.push({id:id,text:text,size:size,area:area,tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
+  (subs||[]).forEach(function(x,i){d.tasks.push({id:uid(),text:x,parent:id,area:area,tag:'',to:o,by:hhMe(),done:false,n:Date.now()+i+1,updated:iso()});});
   hhPutDoc(d);hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',text);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text+(hhLinked()?'':'. '+HH_UNLINKED);hhSync();render();return true;
 }
 function hhCanOther(){return !hhNoOwner();}
