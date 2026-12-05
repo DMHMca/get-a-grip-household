@@ -1077,7 +1077,7 @@ function taskRow(t,showAct,opts){
     var label=ps.length?[h('b',{text:partsDone(t)+' of '+ps.length}),' subtasks done']:(big?['Add the first subtask']:['Subtasks']);
     kids.push(h('button',{class:'partsbar','aria-expanded':pOpen?'true':'false','aria-label':(pOpen?'Hide subtasks: ':'Show subtasks: ')+t.text,
       onclick:function(){
-        if(opts.master&&big&&!ps.length){ui.bigCards[t.id]=true;go('big');return;}
+        if(opts.master&&big&&!ps.length){ui.editId=t.id;ui.sheet={type:'edit'};render();return;}
         if(ui.partsOpen[t.id])delete ui.partsOpen[t.id];else ui.partsOpen[t.id]=true;render();}},
       [h('span',null,label),svg(pOpen?ICON.chevup:ICON.down,18)]));
     if(ps.length>1)kids.push(h('div',{class:'rowbar'},[h('i',{style:'width:'+Math.round(100*partsDone(t)/ps.length)+'%'})]));
@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.18';
+var APP_VERSION='N0.19';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2931,38 +2931,21 @@ function addBigTask(txt,actId){
   commit();return true;
 }
 function bigCard(t){
-  var ps=childrenOf(t),dn=partsDone(t),open=!!ui.bigCards[t.id],nx=ps.find(function(c){return !c.done;});
+  var ps=childrenOf(t),dn=partsDone(t),nx=ps.find(function(c){return !c.done;});
   var a=t.activityId?act(t.activityId):null;
   var info=ps.length?dn+' of '+ps.length+' subtasks done'+(nx?' · next: '+nx.text:' · all done'):'No subtasks yet';
-  /* tapping the title edits the task; tapping the activity, bar or progress line opens and closes the card */
-  var titleBtn=h('button',{class:'tt','aria-label':'Edit big task: '+t.text,style:'border:0;background:none;padding:0;text-align:left;width:100%;color:inherit;font-family:inherit;cursor:pointer',
-    onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[house(true),h('span',{text:t.text})]);
-  var tgl=h('button',{class:'tgl','aria-expanded':open?'true':'false','aria-label':(open?'Close ':'Open ')+'big task: '+t.text,style:'display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font-family:inherit;cursor:pointer',
-    onclick:function(){if(ui.bigCards[t.id])delete ui.bigCards[t.id];else ui.bigCards[t.id]=true;render();}},[
+  /* one behaviour: tapping anywhere on the card (except the grip) opens the same Edit task screen */
+  var main=h('button',{class:'tt','aria-label':'Edit big task: '+t.text,style:'display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font-family:inherit;cursor:pointer',
+    onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[
+    h('div',{class:'tt',style:'display:flex;gap:8px;align-items:flex-start'},[house(true),h('span',{text:t.text})]),
     a?h('small',{text:a.name}):null,topPill(t),
     waitLabel(t)?h('small',{style:'font-weight:600;color:var(--accent)',text:waitLabel(t)}):null,
     ps.length>1?h('div',{class:'pb'},[h('i',{style:'width:'+Math.round(100*dn/ps.length)+'%'})]):null,
-    h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px'},[h('small',{text:info}),svg(open?ICON.chevup:ICON.down,18)]),
-    (!open&&t.notes&&t.notes.trim())?h('div',{class:'prv',text:t.notes}):null].filter(Boolean));
-  var head=h('div',{class:'bhead'},[titleBtn,tgl]);
+    h('small',{text:info})].filter(Boolean));
   var grip=h('button',{class:'handle','data-handle':t.id,'aria-label':'Reorder big task: '+t.text+'. Drag, or use the up and down arrow keys. Automatic starts from the top one.',style:'align-self:flex-start;margin-top:6px',
     onpointerdown:function(e){startDrag(e,t.id,'.bcard');},onkeydown:function(e){nudge(e,t.id,'.bcard');}},
     [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)]);
-  var kids=[h('div',{style:'display:flex;align-items:flex-start'},[head,grip])];
-  if(open){
-    var ta=h('textarea',{class:'thinking',id:'think-'+t.id,'aria-label':'Thinking about: '+t.text,placeholder:'Think it through here: what are the parts of this?',autocapitalize:'sentences',
-      oninput:function(e){var v=e.target.value;if(v.trim())t.notes=v;else delete t.notes;t.updated=iso();grow(e.target);quietSave();}});
-    ta.value=t.notes||'';setTimeout(function(){grow(ta);},0);
-    var body=h('div',{class:'bbody'},[h('label',{for:'think-'+t.id,text:'Thinking'}),ta]);
-    body.appendChild(h('div',{style:'padding:8px 14px 0'},[h('button',{class:'btn',style:'height:40px;font-size:15px',onclick:function(){clearTimeout(thinkTimer);quietSaveNow();ui.linesFor=t.id;ui.sheet={type:'lines'};render();}},['Turn lines into subtasks'])]));
-    body.appendChild(h('label',{style:'padding-top:12px',text:'Subtasks'}));
-    body.appendChild(subArea(t));
-    body.appendChild(h('div',{class:'two',style:'padding:10px 14px 0'},[
-      h('button',{class:'btn',style:'height:44px;font-size:15px',onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},['Edit']),
-      h('button',{class:'btn',style:'height:44px;font-size:15px',onclick:function(){toggle(t.id);}},[t.done?'Untick the whole task':'Tick the whole task'])]));
-    kids.push(body);
-  }
-  return h('div',{class:'bcard','data-id':t.id},kids);
+  return h('div',{class:'bcard','data-id':t.id},[h('div',{style:'display:flex;align-items:flex-start'},[h('div',{class:'bhead',style:'flex:1;min-width:0'},[main]),grip])]);
 }
 function viewBig(){
   var bigs=topFirst(S.tasks.filter(function(t){return isBig(t)&&!t.done&&!isChild(t)&&inScope(t);}),function(t){return t;});
@@ -3304,6 +3287,7 @@ function editSheet(){
           [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);
     }))]);
     secSubs=makeSec('subs','Subtasks',subNow.length?partsDone(t)+' of '+subNow.length+' done':'none yet',subBody);
+    if(subNow.length){var sb2=secSubs.el.querySelector('.ab'),m2=secSubs.el.querySelector('.ahm'),c2=secSubs.el.querySelector('.chev');if(sb2){sb2.hidden=false;m2.setAttribute('aria-expanded','true');if(c2)c2.replaceChildren(svg(ICON.chevup,22));}}
     if(ui.openSec&&ui.openSec.subs){var sb0=secSubs.el.querySelector('.ab'),m0=secSubs.el.querySelector('.ahm');if(sb0){sb0.hidden=false;m0.setAttribute('aria-expanded','true');}}
   }
   /* Wait */
@@ -3342,7 +3326,7 @@ function editSheet(){
   var catTail=child?'':' · '+stripEmoji(catName).toUpperCase();
   var band=bandEl((child?'SUBTASK':wasBig?'BIG TASK':'SMALL TASK')+catTail,(child?(par&&isBig(par)):wasBig)?'big':'small',ti);
   var partOf=par?h('button',{class:'partof',type:'button',onclick:function(){goEdit(par.id);}},[svg('<path d="M15 5l-7 7 7 7"/>',16),'Part of: '+par.text]):null;
-  var body=[partOf,band,ww,secList&&secList.el,secSubs&&secSubs.el,secWait&&secWait.el,secDet.el,secTime.el,secSet.el].filter(Boolean);
+  var body=[partOf,band,ww,secSubs&&secSubs.el,secList&&secList.el,secWait&&secWait.el,secDet.el,secTime.el,secSet.el].filter(Boolean);
   var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;toggle(t.id);}},
     [child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':allSubsDone?'All subtasks done. Mark the whole task finished':'Mark the whole task finished')]);
   var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){
@@ -3540,7 +3524,7 @@ function sheetEl(){
           if(rest)lt.notes=rest;else delete lt.notes;
           lt.updated=iso();
         }
-        if(n){ui.partsOpen[lt.id]=true;ui.bigCards[lt.id]=true;}
+        if(n){ui.partsOpen[lt.id]=true;}
         ui.sheet=null;if(n)commit();else render();}},['Make subtasks'])]));
     inner.push(box2);
   }else if(s.type==='wait'){

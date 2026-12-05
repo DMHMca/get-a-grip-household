@@ -49,3 +49,4 @@ new-task-screen:
 typing-survives-redraw:
 today-new-small:
 wait-inline:
+big-card-edit:
