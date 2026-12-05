@@ -356,7 +356,7 @@ var JOINMSG='';
   if(hc.length===12&&(!L.code||L.code===hc||confirm('This device is already linked to a household. Switch it to the one in this link?'))){L.code=hc;JOINMSG='Linked to your household. Your list will appear in a moment.';}
   if(pc.length===16&&(!L.pcode||L.pcode===pc||confirm('Personal sync is already on for this device. Switch it to the code in this link?'))){L.pcode=pc;L.pjoin=true;JOINMSG='Personal sync joined. Open Getting a grip to bring your tasks across.';}
   /* ?solo=1: a one-time link that sets this device up for ONE person with the household side put away (owner's own use) */
-  if(q.get('solo')==='1'){L.hhOff=true;L.whoSet=true;L.me=0;L.kind=Math.min(screen.width,innerWidth)<700?'phone':'computer';L.side='grip';JOINMSG='Set up for one person. The household side is put away: you can turn it on again in the three-dot menu.';}
+  if(q.get('solo')==='1'){L.hhOff=true;L.wallOff=true;L.whoSet=true;L.me=0;L.kind=Math.min(screen.width,innerWidth)<700?'phone':'computer';L.side='grip';JOINMSG='Set up for one person. The household side is put away: you can turn it on again in the three-dot menu.';}
   if(hc||pc||q.get('solo')==='1'){localStorage.setItem(LKEY,JSON.stringify(L));history.replaceState(null,'',location.pathname+location.hash);}
  }catch(e){}
 })();
@@ -384,9 +384,10 @@ function opensOnMyDay(){return L.kind==='phone'&&L.whoSet!==false;}
 function guessKind(){try{return (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700)?'phone':'computer';}catch(e){return 'computer';}}
 /* a computer that was last on Getting a grip opens there again (Household view always opens on planning) */
 function opensOnGrip(){return L.kind==='computer'&&L.side==='grip'}
-/* Shared household Off: the wall planner (Brainstorm, Regular payments) is put away; only Settings (./?plan=1#settings) stays reachable here */
+/* Wall planner switch (L.wallOff, its own setting; an older device with Shared household Off keeps it away):  the wall planner (Brainstorm, Regular payments) is put away; only Settings (./?plan=1#settings) stays reachable here */
 var PLANQ=/[?&]plan=1\b/.test(location.search);
-var REDIR=(L.hhOff===true&&!PLANQ)||(!location.hash&&!HOMEQ&&!SIDEQ&&(opensOnMyDay()||opensOnGrip()));
+if(L.wallOff===undefined&&L.hhOff===true)L.wallOff=true;
+var REDIR=(L.wallOff===true&&!PLANQ)||(!location.hash&&!HOMEQ&&!SIDEQ&&(opensOnMyDay()||opensOnGrip()));
 if(REDIR){
   document.documentElement.style.visibility='hidden';
   location.replace('tasks.html');
@@ -652,7 +653,8 @@ function generalTab(){
  var th=getTheme();
  var h='<div class="note2"><b>Version</b><br>This is version <b>'+APP_VERSION+'</b>.<div class="srow"><button data-act="mcheck">Check for a new version</button></div>'+(ui.updMsg?'<div class="gnote">'+esc(ui.updMsg)+'</div>':'')+'</div>';
  h+='<div class="note2"><b>Appearance</b> (here and in Getting a grip)<div class="gseg" style="margin-top:6px">'+[['auto','Follow my phone'],['light','Always light'],['dark','Always dark']].map(function(o){return '<button class="'+(th===o[0]?'on':'')+'" data-act="mtheme" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
- h+='<div class="note2"><b>Shared household</b><br>On: Lauren and Josh plan and share jobs together. Off: only your own tasks show, and the household parts are put away (nothing is deleted). Brainstorm and Regular payments stay.<div class="gseg" style="margin-top:6px" role="group" aria-label="Shared household">'+[['on','On'],['off','Off']].map(function(o){return '<button class="'+((o[0]==='off')===(L.hhOff===true)?'on':'')+'" data-act="hhswitch" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+ h+='<div class="note2"><b>Shared household</b><br>On: Lauren and Josh plan and share jobs together. Off: only your own tasks show, and the household parts are put away (nothing is deleted). <div class="gseg" style="margin-top:6px" role="group" aria-label="Shared household">'+[['on','On'],['off','Off']].map(function(o){return '<button class="'+((o[0]==='off')===(L.hhOff===true)?'on':'')+'" data-act="hhswitch" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+ h+='<div class="note2"><b>Wall planner</b><br>The Brainstorm wall and Regular payments. Off puts them away (nothing is deleted), whether or not the shared household is on.<div class="gseg" style="margin-top:6px" role="group" aria-label="Wall planner">'+[['on','On'],['off','Off']].map(function(o){return '<button class="'+((o[0]==='off')===(L.wallOff===true)?'on':'')+'" data-act="wallswitch" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
  h+='<div class="note2"><b>Backup</b><br>A copy of the shared household list as a file. Personal tasks are not in it: they have their own backup in the ⋮ menu on the Getting a grip side.<div class="srow"><button data-act="mbackup">Download a backup</button></div></div>';
  h+='<div class="note2"><b>Start again</b><br>Removes every note and every job on the wall and on Share out, for both of you. It cannot be undone, so you are asked to confirm.<div class="srow"><button data-act="clearall">Clear the whole wall…</button></div></div>';
  h+='<div class="note2"><b>About</b><br>Get a Grip Household is a shared to-do app for two. <a href="https://github.com/DMHMca/get-a-grip-household" target="_blank" rel="noopener">The code is public on GitHub</a>.</div>';
@@ -964,7 +966,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
-var APP_VERSION='N0.22';
+var APP_VERSION='N0.24';
 function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();
@@ -1080,6 +1082,7 @@ document.addEventListener('click',function(e){
  else if(act==='mcheck'){if(!swReg){location.reload();return;}ui.updMsg='Checking…';draw(true);var fin=function(){setTimeout(function(){ui.updMsg=ui.updateReady?'A new version is ready: tap Update now at the top.':'You have the newest version ('+APP_VERSION+').';draw(true);},2500);};try{swReg.update().then(fin,fin);}catch(x){fin();}return;}
  else if(act==='mbackup'){var blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),an=document.createElement('a');an.href=u;an.download='household-backup-'+today()+'.json';document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove();},500);return;}
  else if(act==='kindset'){L.kind=b.getAttribute('data-v');}
+ else if(act==='wallswitch'){L.wallOff=b.getAttribute('data-v')==='off';if(L.wallOff)location.replace('tasks.html');}
  else if(act==='hhswitch'){L.hhOff=b.getAttribute('data-v')==='off';if(L.hhOff&&L.tab==='alloc'){L.tab='brain';}}
  else if(act==='kindhdr'){L.kind=b.getAttribute('data-v');}
  else if(act==='joincopy'){var jl=joinLink(b.getAttribute('data-k'));try{navigator.clipboard.writeText(jl).then(function(){ui.status='Link copied.';status();});}catch(e){prompt('Copy this link:',jl);}return;}
