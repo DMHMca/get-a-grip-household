@@ -104,8 +104,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .wwsel span{font-size:12px;color:var(--muted);flex:none}
 .wwsel select{flex:1;min-width:0;border:0;background:transparent;height:44px;font:inherit;color:var(--text)}
 .ac{border-top:1px solid var(--line)}
-.ah{display:flex;align-items:center;gap:2px;min-height:52px;padding:0 6px 0 16px}
-.ahm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:700;color:var(--accent)}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 16px 12px}
+.qgrid .wwsel{margin-top:0;min-width:0}
+.qgrid .wide{grid-column:1/-1}
+.wwsel input[type=date]{flex:1;min-width:0;border:0;background:transparent;height:44px;font:inherit;color:var(--text);padding:0}
+.ah{display:flex;align-items:center;gap:2px;min-height:46px;padding:0 6px 0 16px}
+.ahm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:46px;border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:700;color:var(--accent)}
 .ahm .s{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);text-align:right;overflow-wrap:anywhere}
 .ahm.static{color:var(--accent)}
 .pinb{flex:none;width:36px;height:36px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:0}
@@ -194,6 +198,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tags{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px}
 .tags .btn{height:44px;font-size:15px;padding:0 12px}
 .tags .btn[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);font-weight:700}
+@media (min-width:700px){
+  .startcard{max-width:560px;margin-left:auto;margin-right:auto}
+  .startcard .pair{justify-content:center;column-gap:48px}
+  .startcard .note,.startcard>p{text-align:center}
+  .startcard .tags{justify-content:center}
+  .startcard .three{max-width:480px;margin-left:auto;margin-right:auto}
+  .qgrid{max-width:560px;margin-left:auto;margin-right:auto}
+}
 @media (min-width:900px){
   #app.wide{max-width:960px}
   .daygrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
@@ -1486,7 +1498,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.20';
+var APP_VERSION='N0.21';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3309,8 +3321,6 @@ function editSheet(){
   var bBig=h('button',{class:'sb',type:'button','aria-pressed':wasBig?'true':'false',onclick:function(){nowBig=true;bBig.setAttribute('aria-pressed','true');bSmall.setAttribute('aria-pressed','false');}},[house(true),'Big']);
   var setKids=[];
   if(!child)setKids.push(h('div',{class:'seg segj',role:'group','aria-label':'Size'},[bSmall,bBig]));
-  if(child)setKids.push(h('button',{class:'btn',type:'button',onclick:function(){delete t.parent;t.updated=iso();ui.sheet=null;commit();}},['Take out of “'+par.text+'”']));
-  if(!child)setKids.push(partSel(t,applyFields));
   if(isHH(t)&&!child&&!t.done){
     if(ui.topMsg)setKids.push(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
     setKids.push(h('button',{class:'btn',type:'button','aria-pressed':t.top?'true':'false',onclick:function(){
@@ -3318,15 +3328,14 @@ function editSheet(){
       if(!t.top&&topCountMine(t.id)>=3){ui.topMsg='Three tasks are already top priority. Take one off first.';render();return;}
       if(t.top)delete t.top;else t.top=true;t.updated=iso();ui.topMsg='';ui.sheet=null;commit();}},[t.top?'★ Top priority. Tap to remove':'Make this top priority']));
   }
-  setKids.push(dueRow(t));
   if(!child)setKids.push(h('label',{style:'flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--text);display:flex'},[shownCb,h('span',{text:'Show in the Small and Master lists'})]));
-  else setKids.push(h('label',{style:'display:none'},[shownCb]));
   var catName=(t.activityId&&act(t.activityId))?act(t.activityId).name:'No category';
-  var secSet=makeSec('setup','Set up',child?'From its task: '+stripEmoji(catName)+' · '+(isHH(t)?'Household':'Personal'):(wasBig?'Big':'Small'),h('div',{class:'pbody',style:'display:flex;flex-direction:column;gap:10px'},setKids.filter(Boolean)));
+  var secSet=child?null:makeSec('setup','Set up',wasBig?'Big':'Small',h('div',{class:'pbody',style:'display:flex;flex-direction:column;gap:10px'},setKids.filter(Boolean)));
+  var quick=h('div',{class:'qgrid'},[partSel(t,applyFields),dueRow(t)].filter(Boolean));
   var catTail=child?'':' · '+stripEmoji(catName).toUpperCase();
   var band=bandEl((child?'SUBTASK':wasBig?'BIG TASK':'SMALL TASK')+catTail,(child?(par&&isBig(par)):wasBig)?'big':'small',ti);
   var partOf=par?h('button',{class:'partof',type:'button',onclick:function(){goEdit(par.id);}},[svg('<path d="M15 5l-7 7 7 7"/>',16),'Part of: '+par.text]):null;
-  var body=[partOf,band,ww,secSubs&&secSubs.el,secList&&secList.el,secWait&&secWait.el,secDet.el,secTime.el,secSet.el].filter(Boolean);
+  var body=[partOf,band,ww,quick,secSubs&&secSubs.el,secList&&secList.el,secWait&&secWait.el,secDet.el,secTime.el,secSet&&secSet.el].filter(Boolean);
   var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!applyFields())return;ui.sheet=null;toggle(t.id);}},
     [child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':allSubsDone?'All subtasks done. Mark the whole task finished':'Mark the whole task finished')]);
   var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){
@@ -3756,8 +3765,7 @@ function partSel(t,before){
   if(isBig(t)&&!isChild(t))return null;
   var side=isHH(t),kidsNow=isChild(t)?[]:childrenOf(t),cur=isChild(t)?task(t.parent):null;
   var bigs=S.tasks.filter(function(x){return isBig(x)&&!x.done&&!isChild(x)&&x.id!==t.id&&isHH(x)===side;});
-  var lab='font-size:14px;color:var(--muted);padding-top:4px';
-  var note=h('div',{style:'font-size:13px;color:var(--muted)',text:side?'Only household big tasks are offered here.':'Only your personal big tasks are offered here.'});
+  var hint=side?'Only household big tasks are offered here.':'Only your personal big tasks are offered here.';
   if(kidsNow.length){
     if(!bigs.length)return null;
     var ms=h('select',{class:'sel','aria-label':'Move its subtasks into a big task'},[h('option',{value:'',text:'Choose a big task…'})].concat(bigs.map(function(x){return h('option',{value:x.id,text:x.text});})));
@@ -3771,7 +3779,7 @@ function partSel(t,before){
       S.gone.push({id:t.id,at:iso()});S.tasks=S.tasks.filter(function(x){return x.id!==t.id;});
       ui.sheet=null;commit();
     });
-    return h('div',{style:'display:flex;flex-direction:column;gap:6px'},[h('div',{style:lab,text:'Move its subtasks into a big task'}),ms,note]);
+    return h('label',{class:'wwsel wide',title:hint},[h('span',{text:'Move its subtasks into'}),ms]);
   }
   var opts=[h('option',{value:'',text:'None: a task on its own',selected:!cur})];
   if(cur&&bigs.indexOf(cur)<0)opts.push(h('option',{value:cur.id,text:cur.text,selected:true}));
@@ -3784,7 +3792,7 @@ function partSel(t,before){
     else{var big=task(ps.value);if(!big)return;attachTo(t,big);}
     ui.sheet=null;commit();
   });
-  return h('div',{style:'display:flex;flex-direction:column;gap:6px'},[h('div',{style:lab,text:'Part of a big task'}),ps,note]);
+  return h('label',{class:'wwsel',title:hint},[h('span',{text:'Part of'}),ps]);
 }
 var HH_REPS=[['','Does not repeat'],['day','Every day'],['3d','Every few days'],['week','Every week'],['2w','Every 2 weeks'],['month','Every month'],['3m','Every 3 months'],['6m','Every 6 months'],['year','Every year'],['2y','Every 2 years']];
 function hhNextDue(due,r){
@@ -3806,26 +3814,17 @@ function hhNextCopy(t){
   return o;
 }
 function dueRow(t){
-  /* any task may have a date (owner, 4 Dec 2026), added from the set-up; with no date nothing about dates shows */
-  var wrap=h('div',{style:'display:flex;flex-direction:column;gap:6px;padding-top:4px'}),hh=isHH(t),lab='font-size:14px;color:var(--muted)';
-  var showDate=!!t.due;
+  /* How often, Date (and, for household tasks, when it comes into the list and whose turn): small boxes that sit two to a line in the Edit screen's quick block */
+  var wrap=h('div',{style:'display:contents'}),hh=isHH(t);
+  function box(label,sel,wide,title){return h('label',{class:'wwsel'+(wide?' wide':''),title:title||''},[h('span',{text:label}),sel]);}
   function draw(){
     var kids=[];
-    kids.push(h('div',{style:lab,text:'How often (when it is ticked, the next one comes back by itself)'}));
-    kids.push(h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();quietSave();draw();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});})));
-    if(t.rep&&hh&&hhCanOther())kids.push(h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();quietSave();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]));
-    if(!showDate){
-      kids.push(h('button',{class:'btn',type:'button',onclick:function(){showDate=true;draw();}},['Add a date']));
-    }else{
-      kids.push(h('div',{style:lab,text:hh?'Due date (optional). A reminder comes to the phone a week and the day before.':'Date (optional)'}));
-      kids.push(h('input',{type:'date','aria-label':'Due date',value:t.due||'',style:'font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)',
-        onchange:function(e){var v=e.target.value;if(v)t.due=v;else{delete t.due;delete t.lead;showDate=false;}t.updated=iso();quietSave();draw();}}));
-      if(t.due&&hh){
-        kids.push(h('div',{style:lab,text:'Comes into the list'}));
-        kids.push(h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();quietSave();}},
-          [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o){return h('option',{value:String(o[0]),text:o[1],selected:(t.lead||0)===o[0]});})));
-      }
-    }
+    kids.push(box('How often',h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();quietSave();draw();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});})),false,'When it is ticked, the next one comes back by itself'));
+    kids.push(box('Date',h('input',{type:'date','aria-label':'Due date',value:t.due||'',
+      onchange:function(e){var v=e.target.value;if(v)t.due=v;else{delete t.due;delete t.lead;}t.updated=iso();quietSave();draw();}}),false,hh?'Optional. A reminder comes to the phone a week and the day before.':'Optional'));
+    if(t.due&&hh)kids.push(box('Comes into the list',h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();quietSave();}},
+      [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o){return h('option',{value:String(o[0]),text:o[1],selected:(t.lead||0)===o[0]});})),true));
+    if(t.rep&&hh&&hhCanOther())kids.push(box('Whose turn next',h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();quietSave();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]),true));
     wrap.replaceChildren.apply(wrap,kids);
   }
   draw();return wrap;
