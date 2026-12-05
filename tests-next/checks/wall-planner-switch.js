@@ -16,4 +16,8 @@ console.log('settings still reachable:',/index\.html/.test(p.url()));
 await p.evaluate(()=>{const k='gagn.household.local.v2';const l=JSON.parse(localStorage.getItem(k));l.wallOff=false;localStorage.setItem(k,JSON.stringify(l));});
 await p.goto(B+'index.html?home=1');await p.waitForTimeout(800);
 console.log('wall planner back when On:',/index\.html/.test(p.url()));
+const c2=await b.newContext({viewport:{width:1280,height:800}});const q=await c2.newPage();await c2.route('**/household-store.*/**',r=>r.abort());
+await q.goto(B+'tasks.html');await q.waitForTimeout(600);await q.evaluate(()=>{sessionStorage.setItem('nowall','1');const k='gagn.household.local.v2';const l=JSON.parse(localStorage.getItem(k)||'{}');delete l.wallOff;l.kind='computer';l.whoSet=true;l.me=0;localStorage.setItem(k,JSON.stringify(l));});
+await q.goto(B+'index.html?home=1');await q.waitForTimeout(800);
+console.log('a device that never chose has the wall planner Off:',/tasks\.html/.test(q.url()));
 console.log('errors',JSON.stringify(errs));await b.close();})();

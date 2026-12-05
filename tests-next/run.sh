@@ -19,7 +19,7 @@ sleep 1
 pass=0; fail=0
 run() { # name, data
   local name="$1" data="$2" log="$WORK/$1.log"
-  (cd "$WORK/out" && timeout 150 node "$HERE/checks/$name.js" ${data:+"$WORK/data/$data.md"} >"$log" 2>&1); local code=$?
+  (cd "$WORK/out" && timeout 150 node --require "$HERE/lib/wall-on.js" "$HERE/checks/$name.js" ${data:+"$WORK/data/$data.md"} >"$log" 2>&1); local code=$?
   if [ $code -eq 0 ] && grep -q "^errors \[\]" "$log" || { [ "$name" = "worker-logic" ] && [ $code -eq 0 ]; }; then echo "PASS  $name"; pass=$((pass+1)); else echo "FAIL  $name (exit $code)"; fail=$((fail+1)); VERBOSE=1; fi
   if [ $VERBOSE -eq 1 ]; then sed 's/^/        /' "$log" | grep -v "^        \s*at " | head -40; fi
 }
