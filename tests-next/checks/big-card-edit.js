@@ -18,4 +18,9 @@ for(const [where,loc] of [['the title','.bcard .tt span'],['the progress line','
 console.log('no inline Thinking box left on the list:',await p.locator('textarea.thinking').count()===0);
 await p.locator('.bcard .tt span').first().tap();await p.waitForTimeout(400);
 console.log('no attach-existing drop-down in Subtasks (owner: confusing):',await p.locator('select[aria-label^="Attach an existing task"]').count()===0);
+await p.getByRole('button',{name:'Cancel',exact:true}).tap().catch(()=>{});await p.waitForTimeout(300);
+await p.getByRole('button',{name:'Open “List the first”'}).first().tap().catch(()=>{});
+await p.locator('.bcard .tt span').first().tap();await p.waitForTimeout(400);
+await p.getByRole('button',{name:/Open “List the first”/}).tap();await p.waitForTimeout(500);
+console.log('a finished subtask still shows Wait:',(await p.locator('.ahm').allInnerTexts()).map(x=>x.replace(/\s+/g,' ')).join(' / '));
 console.log('errors',JSON.stringify(errs));await b.close();})();

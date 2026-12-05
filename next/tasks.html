@@ -1486,7 +1486,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.19';
+var APP_VERSION='N0.20';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3299,7 +3299,7 @@ function editSheet(){
     ?h('button',{class:'btn',type:'button',onclick:function(){stopWaiting(t);ui.sheet=null;render();}},['Waiting until “'+blockerOf(t).text+'” is finished. Stop waiting'])
     :h('button',{class:'btn',type:'button',onclick:function(){if(!saveEdit())return;ui.waitFor=t.id;ui.sheet={type:'wait'};render();}},['Wait…']));
   var wsum=waitLabel(t)||'Not waiting';
-  var secWait=t.done?null:makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[(!waitUntil(t)&&heldBy(t))?wBtn:waitControls(t,applyFields)]));
+  var secWait=t.done?makeSec('wait','Wait','Finished',h('div',{class:'pbody'},[h('p',{class:'note',style:'padding:0',text:'This task is finished. Untick it if you want to use Wait.'})])):makeSec('wait','Wait',wsum,h('div',{class:'pbody'},[(!waitUntil(t)&&heldBy(t))?wBtn:waitControls(t,applyFields)]));
   /* Details: always open */
   var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]));
   /* Time and equipment */
