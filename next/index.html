@@ -384,7 +384,9 @@ function opensOnMyDay(){return L.kind==='phone'&&L.whoSet!==false;}
 function guessKind(){try{return (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700)?'phone':'computer';}catch(e){return 'computer';}}
 /* a computer that was last on Getting a grip opens there again (Household view always opens on planning) */
 function opensOnGrip(){return L.kind==='computer'&&L.side==='grip'}
-var REDIR=!location.hash&&!HOMEQ&&!SIDEQ&&(opensOnMyDay()||opensOnGrip());
+/* Shared household Off: the wall planner (Brainstorm, Regular payments) is put away; only Settings (./?plan=1#settings) stays reachable here */
+var PLANQ=/[?&]plan=1\b/.test(location.search);
+var REDIR=(L.hhOff===true&&!PLANQ)||(!location.hash&&!HOMEQ&&!SIDEQ&&(opensOnMyDay()||opensOnGrip()));
 if(REDIR){
   document.documentElement.style.visibility='hidden';
   location.replace('tasks.html');
@@ -962,7 +964,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
-var APP_VERSION='N0.21';
+var APP_VERSION='N0.22';
 function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();
