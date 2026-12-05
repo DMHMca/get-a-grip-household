@@ -884,7 +884,7 @@ function autoParent(t){
 function toggle(id){
   var t=task(id);if(!t)return;
   if(t.done){t.done=null;if(ui.lastTicked===id)ui.lastTicked=null;}
-  else{t.done=iso();ui.lastTicked=id;}
+  else{t.done=iso();ui.lastTicked=id;clearTimeout(ui.tickTimer);ui.tickTimer=setTimeout(function(){if(ui.lastTicked===id){ui.lastTicked=null;if(!ui.sheet)render();}},8000);}
   delete t.ad;
   t.updated=iso();
   autoParent(t);
@@ -1149,7 +1149,8 @@ function listPage(kind){
   if(lt&&lt.done&&!lt.nm){
     kids.push(h('div',{class:'strip'},[
       h('div',null,[h('small',{text:'Just ticked'}),h('span',{text:lt.text})]),
-      h('button',{class:'btn ghost',style:'min-width:88px',onclick:function(){restore(lt.id);}},['Restore'])]));
+      h('button',{class:'btn ghost',style:'min-width:88px',onclick:function(){restore(lt.id);}},['Restore']),
+      h('button',{class:'xbtn',type:'button','aria-label':'Dismiss',style:'flex:none',onclick:function(){ui.lastTicked=null;render();}},[svg('<path d="M6 6l12 12M18 6L6 18"/>',22)])]));
   }
   var sb=syncBanner();if(sb)kids.push(sb);
   kids.push(navBar(kind));
@@ -1504,7 +1505,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.24';
+var APP_VERSION='N0.26';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4051,7 +4052,7 @@ function hhEnsureAct(){
 /* a device with no named owner yet (whoSet false) takes and sends no household jobs: they go to the person whose device it is (owner, 25 Nov 2026, H1.34) */
 function hhOff(){return hhLoc().hhOff===true;}
 /* the wall planner (Brainstorm, Regular payments) has its own switch; an older device with Shared household Off keeps it away */
-function wallOff(){var l=hhLoc();return l.wallOff===true||(l.wallOff===undefined&&l.hhOff===true);}
+function wallOff(){var l=hhLoc();return l.wallOff!==false;}
 function hhNoOwner(){return hhOff()||hhLoc().whoSet===false;}
 function hhPull(){
   if(hhNoOwner())return false;
