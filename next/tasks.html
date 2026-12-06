@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>PREVIEW · Get a Grip Household</title>
+<title>Get a grip</title>
 <meta name="description" content="Get a Grip Household: a shared to-do list for two.">
 <meta name="theme-color" content="#F3F4F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191A" media="(prefers-color-scheme: dark)">
@@ -1512,7 +1512,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.31';
+var APP_VERSION='N0.33';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3157,7 +3157,7 @@ function whoWhere(st,opts){
       sel.appendChild(h('option',{value:'',text:'No category'}));
       S.activities.filter(function(a){return a.id.indexOf('hh')!==0&&(!a.archived||a.id===st.act);}).forEach(function(a){sel.appendChild(h('option',{value:a.id,text:a.name+(a.archived?' (archived)':'')}));});
     }
-    sel.appendChild(h('option',{value:'__new',text:'New category…'}));
+    if(!opts.noNew)sel.appendChild(h('option',{value:'__new',text:'New category…'}));
     sel.value=st.act||'';
   }
   function sync(){
@@ -4410,6 +4410,8 @@ function oEditSheet(){
   ti.value=t.text;setTimeout(function(){grow(ti);},0);
   var nt=h('textarea',{id:'sheetnotes','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',autocapitalize:'sentences',style:'min-height:96px;resize:none;overflow:hidden',oninput:function(e){grow(e.target);}});
   nt.value=t.notes||'';setTimeout(function(){grow(nt);},0);
+  var st={hh:true,who:t.to,act:'hh:'+(t.area||'wild')};
+  var ww=child?null:whoWhere(st,{noNew:true});
   function fresh(){return hhDoc();}
   var durR=oRadioGroup('odur','How long it takes',DURS,t.dur),devR=oRadioGroup('odev','Needs at least',DEVS,t.dev);
   function apply(){
@@ -4418,9 +4420,24 @@ function oEditSheet(){
     x.text=v;var n=nt.value.trim();if(n)x.notes=n;else delete x.notes;
     if(durR.value())x.dur=durR.value();else delete x.dur;if(devR.value())x.dev=devR.value();else delete x.dev;
     if(!child&&nowBig!==big){x.size=nowBig?'big':'small';}
+    if(!child&&st.hh&&String(st.act||'').indexOf('hh:')===0&&st.act.slice(3)!==x.area){var na=st.act.slice(3);x.area=na;dd.tasks.forEach(function(k){if(k.parent===x.id)k.area=na;});}
     x.updated=iso();hhPutDoc(dd);return true;
   }
-  function save(){if(!apply())return;ui.sheet=null;hhSync();render();}
+  function save(){
+    if(!apply())return;
+    if(!child&&!st.hh){
+      /* Personal: the task leaves the shared list and becomes one of your own private tasks */
+      if(!confirm('Make “'+ti.value.trim()+'” a personal task? '+HH.NAMES[t.to]+' will no longer see it.'))return;
+      var dd=fresh(),x=dd.tasks.filter(function(y){return y.id===t.id;})[0],kids=dd.tasks.filter(function(y){return y.parent===t.id;}),nid=uid(),now=iso();
+      var nt0={id:nid,text:x.text,activityId:st.act||null,created:now,done:x.done?now:null,updated:now};if(x.size==='big')nt0.size='big';if(x.notes)nt0.notes=x.notes;if(x.dur)nt0.dur=x.dur;if(x.dev)nt0.dev=x.dev;
+      S.tasks.push(nt0);kids.forEach(function(k){var n2={id:uid(),text:k.text,parent:nid,activityId:st.act||null,created:now,done:k.done?now:null,updated:now};if(k.notes)n2.notes=k.notes;S.tasks.push(n2);});
+      dd.gone=dd.gone||[];[x.id].concat(kids.map(function(k){return k.id;})).forEach(function(i){dd.gone.push({id:i,at:now});});
+      dd.tasks=dd.tasks.filter(function(y){return y.id!==x.id&&y.parent!==x.id;});hhPutDoc(dd);
+      ui.sheet=null;hhSync();commit();return;
+    }
+    if(!child&&st.hh&&st.who===me&&t.to!==me){ui.sheet=null;hhGive(t.id,me);return;}
+    ui.sheet=null;hhSync();render();
+  }
   var subs=d.tasks.filter(function(x){return x.parent===t.id;});
   var secSubs=null;
   if(!child){
@@ -4500,7 +4517,7 @@ function oEditSheet(){
   var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!apply())return;ui.sheet=null;oToggle(t.id);}},[child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':'Mark the whole task finished')]);
   var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){var dd=fresh();dd.gone=dd.gone||[];[t.id].concat(dd.tasks.filter(function(x){return x.parent===t.id;}).map(function(x){return x.id;})).forEach(function(i){dd.gone.push({id:i,at:iso()});});
     dd.tasks=dd.tasks.filter(function(x){return x.id!==t.id&&x.parent!==t.id;});hhPutDoc(dd);ui.sheet=null;hhSync();render();}},['Delete']);
-  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secList&&secList.el,secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secOften.el,secDate.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
+  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,ww,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secList&&secList.el,secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secOften.el,secDate.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
 }
 function viewOther(){
   var me=hhMe(),o=1-me,nm=HH.NAMES[o],d=hhDoc();
@@ -4577,6 +4594,5 @@ if('serviceWorker' in navigator){
 }
 })();
 </script>
-<script>(function(){try{var d=document.createElement('div');d.setAttribute('role','note');d.textContent='PREVIEW';d.style.cssText='position:fixed;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99999;background:#F0B44C;color:#3B2A00;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none';document.body.appendChild(d);}catch(e){}})();</script>
 </body>
 </html>
