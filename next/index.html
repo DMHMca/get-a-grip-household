@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PREVIEW · Get a Grip Household</title>
+<title>Get a grip</title>
 <meta name="theme-color" content="#F3F4F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -966,7 +966,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
-var APP_VERSION='N0.31';
+var APP_VERSION='N0.33';
 function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();
@@ -1180,6 +1180,5 @@ if('serviceWorker' in navigator){
 
 })();
 </script>
-<script>(function(){try{var d=document.createElement('div');d.setAttribute('role','note');d.textContent='PREVIEW';d.style.cssText='position:fixed;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99999;background:#F0B44C;color:#3B2A00;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none';document.body.appendChild(d);}catch(e){}})();</script>
 </body>
 </html>

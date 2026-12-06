@@ -30,4 +30,10 @@ await p.locator('.givenrow',{hasText:'Josh'}).click().catch(()=>{});await p.wait
 await open('Sell Nikon');
 await p.getByRole('button',{name:'For a week'}).click();await p.waitForTimeout(600);
 d=await doc();x=d.tasks.find(t=>t.id==='b');console.log('wait for a week saved:',!!x.wait&&x.wait>new Date().toISOString().slice(0,10));
+// the Whose and where block is there, and Lauren | Josh hands the task over
+await p.locator('.givenrow',{hasText:'Josh'}).click().catch(()=>{});await p.waitForTimeout(300);
+await open('Sell Nikon');
+console.log('whose and where block present:',await p.locator('.sheet.full .ww .sb',{hasText:'Household'}).count()===1,await p.locator('.sheet.full .ww .sb',{hasText:'Lauren'}).count()===1);
+await p.locator('.sheet.full .ww .sb',{hasText:'Lauren'}).click();await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(900);
+d=await doc();x=d.tasks.find(t=>t.id==='b');console.log('handed to Lauren with the block:',x.to===0);
 console.log('errors',JSON.stringify(errs));await b.close();})();
