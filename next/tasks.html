@@ -1322,7 +1322,7 @@ function pcQr(text){
 var pcQrLoading=false;
 function pcLoadQr(){
   if(typeof qrcode!=='undefined'||pcQrLoading)return;pcQrLoading=true;
-  var sc=document.createElement('script');sc.src='vendor/qrcode.js';sc.onload=function(){if(ui.view==='psync')render();};document.head.appendChild(sc);
+  var sc=document.createElement('script');sc.src='vendor/qrcode.js';sc.onload=function(){if(ui.view==='psync'||ui.view==='hlink')render();};document.head.appendChild(sc);
 }
 function pcReset(){try{localStorage.removeItem('gagn.household.pstat.v1');}catch(e){}}
 /* join with a personal code (typed, scanned or from a link): same rules everywhere */
@@ -1340,7 +1340,7 @@ function pcCodeFromText(t){var m=String(t||'').match(/pjoin=([A-Za-z0-9-]+)/),c=
 function pcDecodeImage(img,w,h){
   if(typeof jsQR==='undefined')return '';
   var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
-  var d=cx.getImageData(0,0,w,h),r=jsQR(d.data,w,h,{inversionAttempts:'attemptBoth'});return r?pcCodeFromText(r.data):'';
+  var d=cx.getImageData(0,0,w,h),r=jsQR(d.data,w,h,{inversionAttempts:'attemptBoth'});return r?(ui.scanMode==='h'?hcCodeFromText:pcCodeFromText)(r.data):'';
 }
 function pcLoadJsqr(cb){
   if(typeof jsQR!=='undefined')return cb(true);
@@ -1364,7 +1364,7 @@ function pcScanStart(video,msg){
       PCS.timer=setInterval(function(){
         var v=PCS.video;if(!v||!v.videoWidth)return;
         var w=Math.min(v.videoWidth,640),h=Math.round(v.videoHeight*w/v.videoWidth),c=pcDecodeImage(v,w,h);
-        if(c){pcScanStop();if(pcJoinCode(c)){ui.sheet=null;render();pSync();}else{ui.sheet=null;render();}}
+        if(c){pcScanStop();if(ui.scanMode==='h'){ui.sheet=null;hcJoin(c);render();}else if(pcJoinCode(c)){ui.sheet=null;render();pSync();}else{ui.sheet=null;render();}}
       },250);
     }).catch(function(e){fail(e&&e.name==='NotAllowedError'?'The camera was not allowed. Allow it in the browser, or type the code instead.':'Could not start the camera. Type the code instead.');});
   });
@@ -1383,7 +1383,7 @@ function viewPsync(){
     }
     parts.push(h('h3',{class:'sect',text:'Link another device'}));
     parts.push(h('p',{class:'note',text:'To link THIS device to a code shown on another device, scan that device’s QR code:'}));
-    parts.push(h('div',{class:'pad'},[h('button',{class:'btn primary',type:'button',onclick:function(){ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])]));
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn primary',type:'button',onclick:function(){ui.scanMode='p';ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])]));
     parts.push(h('p',{class:'note',text:'To link another device to THIS one, scan the QR code below from that device (its Personal sync page, Scan a QR code), or open the link on it, or send yourself the link by email.'}));
     pcLoadQr();var qr=pcQr(pcLink());
     parts.push(h('div',{class:'qrwrap',style:'padding:6px 16px'},[qr?h('div',{style:'width:200px;max-width:100%;background:#fff;border-radius:8px;padding:4px','role':'img','aria-label':'QR code for linking another device'},[qr]):h('p',{class:'note',style:'padding:0',text:'The QR code is loading…'})]));
@@ -1402,9 +1402,56 @@ function viewPsync(){
       ui.psErr?h('p',{class:'note',style:'padding:0;font-weight:700',text:ui.psErr}):null,
       h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){
         if(pcJoinCode(pcNorm(inp.value))){render();pSync();}else render();}},['Join with a personal code']),
-        h('button',{class:'btn',type:'button',onclick:function(){ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])])].filter(Boolean)));
+        h('button',{class:'btn',type:'button',onclick:function(){ui.scanMode='p';ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])])].filter(Boolean)));
   }
   return [pageHeader('Personal sync'),h('div',{class:'list'},parts),navBar(null)];
+}
+
+/* ---------- HOUSEHOLD LINK, set up inside the app (owner, 6 Dec 2026: Lauren and Josh link their phones with a code, a QR code or a link; same code and store as the planning side's Settings, Link) ---------- */
+function hcLink(){return new URL('./',location.href).href+'?join='+hhLoc().code;}
+function hcNorm(v){return (v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function hcCodeFromText(t){var m=String(t||'').match(/[?&]join=([A-Za-z0-9-]+)/),c=hcNorm(m?m[1]:t);return (c.length===12&&!/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(c))?c:'';}
+function hcSummary(){return hhLoc().code?'Linked':'Not linked yet';}
+function newHhCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='',r=new Uint8Array(12);crypto.getRandomValues(r);for(var i=0;i<12;i++)o+=a[r[i]%a.length];return o;}
+function hcJoin(v){
+  if(v.length!==12||/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/.test(v)){ui.hcErr='A household code is 12 letters and numbers, like K7QD-4XMB-92TH.';return false;}
+  if(v===hhLoc().pcode){ui.hcErr='That is a personal code. The household code is a different one.';return false;}
+  var cur=hhLoc().code;
+  if(cur===v){ui.hcErr='';return true;}
+  if(cur&&!confirm('This device is already linked to a household. Switch it to this other code?'))return false;
+  hhSetLoc({code:v});ui.hcErr='';ui.hcShow=false;hhSync();return true;
+}
+function viewHlink(){
+  var l=hhLoc(),parts=[],code=l.code;
+  if(code){
+    parts.push(h('p',{class:'note',text:'This device is linked to your household list. Whatever either of you adds or ticks on a linked device shows up on the others.'}));
+    parts.push(h('div',{class:'pad two'},[h('button',{class:'btn',type:'button',onclick:function(){hhSync();ui.hcMsg='Syncing…';render();setTimeout(function(){ui.hcMsg='';if(ui.view==='hlink')render();},2500);}},['Sync now']),
+      h('button',{class:'btn',type:'button',onclick:function(){ui.hcShow=!ui.hcShow;render();}},[ui.hcShow?'Hide the code':'Show the household code'])]));
+    if(ui.hcMsg)parts.push(h('p',{class:'note',text:ui.hcMsg}));
+    if(ui.hcShow)parts.push(h('div',{style:'padding:6px 16px'},[h('div',{class:'note',style:'padding:0 0 4px',text:'The household code'}),h('div',{style:'font-size:22px;font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere',text:pcShow(code)})]));
+    parts.push(h('h3',{class:'sect',text:'Link another device'}));
+    parts.push(h('p',{class:'note',text:'To link THIS device to a code shown on another device, scan that device’s QR code:'}));
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn primary',type:'button',onclick:function(){ui.scanMode='h';ui.psErr='';ui.sheet={type:'scan'};render();}},['Scan a QR code'])]));
+    parts.push(h('p',{class:'note',text:'To link another device to THIS one, scan the QR code below from that device (its Household link page, Scan a QR code), or open the link on it, or send the link by email.'}));
+    pcLoadQr();var qr=pcQr(hcLink());
+    parts.push(h('div',{class:'qrwrap',style:'padding:6px 16px'},[qr?h('div',{style:'width:200px;max-width:100%;background:#fff;border-radius:8px;padding:4px',role:'img','aria-label':'QR code for linking another device'},[qr]):h('p',{class:'note',style:'padding:0',text:'The QR code is loading…'})]));
+    parts.push(h('div',{class:'pad two'},[
+      h('button',{class:'btn',type:'button',onclick:function(){var u=hcLink();if(navigator.share)navigator.share({title:'Get a grip',text:'Link to our household list',url:u}).catch(function(){});else{try{navigator.clipboard.writeText(u);ui.hcMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}}},['Share…']),
+      h('button',{class:'btn',type:'button',onclick:function(){var u=hcLink();try{navigator.clipboard.writeText(u);ui.hcMsg='Link copied.';}catch(e){prompt('Copy this link:',u);}render();}},['Copy the link'])]));
+    parts.push(h('div',{class:'pad two'},[h('a',{class:'btn',role:'button',id:'hcemail',style:'text-decoration:none;color:var(--text)',href:'mailto:?subject='+encodeURIComponent('Link to our household list')+'&body='+encodeURIComponent('Open this link on your phone to link it to our household list:\n\n'+hcLink())},['Email the link'])]));
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn danger',type:'button',onclick:function(){
+      if(!confirm('Unlink this device from the household? The household tasks already on it stay here, but they stop syncing.'))return;
+      hhSetLoc({code:''});ui.hcShow=false;render();}},['Unlink this device'])]));
+  }else{
+    parts.push(h('p',{class:'note',text:'One household list is shared between your phones through a code. One of you creates the code once; the other links their phone with it, by typing it in, scanning its QR code or opening its link.'}));
+    parts.push(h('div',{class:'pad'},[h('button',{class:'btn primary',type:'button',onclick:function(){hhSetLoc({code:newHhCode()});ui.hcShow=true;ui.hcErr='';hhSync();render();}},['Create a household code'])]));
+    var inp=h('input',{type:'text',id:'hjoin','aria-label':'Household code to link with',autocomplete:'off',autocapitalize:'characters',placeholder:'K7QD-4XMB-92TH',style:'text-transform:uppercase'});
+    parts.push(h('div',{class:'field'},[h('label',null,['Already have one? Link this device with it',inp]),
+      ui.hcErr?h('p',{class:'note',style:'padding:0;font-weight:700',text:ui.hcErr}):null,
+      h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){hcJoin(hcNorm(inp.value));render();}},['Link this device']),
+        h('button',{class:'btn',type:'button',onclick:function(){ui.hcErr='';ui.scanMode='h';ui.sheet={type:'scan'};render();}},['Scan a QR code'])])].filter(Boolean)));
+  }
+  return [pageHeader('Household link'),h('div',{class:'list'},parts),navBar(null)];
 }
 
 /* ---------- BACKUP AND RESTORE (owner, 4 Dec 2026) ----------
@@ -1512,7 +1559,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.33';
+var APP_VERSION='N0.34';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3703,6 +3750,7 @@ function sheetEl(){
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
     /* Google Drive sync is hidden in the household app (owner, 21 Nov 2026: it asks to sign in too often). Personal sync will move to the Cloudflare store instead. */
+    if(!hhOff())inner.push(line(svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),'Household link',hcSummary(),function(){goSub('hlink');}));
     inner.push(line(svg('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>'),'Personal sync',pSummary(),function(){goSub('psync');}));
     inner.push(line(svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),'Backup and restore',bkKeep()?'Automatic: '+bkKeep()+' days':'Automatic backups off',function(){goSub('backup');}));
     inner.push(h('div',{class:'sep'}));
@@ -3902,7 +3950,7 @@ function viewKids(){
 }
 function viewBody(){
   var v=ui.view;
-  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='inbox'?viewInbox():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
+  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='hlink'?viewHlink():v==='inbox'?viewInbox():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
 }
 function render(){
   ui.dirty=false;
