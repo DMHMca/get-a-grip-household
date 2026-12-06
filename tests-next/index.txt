@@ -54,3 +54,4 @@ wall-planner-switch:
 given-row:
 other-edit:
 household-link:
+own-done:

@@ -1143,6 +1143,19 @@ function addBox(placeholder,aria,onAdd,withPicker,actId){
   return h('div',{class:'addwrap'},kids);
 }
 
+/* DONE: your own finished tasks, at the foot of Big, Small and Master (owner, 6 Dec: finished tasks should show somewhere), newest first, the same look as the other person's Done section; tap the circle to untick */
+function doneSection(forBig){
+  var list=S.tasks.filter(function(t){return t.done&&!isChild(t)&&(forBig?isBig(t):!isBig(t))&&!(t.nm&&!forBig)&&inScope(t);}).sort(function(a,b){return String(b.done)<String(a.done)?-1:1;});
+  var out=[h('div',{class:'ohead',style:'color:var(--accent)'},[svg(ICON.check,22),'Done',h('small',{text:String(list.length)})])];
+  if(!list.length){out.push(h('div',{class:'empty',style:'padding:6px 20px 10px',text:'Nothing finished yet.'}));return out;}
+  out.push(h('div',{class:'odone'},list.slice(0,20).map(function(t){
+    return h('div',{class:'row done'+(isBig(t)?' big':''),'data-id':t.id},[
+      h('button',{class:'tick','aria-label':'Untick: '+t.text,onclick:function(){toggle(t.id);}},[tickIcon(true)]),
+      h('button',{class:'rowtext','aria-label':'Edit task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[
+        h('span',{class:'rtl'},[house(isBig(t)),h('span',{text:t.text})]),h('small',{text:'Done '+oShort(String(t.done).slice(0,10))})])]);})));
+  if(list.length>20)out.push(h('p',{class:'note',text:'The 20 most recent are shown.'}));
+  return out;
+}
 function viewMaster(){return listPage('master');}
 function viewSmall(){return listPage('small');}
 function listPage(kind){
@@ -1150,6 +1163,7 @@ function listPage(kind){
   var lk=[];
   if(rows.length)lk.push(h('div',{class:'smalllist'},rows.map(function(r){return taskRow(r.t,true,{owner:r.owner,master:true});})));
   else lk.push(h('div',{class:'empty',text:'Nothing left to do. Tap + to add a task.'}));
+  doneSection(false).forEach(function(e){lk.push(e);});
   var list=h('div',{class:'list'},lk);
   var kids=[list];
   var lt=ui.lastTicked?task(ui.lastTicked):null;
@@ -1559,7 +1573,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.35';
+var APP_VERSION='N0.36';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3033,6 +3047,7 @@ function viewBig(){
     lk.push(h('div',{class:'bigcards'},bigs.map(function(t){return bigCard(t);})));
   }
   if(!lk.length)lk.push(h('div',{class:'empty',text:'No big tasks yet. Tap + to add one, or open any task and choose Big. A big task is a piece of work you can finish, made of subtasks.'}));
+  doneSection(true).forEach(function(e){lk.push(e);});
   lk.push(h('div',{style:'height:16px'}));
   var list=h('div',{class:'list'},lk);
   var kids=[list];
