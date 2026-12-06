@@ -636,7 +636,7 @@ function personalBox(){
 }
 function linkTab(){
  if(L.hhOff===true)return personalBox();
- var h='';
+ var h='<div class="note2"><b>Link your phones with a QR code</b><br>The newer Household link page has the QR code, scanning, sharing and email.<div class="srow"><a href="tasks.html#hlink" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700">Open Household link</a></div></div>';
  h+='<div class="note2"><b>Link your devices</b><br>';
  if(L.code){
   h+='This device is linked to your household list. Whatever either of you adds or ticks on a linked device shows up on the others.<br>The household code is<div class="code">'+showCode(L.code)+'</div>'+shareBox('h')+'To link another device (Lauren’s phone, Josh’s phone, a computer you use together), open the app there, go to Settings, then Link, and type this code. You do it once per device. Keep the code between the two of you: anyone with it can see the household list.<div class="srow"><button data-act="syncnow">Sync now</button><button data-act="leave">Unlink this device</button></div></div>';
@@ -966,7 +966,7 @@ function mailTab(){
 }
 /* ---- MORE MENU, VERSION AND UPDATES (owner, 25 Nov 2026: like the personal app's three-dot menu). APP_VERSION matches tasks.html;
    bump both, and the sw.js cache, on every release. Appearance is shared with My day (key gagn.gag.theme). ---- */
-var APP_VERSION='N0.34';
+var APP_VERSION='N0.35';
 function getTheme(){try{return localStorage.getItem('gagn.gag.theme')||'auto';}catch(e){return 'auto';}}
 function applyTheme(){var t=getTheme(),r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 applyTheme();

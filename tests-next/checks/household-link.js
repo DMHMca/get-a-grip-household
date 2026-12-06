@@ -32,4 +32,11 @@ console.log('second phone joined with the typed code:',(await q.evaluate(()=>JSO
 const c3=await b.newContext({viewport:{width:390,height:900}});const w=await c3.newPage();await c3.route('**/household-store.*/**',r=>r.abort());
 await w.goto(B+'?join='+code);await w.waitForTimeout(1200);
 console.log('opening the link joins:',(await w.evaluate(()=>JSON.parse(localStorage.getItem('gagn.household.local.v2')||'{}').code))===code,'| lands on:',w.url().replace(B,''));
+// the old Settings, Link tab points to the new page
+const c4=await b.newContext({viewport:{width:390,height:900}});const o=await c4.newPage();await c4.route('**/household-store.*/**',r=>r.abort());
+await o.goto(B+'tasks.html');await o.waitForTimeout(500);await o.evaluate(()=>{localStorage.setItem('gagn.household.local.v2',JSON.stringify({kind:'phone',whoSet:true,me:1,hhOff:false,wallOff:true}));});
+await o.goto(B+'?plan=1#set-link');await o.waitForTimeout(900);
+console.log('old Link tab has the Open Household link button:',await o.getByRole('link',{name:'Open Household link'}).count());
+await o.getByRole('link',{name:'Open Household link'}).click();await o.waitForTimeout(1000);
+console.log('it opens the new page:',await o.getByRole('button',{name:'Create a household code'}).count()===1,'| address clean:',!/#hlink/.test(o.url()));
 console.log('errors',JSON.stringify(errs));await b.close();})();
