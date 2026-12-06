@@ -33,7 +33,7 @@ let d=await doc();
 console.log('2 given to Josh:',d.tasks.find(t=>t.id==='a5').to===1,'| gone from Lauren\'s list:',!(await mine()).includes('Order the new sofa'));
 // take it back from Josh's screen
 await H.toJosh(p);
-await p.locator('[aria-label="Take over: Order the new sofa"]').click();await p.waitForTimeout(600);
+await p.locator('.rowtext',{hasText:'Order the new sofa'}).click();await p.waitForTimeout(400);await H.expand(p);await p.getByRole('button',{name:'Give to Lauren'}).click();await p.waitForTimeout(600);
 d=await doc();console.log('3 taken back from Josh\'s screen:',d.tasks.find(t=>t.id==='a5').to===0,'| back on Lauren\'s list:',(await mine()).includes('Order the new sofa'));
 // add for Josh in a category that had no activity yet (Garden has a1.. a3 -> choose Paperwork which has none)
 await p.locator('.sorts .btn',{hasText:'Household'}).click();await p.waitForTimeout(300);
@@ -60,10 +60,10 @@ console.log('9 Today: top tasks come before Pay the house insurance:',pos('Renew
 // Josh's screen: top flag
 await p.locator('.navscroll button',{hasText:'Big'}).first().click();await p.waitForTimeout(300);
 await H.toJosh(p);
-await p.locator('[aria-label="Make top priority: Fix the dripping tap"]').click();await p.waitForTimeout(500);
-d=await doc();console.log('10 flagged on Josh\'s screen:',!!d.tasks.find(t=>t.id==='j1').top,'| first in his Small list:',(await p.locator('.orow:not(.big) .otext').first().innerText()).split('\n')[0]);
+await p.locator('.rowtext',{hasText:'Fix the dripping tap'}).click();await p.waitForTimeout(400);await H.expand(p);await p.getByRole('button',{name:'Make this top priority'}).click();await p.waitForTimeout(500);
+d=await doc();console.log('10 flagged on Josh\'s screen:',!!d.tasks.find(t=>t.id==='j1').top,'| first in his Small list:',(await p.locator('.row:not(.big) .rowtext').first().innerText()).split('\n')[0]);
 // category choice for Josh
-await p.selectOption('[aria-label="Category for the new task"]','garden');await p.fill('#oaddin','Mow the lawn');await p.locator('.oadd .btn',{hasText:'Add small task'}).click();await p.waitForTimeout(500);
+await p.locator('.plusbtn').click();await p.waitForTimeout(300);await p.fill('#sheetin','Mow the lawn');{const v=await p.locator('.ww select option').evaluateAll(os=>{const x=os.find(y=>y.value==='hh:garden');return x&&x.value;});await p.selectOption('.ww select',v);}await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(700);
 d=await doc();const ml=d.tasks.find(t=>t.text==='Mow the lawn');console.log('11 added for Josh in a chosen category:',!!ml&&ml.to===1&&ml.area==='garden');
 // give a whole category
 await p.locator('.sorts .btn',{hasText:'Household'}).click();await p.waitForTimeout(300);

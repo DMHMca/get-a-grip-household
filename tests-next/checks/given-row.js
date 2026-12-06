@@ -1,5 +1,5 @@
 // CHECK: given-row
-// A "Given to Josh · n to do · n done" row under the scope buttons on Big, Small and Master (and "Given to Lauren" on Josh's phone); tapping it opens their list; it counts done tasks.
+// A Lauren | Josh row under the scope buttons on Big, Small and Master (and "Given to Lauren" on Josh's phone); tapping it opens their list; it counts done tasks.
 const {chromium}=require('playwright');
 require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
@@ -13,8 +13,8 @@ for(const me of [0,1]){
   const other=me===0?'Josh':'Lauren';
   await p.locator('.navscroll button',{hasText:'Small'}).first().click();await p.waitForTimeout(300);
   const row=p.locator('.givenrow');
-  console.log('phone of '+(me===0?'Lauren':'Josh')+': row text:',(await row.innerText()).trim(),'| expected "Given to '+other+' · 2 to do · 1 done"');
-  await row.click();await p.waitForTimeout(400);
+  console.log('phone of '+(me===0?'Lauren':'Josh')+': person buttons:',(await row.allInnerTexts()).join(' | '));
+  await row.filter({hasText:other}).click();await p.waitForTimeout(400);
   const t=await p.locator('body').innerText();
   console.log('  opens '+other+'’s list with the done task visible:',t.includes('One')&&t.includes('Three'));
   await c.close();}

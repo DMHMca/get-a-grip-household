@@ -27,13 +27,13 @@ console.log('1 fourth button names Josh:',btns.join(' | '));
 await H.toJosh(p);await p.waitForTimeout(500);
 const txt=(await p.locator('.list').innerText());
 console.log('2 shows Josh\'s tasks, not Lauren\'s:',['Redo the bathroom','Plan the Scotland trip','Fix the dripping tap','Book the dentist'].every(x=>txt.includes(x)),'| Lauren\'s hidden:',!txt.includes('Pay the house insurance'));
-console.log('3 waiting markers:',await p.locator('.owait').count(),'|',(await p.locator('.owait').allTextContents()).join(' ; '));
+console.log('3 waiting markers:',await p.locator('.rowtext small',{hasText:'Waiting'}).count(),'|',(await p.locator('.rowtext small',{hasText:'Waiting'}).allTextContents()).join(' ; '));
 console.log('4 done in view:',await p.locator('.odone').count(),(await p.locator('.odone').innerText()).replace(/\s+/g,' ').slice(0,60));
-console.log('5 steps shown:',txt.includes('Choose the tiles'),txt.includes('Get three quotes'));
+console.log('5 subtask count shown, as on the other lists:',txt.includes('1 of 2 subtasks done'));
 // order: Big list Redo the bathroom then Scotland; move Scotland up
-const order=async()=>p.locator('.orow.big > .otext, .orow.big .otext').evaluateAll(es=>es.filter(e=>e.parentElement.classList.contains('orow')).map(e=>e.firstChild.textContent));
+const order=async()=>p.locator('.row.big .rtl span:last-child').allTextContents();
 console.log('6 big order before:',(await order()).join(' > '));
-await p.locator('[aria-label="Move up: Plan the Scotland trip"]').click();await p.waitForTimeout(500);
+await p.locator('[data-handle="j2"]').focus();await p.keyboard.press('ArrowUp');await p.waitForTimeout(600);
 console.log('  big order after :',(await order()).join(' > '));
 let d=await doc();console.log('7 saved to the shared list (r):',d.tasks.find(t=>t.id==='j2').r,d.tasks.find(t=>t.id==='j1').r,'| updated stamp moved:',d.tasks.find(t=>t.id==='j2').updated>'2026-11-25');
 // tick a small one: becomes done and goes to Done
@@ -43,7 +43,7 @@ d=await doc();console.log('8 tick marks done in the shared list:',!!d.tasks.find
 await p.locator('.odone [aria-label="Untick: Book the dentist"]').click();await p.waitForTimeout(500);
 d=await doc();console.log('9 untick brings it back:',!d.tasks.find(t=>t.id==='j5').done);
 // add
-await p.fill('#oaddin','Clear the gutters');await p.locator('.oadd .btn',{hasText:'Add big task'}).click();await p.waitForTimeout(500);
+await p.locator('.plusbtn').click();await p.waitForTimeout(300);await p.fill('#sheetin','Clear the gutters');await p.locator('.sb',{hasText:'Big'}).first().click();await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(700);
 d=await doc();const nt=d.tasks.find(t=>t.text==='Clear the gutters');
 console.log('10 added for Josh:',!!nt&&nt.to===1&&nt.size==='big'&&!nt.done,'| shows:',(await p.locator('.list').innerText()).includes('Clear the gutters'));
 // nothing personal reaches the shared list
