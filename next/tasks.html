@@ -423,9 +423,15 @@ function scopeBar(){
   if(hhOff())return null;
   var v=ui.view;if(v!=='today'&&v!=='big'&&v!=='small'&&v!=='master')return null;
   var sc=getScope();
-  return h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
+  var seg=h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
     [['hh','Household'],['me','Personal'],['all','Everything']].map(function(x){
       return h('button',{class:'btn','aria-pressed':(sc===x[0]&&!otherActive())?'true':'false',onclick:function(){setScope(x[0]);}},[x[1]]);}));
+  if(v==='today'||!hhCanOther())return seg;
+  /* what you have given the other person, and whether it is done (owner, 6 Dec: whoever gives must see what was given and whether it is done; the same for both people) */
+  var o=1-hhMe(),mine=hhDoc().tasks.filter(function(t){return !t.parent&&t.to===o&&!t.nn;}),nOpen=mine.filter(function(t){return !t.done;}).length,nDone=mine.length-nOpen;
+  var row=h('div',{style:'padding:0 16px 6px'},[h('button',{class:'btn givenrow','aria-pressed':otherActive()?'true':'false','aria-label':'Given to '+HH.NAMES[o]+': '+nOpen+' to do, '+nDone+' done',
+    style:'height:44px;padding:0 16px;font-size:15px;max-width:100%',onclick:function(){try{LS.setItem('other','1');}catch(e){}render();}},['Given to '+HH.NAMES[o]+' · '+nOpen+' to do · '+nDone+' done'])]);
+  return h('div',null,[seg,row]);
 }
 /* ---------- DUE DATES (household app, owner 22 Nov 2026) ----------
    A household job can carry `due` (YYYY-MM-DD) and `rep` (week, month, 3m, 6m, year, 2y). The date is kept quiet: it shows only in the edit
@@ -1505,7 +1511,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.28';
+var APP_VERSION='N0.29';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
