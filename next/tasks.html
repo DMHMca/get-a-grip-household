@@ -1559,7 +1559,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.34';
+var APP_VERSION='N0.35';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4606,6 +4606,7 @@ window.GAGH={render:function(){render();},get S(){return S;},commit:commit,iso:i
 /* the Google Tasks list sync is not part of this app any more */
 try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringify(S));}}catch(e){}
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
+if(location.hash==='#hlink'){ui.view='hlink';ui.back=[];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
 render();
 setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(autoBackup,1500);ibFetch();}});
 setTimeout(ibFetch,1200);setInterval(function(){if(document.visibilityState==='visible'&&ibKey())ibFetch();},300000);
