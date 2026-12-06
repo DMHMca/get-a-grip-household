@@ -52,3 +52,4 @@ wait-inline:
 big-card-edit:
 wall-planner-switch:
 given-row:
+other-edit:

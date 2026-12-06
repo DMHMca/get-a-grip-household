@@ -1512,7 +1512,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.30';
+var APP_VERSION='N0.31';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3842,18 +3842,18 @@ function hhNextCopy(t){
   if(t.alt){o.alt=true;if(t.to===0||t.to===1)o.to=1-t.to;}
   return o;
 }
-function dueParts(t,onChange){
+function dueParts(t,onChange,save,hhForce){
   /* How often and Date, each the body of its own heading in the Edit screen */
-  var often=h('div',{style:'display:flex;flex-direction:column;gap:10px'}),date=h('div',{style:'display:flex;flex-direction:column;gap:10px'}),hh=isHH(t);
+  var often=h('div',{style:'display:flex;flex-direction:column;gap:10px'}),date=h('div',{style:'display:flex;flex-direction:column;gap:10px'}),hh=hhForce||isHH(t),sv=save||quietSave;
   function draw(){
-    var o=[h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();quietSave();draw();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});})),
+    var o=[h('select',{class:'sel','aria-label':'Repeats',onchange:function(e){if(e.target.value)t.rep=e.target.value;else delete t.rep;t.updated=iso();sv();draw();}},HH_REPS.map(function(r){return h('option',{value:r[0],text:r[1],selected:(t.rep||'')===r[0]});})),
       h('div',{class:'note',style:'padding:0',text:'When it is ticked, the next one comes back by itself.'})];
-    if(t.rep&&hh&&hhCanOther())o.push(h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();quietSave();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]));
+    if(t.rep&&hh&&hhCanOther())o.push(h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();sv();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]));
     often.replaceChildren.apply(often,o);
     var d=[h('input',{type:'date','aria-label':'Due date',value:t.due||'',style:'font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)',
-      onchange:function(e){var v=e.target.value;if(v)t.due=v;else{delete t.due;delete t.lead;}t.updated=iso();quietSave();draw();}})];
+      onchange:function(e){var v=e.target.value;if(v)t.due=v;else{delete t.due;delete t.lead;}t.updated=iso();sv();draw();}})];
     if(hh)d.push(h('div',{class:'note',style:'padding:0',text:'Optional. A reminder comes to the phone a week and the day before.'}));
-    if(t.due&&hh)d.push(h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();quietSave();}},
+    if(t.due&&hh)d.push(h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();sv();}},
       [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o2){return h('option',{value:String(o2[0]),text:o2[1],selected:(t.lead||0)===o2[0]});})));
     date.replaceChildren.apply(date,d);
     if(onChange)onChange();
@@ -4397,6 +4397,11 @@ function oRow(d,t){
     [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)]));
   return h('div',{class:'row'+(t.done?' done':'')+(big?' big':''),'data-id':t.id},kids);
 }
+function oRadioGroup(name,label,opts,cur){
+  var cur2=cur||'',rows=[['','Not set']].concat(opts),box=h('div',{role:'radiogroup','aria-label':label,style:'display:flex;flex-direction:column'});
+  rows.forEach(function(o){var r=h('input',{type:'radio',name:name,value:o[0],checked:o[0]===cur2});box.appendChild(h('label',{style:'flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--text)'},[r,h('span',{text:o[1]})]));});
+  return {el:h('div',{style:'flex:1;min-width:0'},[h('div',{style:'font-size:14px;color:var(--muted);padding:6px 0 2px',text:label}),box]),value:function(){var c=box.querySelector('input:checked');return c?c.value:'';}};
+}
 /* EDIT a task in the other person's list: the same full-screen layout and headings as Edit task, working on the shared list */
 function oEditSheet(){
   var d=hhDoc(),t=d.tasks.filter(function(x){return x.id===ui.oeditId;})[0];if(!t)return null;
@@ -4406,10 +4411,12 @@ function oEditSheet(){
   var nt=h('textarea',{id:'sheetnotes','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',autocapitalize:'sentences',style:'min-height:96px;resize:none;overflow:hidden',oninput:function(e){grow(e.target);}});
   nt.value=t.notes||'';setTimeout(function(){grow(nt);},0);
   function fresh(){return hhDoc();}
+  var durR=oRadioGroup('odur','How long it takes',DURS,t.dur),devR=oRadioGroup('odev','Needs at least',DEVS,t.dev);
   function apply(){
     var v=ti.value.trim();if(!v)return false;
     var dd=fresh(),x=dd.tasks.filter(function(y){return y.id===t.id;})[0];if(!x)return false;
     x.text=v;var n=nt.value.trim();if(n)x.notes=n;else delete x.notes;
+    if(durR.value())x.dur=durR.value();else delete x.dur;if(devR.value())x.dev=devR.value();else delete x.dev;
     if(!child&&nowBig!==big){x.size=nowBig?'big':'small';}
     x.updated=iso();hhPutDoc(dd);return true;
   }
@@ -4430,6 +4437,54 @@ function oEditSheet(){
     if(subs.length||(ui.openSec&&ui.openSec.osubs)){var sb=secSubs.el.querySelector('.ab'),mm=secSubs.el.querySelector('.ahm'),cv=secSubs.el.querySelector('.chev');if(sb){sb.hidden=false;secSubs.el.classList.add('open');mm.setAttribute('aria-expanded','true');if(cv)cv.replaceChildren(svg(ICON.chevup,22));}}
   }
   var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[nt]));
+  var secTime=makeSec('otime','Time and equipment',[t.dur&&(DURS.filter(function(x){return x[0]===t.dur;})[0]||[])[1],t.dev&&(DEVS.filter(function(x){return x[0]===t.dev;})[0]||[])[1]].filter(Boolean).join(' · ')||'not set',h('div',{class:'pbody',style:'display:flex;gap:14px'},[durR.el,devR.el]));
+  /* Wait, worked out on the shared list */
+  function setWait(fn){if(!apply())return;var dd=fresh(),x=dd.tasks.filter(function(y){return y.id===t.id;})[0];if(!x)return;fn(x);x.updated=iso();hhPutDoc(dd);ui.sheet=null;hhSync();render();}
+  var wsum=oWait(d,t)||'Not waiting',wb=h('div',{class:'field'});
+  if(t.done)wb.appendChild(h('p',{class:'note',style:'padding:0',text:'This task is finished. Untick it if you want to use Wait.'}));
+  else{
+    [['day','For a day'],['week','For a week'],['month','For a month']].forEach(function(o){wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){setWait(function(x){x.wait=waitKey(o[0]);delete x.wf;});}},[o[1]]));});
+    var nSel=h('select',{'aria-label':'How many'}),uSel=h('select',{'aria-label':'Days, weeks or months'},[h('option',{value:'day',text:'days'}),h('option',{value:'week',text:'weeks'}),h('option',{value:'month',text:'months'})]),MAXN={day:6,week:3,month:6};
+    function fillN(keep){nSel.replaceChildren();for(var i=1;i<=MAXN[uSel.value];i++)nSel.appendChild(h('option',{value:String(i),text:String(i)}));nSel.value=String(Math.min(keep||1,MAXN[uSel.value]));}
+    fillN(2);uSel.addEventListener('change',function(){fillN(+nSel.value);});
+    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or choose how long:'}));
+    wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[nSel,uSel,h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){setWait(function(x){x.wait=waitKey({n:+nSel.value,unit:uSel.value});delete x.wf;});}},['Wait'])]));
+    var tom=new Date();tom.setDate(tom.getDate()+1);var dIn=h('input',{type:'date',min:dkey(tom),'aria-label':'Wait until this date'});
+    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until a date, when it comes back:'}));
+    wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[dIn,h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){if(!dIn.value||dIn.value<=todayKey())return;setWait(function(x){x.wait=dIn.value;delete x.wf;});}},['Wait'])]));
+    wb.appendChild(h('p',{class:'note',style:'padding:6px 0 0',text:'Or until another big task is finished:'}));
+    var blockers=d.tasks.filter(function(b){return b.size==='big'&&!b.parent&&!b.done&&b.to===t.to&&b.id!==t.id&&b.id!==t.parent&&b.wf!==t.id&&!oFinished(d,b);});
+    if(blockers.length){var bSel=h('select',{'aria-label':'Big task to wait for',style:'flex:1;min-width:0;width:auto'},blockers.map(function(b){return h('option',{value:b.id,text:b.text});}));
+      wb.appendChild(h('div',{style:'display:flex;gap:10px;align-items:center'},[bSel,h('button',{class:'btn primary',type:'button',style:'flex:none',onclick:function(){setWait(function(x){x.wf=bSel.value;delete x.wait;});}},['Wait'])]));}
+    else wb.appendChild(h('p',{class:'note',style:'padding:0',text:'There are no other big tasks to wait for.'}));
+    if(t.wait||t.wf)wb.appendChild(h('button',{class:'btn',type:'button',onclick:function(){setWait(function(x){delete x.wait;delete x.wf;delete x.wh;});}},['Stop waiting']));
+  }
+  var secWait=makeSec('owait','Wait',t.done?'Finished':wsum,h('div',{class:'pbody'},[wb]));
+  /* Part of a big task */
+  var secPart=null,bigs=d.tasks.filter(function(x){return x.size==='big'&&!x.parent&&!x.done&&x.to===t.to&&x.id!==t.id;});
+  if(!(big&&!child)&&!(subs.length)&&(par0()||bigs.length)){
+    var opts=[h('option',{value:'',text:'None: a task on its own',selected:!par0()})];
+    if(par0()&&bigs.indexOf(par0())<0)opts.push(h('option',{value:par0().id,text:par0().text,selected:true}));
+    bigs.forEach(function(x){opts.push(h('option',{value:x.id,text:x.text,selected:!!par0()&&par0().id===x.id}));});
+    var ps=h('select',{class:'sel','aria-label':'Part of a big task'},opts);
+    ps.addEventListener('change',function(){setWait(function(x){if(!ps.value){delete x.parent;}else{var bg=d.tasks.filter(function(y){return y.id===ps.value;})[0];if(bg){x.parent=bg.id;x.area=bg.area;x.to=bg.to;x.n=Date.now();}}});});
+    secPart=makeSec('opart','Part of',par0()?par0().text:'none',h('div',{class:'pbody'},[ps]));
+  }
+  function par0(){return t.parent?d.tasks.filter(function(x){return x.id===t.parent;})[0]:null;}
+  /* How often and Date */
+  var secOften=null,secDate=null;
+  var dp=dueParts(t,function(){if(secOften)secOften.setSummary(repSum(t));if(secDate)secDate.setSummary(dateSum(t));},function(){var dd=fresh(),x=dd.tasks.filter(function(y){return y.id===t.id;})[0];if(!x)return;['rep','due','lead','alt'].forEach(function(k){if(t[k]===undefined)delete x[k];else x[k]=t[k];});x.updated=iso();hhPutDoc(dd);hhSync();},true);
+  secOften=makeSec('often','How often',repSum(t),h('div',{class:'pbody'},[dp.often]));
+  secDate=makeSec('date','Date',dateSum(t),h('div',{class:'pbody'},[dp.date]));
+  /* Create or paste a list */
+  var secList=null;
+  if(!child){
+    var lb=h('textarea',{id:'editlist','aria-label':'Create or paste a list, one per line',placeholder:'One per line',style:'min-height:96px;resize:none',autocapitalize:'sentences'});
+    var turn=h('button',{class:'btn',type:'button',onclick:function(){var ls=listLines(lb.value);if(!ls.length||!apply())return;var dd=fresh(),have={};dd.tasks.filter(function(y){return y.parent===t.id;}).forEach(function(c){have[c.text.trim().toLowerCase()]=1;});
+      ls.forEach(function(x,i){if(!have[x.toLowerCase()]){dd.tasks.push({id:uid(),text:x,parent:t.id,area:t.area,tag:'',to:t.to,by:me,done:false,n:Date.now()+i,updated:iso()});have[x.toLowerCase()]=1;}});
+      hhPutDoc(dd);ui.openSec=ui.openSec||{};ui.openSec.osubs=true;hhSync();render();}},['Turn lines into subtasks']);
+    secList=makeSec('list','Create or paste a list','one per line',h('div',{class:'pbody'},[lb,h('div',{class:'btns'},[turn])]));
+  }
   var setKids=[];
   if(!child){
     var bSmall=h('button',{class:'sb',type:'button','aria-pressed':big?'false':'true',onclick:function(){nowBig=false;bSmall.setAttribute('aria-pressed','true');bBig.setAttribute('aria-pressed','false');}},[house(false),'Small']);
@@ -4445,7 +4500,7 @@ function oEditSheet(){
   var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!apply())return;ui.sheet=null;oToggle(t.id);}},[child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':'Mark the whole task finished')]);
   var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){var dd=fresh();dd.gone=dd.gone||[];[t.id].concat(dd.tasks.filter(function(x){return x.parent===t.id;}).map(function(x){return x.id;})).forEach(function(i){dd.gone.push({id:i,at:iso()});});
     dd.tasks=dd.tasks.filter(function(x){return x.id!==t.id&&x.parent!==t.id;});hhPutDoc(dd);ui.sheet=null;hhSync();render();}},['Delete']);
-  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secDet.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
+  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secList&&secList.el,secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secOften.el,secDate.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
 }
 function viewOther(){
   var me=hhMe(),o=1-me,nm=HH.NAMES[o],d=hhDoc();
