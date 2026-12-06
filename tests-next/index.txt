@@ -53,3 +53,4 @@ big-card-edit:
 wall-planner-switch:
 given-row:
 other-edit:
+household-link:
