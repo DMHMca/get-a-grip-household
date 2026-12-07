@@ -1573,7 +1573,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.36';
+var APP_VERSION='N0.37';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2874,10 +2874,11 @@ function changeBtn(pl,it,r,cls){
 }
 /* The Household / Personal / Everything buttons also decide which of today's tiles show (the tiles stay in the day, they are only hidden) */
 function scopeOK(t){if(!t)return true;if(hhOff()&&isHH(t))return false;var sc=getScope();if(sc==='all')return true;return sc==='hh'?isHH(t):!isHH(t);}
-function scopedPlan(pl){var o=Object.create(pl);o.items=pl.items.filter(function(x){return scopeOK(task(x.tid));});return o;}
+/* which of today's items to SHOW. The buttons always work on the real plan (never a copy), so Refresh, Change and the rest change the real day. */
+function visItems(pl){return pl.items.filter(function(x){return scopeOK(task(x.tid));});}
 function planBlocks(pl){
-  pl=scopedPlan(pl);
-  var big=pl.items.filter(function(x){return x.k==='big';}),lit=pl.items.filter(function(x){return x.k!=='big';});
+  var vis=visItems(pl);
+  var big=vis.filter(function(x){return x.k==='big';}),lit=vis.filter(function(x){return x.k!=='big';});
   var wrap=h('div',{class:'blocks'});
   /* the big task is the heading of its block; its subtasks for today sit inside it */
   var groups=[],byKey={};
@@ -2932,9 +2933,9 @@ function planBlocks(pl){
   return wrap;
 }
 function planView(pl){
-  pl=scopedPlan(pl);
-  var big=pl.items.filter(function(x){return x.k==='big';}),lit=pl.items.filter(function(x){return x.k!=='big';});
-  var doneN=pl.items.filter(function(x){return resolveItem(x).done;}).length;
+  var vis=visItems(pl);
+  var big=vis.filter(function(x){return x.k==='big';}),lit=vis.filter(function(x){return x.k!=='big';});
+  var doneN=vis.filter(function(x){return resolveItem(x).done;}).length;
   var main;
   if(getLayout()==='blocks')main=planBlocks(pl);
   else{
@@ -2943,7 +2944,7 @@ function planView(pl){
     if(big.length)big.forEach(function(x){L.appendChild(itemRow(pl,x,true));});
     else L.appendChild(h('div',{class:'empty',style:'padding:8px 20px'},['No big piece today. ',
       h('button',{style:'background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit',onclick:function(){ui.swap={pid:pl.id,item:null,kind:'big'};ui.sheet={type:'swap'};render();}},['Add one'])]));
-    R.appendChild(h('div',{class:'sec'},[house(false),h('span',{text:'Small ('+openLit(pl).length+' of 6)'})]));
+    R.appendChild(h('div',{class:'sec'},[house(false),h('span',{text:'Small ('+lit.filter(function(x){return !resolveItem(x).done;}).length+' of 6)'})]));
     lit.forEach(function(x){R.appendChild(itemRow(pl,x,true));});
     if(openLit(pl).length<6)R.appendChild(h('div',{style:'padding:8px 16px 0'},[h('button',{class:'btn',onclick:function(){ui.swap={pid:pl.id,item:null,kind:'little'};ui.sheet={type:'swap'};render();}},[svg(ICON.plus,18),h('span',{text:'Add a small one'})])]));
     R.appendChild(newSmallLink());
