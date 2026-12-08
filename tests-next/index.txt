@@ -56,3 +56,4 @@ other-edit:
 household-link:
 own-done:
 refresh-new-order:
+whats-new:
