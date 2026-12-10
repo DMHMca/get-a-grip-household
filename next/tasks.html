@@ -660,7 +660,7 @@ function radios(name,label,opts,cur){
   return {el:h('div',{style:'flex:1;min-width:0'},[h('div',{style:'font-size:14px;color:var(--muted);padding:6px 0 2px',text:label}),box]),value:function(){var c=box.querySelector('input:checked');return c?c.value:'';}};
 }
 function setTag(t,k,v){if(v)t[k]=v;else delete t[k];t.updated=iso();commit();}
-/* tasks that could be done next, as Master tasks would offer them, minus anything already in today's plan */
+/* tasks that could be done next, as the Small list would offer them */
 /* the Slot finder walks the SMALL list in the owner's own order, looking at every unfinished subtask (or the task itself when it has none).
    A spare slot is a scrap of time, and big work needs context, so big tasks are included only when the owner ticks "Include big tasks" (then they follow the small ones).
    Master is not used. */
@@ -675,7 +675,9 @@ function slotCandidates(includeBig){
   }
   walk(S.tasks.filter(function(t){return !t.done&&!isBig(t)&&!isChild(t)&&!t.nm&&inScope(t);}));
   if(includeBig)walk(S.tasks.filter(function(t){return !t.done&&isBig(t)&&!isChild(t)&&inScope(t);}));
-  return out.filter(function(r){return !(pl&&inPlan(pl,r.t.id));});
+  /* tasks already in today's day are still listed (marked), so a spare slot can see everything that fits */
+  out.forEach(function(r){r.inDay=!!(pl&&inPlan(pl,r.t.id));});
+  return out;
 }
 function addToDay(r){
   var t=r.t,kind=(isBig(r.owner)||isBig(t))?'big':'little';
@@ -1573,7 +1575,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.38';
+var APP_VERSION='N0.39';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3672,7 +3674,7 @@ function sheetEl(){
         var tg=tagText(t);if(tg)sub.push(tg);
         var kids=[h('div',{class:'item',style:'border:0;background:none;padding:0 14px 0 20px'},[
           h('button',{class:'itext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[h('span',{text:t.text}),sub.length?h('small',{text:sub.join(' · ')}):null]),
-          tagging?null:h('button',{class:'chg','aria-label':'Add to my day: '+t.text,onclick:function(){addToDay(r);}},['Add to my day'])])];
+          tagging?null:(r.inDay?h('span',{style:'flex:none;font-size:14px;color:var(--muted);padding:0 6px',text:'In your day'}):h('button',{class:'chg','aria-label':'Add to my day: '+t.text,onclick:function(){addToDay(r);}},['Add to my day']))])];
         if(tagging){
           function mk(label,arr,key){
             var sel=h('select',{class:'sel','aria-label':label+': '+t.text,style:'margin:0;flex:1'},[h('option',{value:'',text:label+'…'})].concat(arr.map(function(o){return h('option',{value:o[0],text:o[1]});})));
@@ -3948,6 +3950,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.39',d:'10 Dec',t:['Slot now lists every task that fits your spare time, including ones already in your day (marked “In your day”), so nothing suitable is hidden.']},
  {v:'N0.38',d:'8 Dec',t:['Refresh, Redo and Slot are now at the top of Today, so new tasks are one tap away.','The heading on Today is just “Today”.','The “new version” notice is smaller, and this page is new.']},
  {v:'N0.37',d:'7 Dec',t:['Refresh works properly again: a task moved to the top of your list, or marked top priority, comes into the day.']},
  {v:'N0.36',d:'6 Dec',t:['Finished tasks now show in a Done list at the bottom of Big, Small and Master. Tap the circle to untick one.']},

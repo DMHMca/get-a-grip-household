@@ -57,3 +57,4 @@ household-link:
 own-done:
 refresh-new-order:
 whats-new:
+slot-lists-all:
