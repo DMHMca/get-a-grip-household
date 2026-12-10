@@ -679,7 +679,7 @@ function slotCandidates(includeBig){
   out.forEach(function(r){r.inDay=!!(pl&&inPlan(pl,r.t.id));});
   return out;
 }
-function addToDay(r){
+function addSlotToDay(r){
   var t=r.t,kind=(isBig(r.owner)||isBig(t))?'big':'little';
   var it=mkItem(kind,t.id);if(!it)return;it.hp=true;
   var key=todayKey(),pl=planFor(key);
@@ -720,6 +720,7 @@ function migrateParts(){
     delete t.parts;changed=true;
   });
   add.forEach(function(a){var i=S.tasks.findIndex(function(x){return x.id===a.after;});S.tasks.splice(i+1,0,a.task);});
+  plans().forEach(function(pl){if(!Array.isArray(pl.items))pl.items=[];var n0=pl.items.length;pl.items=pl.items.filter(function(it){return it&&typeof it==='object';});if(pl.items.length!==n0)changed=true;});
   plans().forEach(function(pl){pl.items.forEach(function(it){if(it.pid){it.tid=it.pid;delete it.pid;changed=true;}});});
   return changed||add.length>0;
 }
@@ -1575,7 +1576,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.41';
+var APP_VERSION='N0.42';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2694,7 +2695,7 @@ function refreshDay(pl){
 function addToDay(n){
   var pl=planFor(todayKey()),note='Added “'+n.text+'” to your day.';
   if(pl){
-    var ni=mkItem('little',n.id);if(ni)ni.hp=true;pl.items.unshift(ni);
+    var ni=mkItem('little',n.id);if(ni){ni.hp=true;pl.items.unshift(ni);}
     var opens=openLit(pl);
     if(opens.length>6){
       var last=opens[opens.length-1],lt=task(last.tid);
@@ -3674,7 +3675,7 @@ function sheetEl(){
         var tg=tagText(t);if(tg)sub.push(tg);
         var kids=[h('div',{class:'item',style:'border:0;background:none;padding:0 14px 0 20px'},[
           h('button',{class:'itext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[h('span',{text:t.text}),sub.length?h('small',{text:sub.join(' · ')}):null]),
-          tagging?null:(r.inDay?h('span',{style:'flex:none;font-size:14px;color:var(--muted);padding:0 6px',text:'In your day'}):h('button',{class:'chg','aria-label':'Add to my day: '+t.text,onclick:function(){addToDay(r);}},['Add to my day']))])];
+          tagging?null:(r.inDay?h('span',{style:'flex:none;font-size:14px;color:var(--muted);padding:0 6px',text:'In your day'}):h('button',{class:'chg','aria-label':'Add to my day: '+t.text,onclick:function(){addSlotToDay(r);}},['Add to my day']))])];
         if(tagging){
           function mk(label,arr,key){
             var sel=h('select',{class:'sel','aria-label':label+': '+t.text,style:'margin:0;flex:1'},[h('option',{value:'',text:label+'…'})].concat(arr.map(function(o){return h('option',{value:o[0],text:o[1]});})));
@@ -3950,6 +3951,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.42',d:'10 Dec',t:['Fixed: pressing “Add to my day” in the Slot panel could break the app and leave a blank screen. It now adds the task, and any damaged day is repaired when the app opens.']},
  {v:'N0.41',d:'10 Dec',t:['If a screen ever fails to draw, the app now closes the open panel and carries on, or offers a Reload button, instead of going blank.']},
  {v:'N0.40',d:'10 Dec',t:['The Help page now matches the app: linking phones through ⋮, Household link, the new top of Today, Slot, Done lists and the Lauren | Josh row.']},
  {v:'N0.39',d:'10 Dec',t:['Slot now lists every task that fits your spare time, including ones already in your day (marked “In your day”), so nothing suitable is hidden.']},
