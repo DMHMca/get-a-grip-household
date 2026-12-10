@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get a grip: rescue</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:20px 16px;background:#f3f4f2;color:#1b1b1b;line-height:1.45}
+h1{font-size:22px;margin:0 0 6px}p{margin:8px 0}
+button{display:block;width:100%;max-width:360px;min-height:48px;margin:10px 0;border:1.5px solid #1F6F8F;border-radius:12px;background:#fff;color:#1b1b1b;font-size:17px}
+button.p{background:#1F6F8F;color:#fff}
+pre{background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+iframe{position:absolute;left:-9999px;width:390px;height:600px;border:0}
+</style></head><body>
+<h1>Get a grip: rescue page</h1>
+<p>Nothing on this page changes your tasks unless you press the last button.</p>
+<h2 style="font-size:18px">1. Save your tasks</h2>
+<p>This downloads everything the app has stored on this phone into one file. Do it first.</p>
+<button class="p" id="dl" type="button">Save everything on this phone to a file</button>
+<p id="dlmsg"></p>
+<h2 style="font-size:18px">2. What is going wrong</h2>
+<button id="chk" type="button">Open the app out of sight and show any error</button>
+<pre id="out">Not run yet.</pre>
+<h2 style="font-size:18px">3. Get a fresh copy of the app</h2>
+<p>This throws away only the app’s saved copy of itself (the code), not your tasks.</p>
+<button id="fresh" type="button">Fetch a fresh copy of the app</button>
+<p id="freshmsg"></p>
+<button id="go" type="button">Open the app</button>
+<iframe id="fr" title="test"></iframe>
+<script>
+function keys(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(gagn|gagh|household)\./.test(k)||/^gagn/.test(k))o[k]=localStorage.getItem(k);}}catch(e){o.__error=String(e);}return o;}
+document.getElementById('dl').onclick=function(){
+  var m=document.getElementById('dlmsg');
+  try{
+    var data=keys(),n=Object.keys(data).length;
+    var blob=new Blob([JSON.stringify({saved:new Date().toISOString(),localStorage:data},null,1)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='get-a-grip-everything-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    m.textContent='Saved '+n+' items to your Downloads. Keep that file.';
+  }catch(e){m.textContent='Could not save: '+e;}
+};
+document.getElementById('chk').onclick=function(){
+  var out=document.getElementById('out');out.textContent='Running…';
+  var fr=document.getElementById('fr'),errs=[];
+  fr.onload=function(){
+    try{
+      var w=fr.contentWindow;
+      w.addEventListener('error',function(e){errs.push((e.message||'error')+' (line '+e.lineno+')');});
+    }catch(e){errs.push('cannot watch: '+e);}
+    setTimeout(function(){
+      var txt='';
+      try{txt=fr.contentDocument.getElementById('app').children.length+' things drawn in the app area.';}catch(e){txt='could not look inside: '+e;}
+      out.textContent=txt+'\n'+(errs.length?errs.join('\n'):'No error reported after load.');
+    },3000);
+  };
+  fr.src='tasks.html?r='+Date.now();
+  /* errors thrown before onload are caught by a second listener on the global error of the frame as it parses */
+  var t=setInterval(function(){try{var w=fr.contentWindow;if(w&&!w.__rw){w.__rw=1;w.addEventListener('error',function(e){errs.push((e.message||'error')+' (line '+e.lineno+')');});}}catch(e){}},5);
+  setTimeout(function(){clearInterval(t);},4000);
+};
+document.getElementById('fresh').onclick=async function(){
+  var m=document.getElementById('freshmsg');m.textContent='Working…';
+  try{
+    if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();}
+    if(window.caches){var ks=await caches.keys();for(var k of ks)await caches.delete(k);}
+    m.textContent='Done. Now press Open the app.';
+  }catch(e){m.textContent='Could not finish: '+e;}
+};
+document.getElementById('go').onclick=function(){location.href='tasks.html?fresh='+Date.now();};
+</script></body></html>
