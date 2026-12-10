@@ -1575,7 +1575,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.39';
+var APP_VERSION='N0.40';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3950,6 +3950,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.40',d:'10 Dec',t:['The Help page now matches the app: linking phones through ⋮, Household link, the new top of Today, Slot, Done lists and the Lauren | Josh row.']},
  {v:'N0.39',d:'10 Dec',t:['Slot now lists every task that fits your spare time, including ones already in your day (marked “In your day”), so nothing suitable is hidden.']},
  {v:'N0.38',d:'8 Dec',t:['Refresh, Redo and Slot are now at the top of Today, so new tasks are one tap away.','The heading on Today is just “Today”.','The “new version” notice is smaller, and this page is new.']},
  {v:'N0.37',d:'7 Dec',t:['Refresh works properly again: a task moved to the top of your list, or marked top priority, comes into the day.']},
