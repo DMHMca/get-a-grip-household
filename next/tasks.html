@@ -1576,7 +1576,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.42';
+var APP_VERSION='N0.43';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2930,7 +2930,6 @@ function planBlocks(pl){
       h('button',{onclick:function(ev){ev.stopPropagation();tickItem(it);}},[r.done?'Untick':'Tick']),changeBtn(pl,it,r,''),r.done||r.gone?null:waitBtn(it,r,'')].filter(Boolean)));
     grid.appendChild(tile);
   });
-  if(openLit(pl).length<6)grid.appendChild(h('button',{class:'tile add','aria-label':'Add a small one',onclick:function(){ui.swap={pid:pl.id,item:null,kind:'little'};ui.sheet={type:'swap'};render();}},[svg(ICON.plus,18),h('span',{text:'Add a small one'})]));
   wrap.appendChild(grid);
   wrap.appendChild(newSmallLink());
   return wrap;
@@ -3951,6 +3950,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.43',d:'10 Dec',t:['Today no longer has the dashed “Add a small one” box; “Add a new small task” is the one place to add.']},
  {v:'N0.42',d:'10 Dec',t:['Fixed: pressing “Add to my day” in the Slot panel could break the app and leave a blank screen. It now adds the task, and any damaged day is repaired when the app opens.']},
  {v:'N0.41',d:'10 Dec',t:['If a screen ever fails to draw, the app now closes the open panel and carries on, or offers a Reload button, instead of going blank.']},
  {v:'N0.40',d:'10 Dec',t:['The Help page now matches the app: linking phones through ⋮, Household link, the new top of Today, Slot, Done lists and the Lauren | Josh row.']},
