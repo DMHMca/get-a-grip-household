@@ -22,7 +22,7 @@
   --bg:#F3F4F2; --surface:#ffffff; --text:#1B1F1D; --muted:#5B625E;
   --line:#D9DCD8; --border:#BFC5C0; --accent:#5B3A7A; --on-accent:#ffffff;
   --tint:#ECE5F2; --scrim:rgba(27,31,29,.5); --dot:#B5BBB6; --danger:#8A4B00;
-  --big:#1F5F99; --big-edge:#123E66; --small:#E8A317; --small-edge:#7A5200; --reg:#8E3F9E;
+  --big:#1F5F99; --big-edge:#123E66; --small:#E8A317; --small-edge:#7A5200; --reg:#8E3F9E; --alert:#B3261E;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -32,14 +32,14 @@
     --bg:#15191A; --surface:#1F2527; --text:#E8ECEA; --muted:#A0A8A4;
     --line:#2F3639; --border:#4A5357; --accent:#C3A5E6; --on-accent:#21102F;
     --tint:#2E2638; --scrim:rgba(0,0,0,.6); --dot:#4A5357; --danger:#F0B45A;
-    --big:#7FB6E8; --big-edge:#BFE0FA; --small:#F0B93A; --small-edge:#FFE2A0; --reg:#D9A3E6;
+    --big:#7FB6E8; --big-edge:#BFE0FA; --small:#F0B93A; --small-edge:#FFE2A0; --reg:#D9A3E6; --alert:#FF8A80;
   }
 }
 :root[data-theme="dark"]{
   --bg:#15191A; --surface:#1F2527; --text:#E8ECEA; --muted:#A0A8A4;
   --line:#2F3639; --border:#4A5357; --accent:#C3A5E6; --on-accent:#21102F;
   --tint:#2E2638; --scrim:rgba(0,0,0,.6); --dot:#4A5357; --danger:#F0B45A;
-  --big:#7FB6E8; --big-edge:#BFE0FA; --small:#F0B93A; --small-edge:#FFE2A0; --reg:#D9A3E6;
+  --big:#7FB6E8; --big-edge:#BFE0FA; --small:#F0B93A; --small-edge:#FFE2A0; --reg:#D9A3E6; --alert:#FF8A80;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *,*::before,*::after{box-sizing:border-box}
@@ -262,6 +262,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .regdue .rdrow .tick{flex:none}
 .regdue .rdtext{flex:1;min-width:0;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:6px 0;overflow-wrap:anywhere}
 .regdue .rdate{flex:none;font-size:14px;font-weight:700;color:var(--reg);padding-right:2px}
+.regdue .rdrow.imp{border-left:4px solid var(--alert);padding-left:6px;margin-left:-6px}
+.regdue .rdate.imp{color:var(--alert);font-size:15px}
 .tile.add{border-style:dashed;border-left-style:dashed;color:var(--muted);align-items:center;justify-content:center;flex-direction:column;gap:2px;text-align:center;font-size:12px}
 .dayrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;color:var(--muted);font-size:14px;min-height:36px}
 .dayrow .sorts{padding:0;gap:6px}
@@ -727,6 +729,7 @@ function migrateParts(){
     delete t.parts;changed=true;
   });
   add.forEach(function(a){var i=S.tasks.findIndex(function(x){return x.id===a.after;});S.tasks.splice(i+1,0,a.task);});
+  S.tasks.forEach(function(t){if(t&&t.reg&&t.imp===undefined&&!t.done&&/insur/i.test(t.text||'')){t.imp=true;if(t.due&&(!t.lead||t.lead<=14))t.lead=42;t.updated=iso();changed=true;}});
   plans().forEach(function(pl){if(!Array.isArray(pl.items))pl.items=[];var n0=pl.items.length;pl.items=pl.items.filter(function(it){return it&&typeof it==='object';});if(pl.items.length!==n0)changed=true;});
   plans().forEach(function(pl){pl.items.forEach(function(it){if(it.pid){it.tid=it.pid;delete it.pid;changed=true;}});});
   return changed||add.length>0;
@@ -897,7 +900,8 @@ function addPayments(text){
     if(!name)return;
     var k=name.toLowerCase();if(have[k]){skipped++;return;}have[k]=1;
     var nt={id:uid(),text:name,activityId:null,created:now,done:null,updated:now,reg:true};
-    if(/^\d{4}-\d{2}-\d{2}$/.test(f[1]||'')){nt.due=f[1];nt.lead=14;}
+    var imp=/insur/i.test(name);if(imp)nt.imp=true;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(f[1]||'')){nt.due=f[1];nt.lead=imp?42:14;}
     var r=payRep(f[2]);if(r)nt.rep=r;
     if(f.slice(3).join(' | ').trim())nt.notes=f.slice(3).join(' | ').trim();
     fresh.push(nt);
@@ -943,7 +947,7 @@ function toggle(id){
 function rollNext(t){
   if(!t||isHH(t)||t.parent||!t.rep||t.rolled)return;
   var o=hhNextCopy(t),c={id:uid(),text:t.text,activityId:t.activityId||null,created:iso(),done:null,updated:iso(),rep:t.rep};
-  ['size','notes','dur','dev','reg','nm'].forEach(function(k){if(t[k]!=null)c[k]=t[k];});
+  ['size','notes','dur','dev','reg','nm','imp'].forEach(function(k){if(t[k]!=null)c[k]=t[k];});
   for(var k in o)c[k]=o[k];
   var i=S.tasks.indexOf(t);S.tasks.splice(i+1,0,c);t.rolled=true;t.rolledTo=c.id;
 }
@@ -1227,7 +1231,7 @@ function smallTabs(){
 }
 function payDate(k){var p=String(k).split('-');try{return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
 function payRows(){return S.tasks.filter(function(t){return t.reg&&!t.done&&!isChild(t);}).sort(function(a,b){var x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:0;});}
-function payLine(t){var b=[];if(t.due)b.push('Due '+payDate(t.due));if(t.rep){var r=HH_REPS.filter(function(x){return x[0]===t.rep;})[0];if(r)b.push(r[1]);}return b.join(' · ')||'No date yet';}
+function payLine(t){var b=[];if(t.imp)b.push('! Important');if(t.due)b.push('Due '+payDate(t.due));if(t.rep){var r=HH_REPS.filter(function(x){return x[0]===t.rep;})[0];if(r)b.push(r[1]);}return b.join(' · ')||'No date yet';}
 function payRow(t,done){
   return h('div',{class:'row'+(done?' done':''),'data-id':t.id},[
     h('button',{class:'tick','aria-label':(done?'Untick: ':'Tick: ')+t.text,onclick:function(){toggle(t.id);}},[tickIcon(!!done)]),
@@ -1259,15 +1263,15 @@ function payPage(){
 function regDueNow(){
   if(getScope()==='hh')return [];
   return S.tasks.filter(function(t){if(!t.reg||t.done||!t.due||isChild(t))return false;var n=daysTo(t.due);return n!==null&&n<=(t.lead||14);})
-    .sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0;});
+    .sort(function(a,b){if(!!a.imp!==!!b.imp)return a.imp?-1:1;return a.due<b.due?-1:a.due>b.due?1:0;});
 }
 function regStrip(){
   var rows=regDueNow();if(!rows.length)return null;
   return h('div',{class:'regdue',role:'group','aria-label':'Regular payments coming up'},rows.map(function(t){
-    return h('div',{class:'rdrow'},[
+    return h('div',{class:'rdrow'+(t.imp?' imp':'')},[
       h('button',{class:'tick','aria-label':'Tick: '+t.text,onclick:function(){toggle(t.id);}},[tickIcon(false)]),
       h('button',{class:'rdtext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[t.text]),
-      h('span',{class:'rdate',text:oShort(t.due)})]);}));
+      h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]);}));
 }
 function listPage(kind){
   var rows=kind==='small'?smallRows():masterRows();
@@ -1685,7 +1689,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.45';
+var APP_VERSION='N0.47';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3376,6 +3380,8 @@ function newPaySheet(N){
   var dt=h('textarea',{id:'nidetails','aria-label':'Details',placeholder:'How to pay or renew: a web address, a phone number, anything useful',style:'min-height:80px;resize:none',autocapitalize:'sentences',oninput:function(e){N.details=e.target.value;}});
   dt.value=N.details||'';
   var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[dt]));
+  var impBtnN=h('button',{class:'btn',type:'button','aria-pressed':N.imp?'true':'false',onclick:function(){N.imp=!N.imp;if(N.imp&&N.due&&(N.lead||0)<42)N.lead=42;render();}},[N.imp?'! Important. Tap to remove':'Mark as important (shows in red)']);
+  var secImp=makeSec('imp','Important',N.imp?'on':'off',h('div',{class:'pbody'},[impBtnN,h('p',{class:'note',style:'padding:0',text:'Shows in red on Today and comes in six weeks before its date.'})]));
   var secOften=null,secDate=null;
   var dp=dueParts(N,function(){if(secOften)secOften.setSummary(repSum(N));if(secDate)secDate.setSummary(dateSum(N));},function(){});
   secOften=makeSec('often','How often',repSum(N),h('div',{class:'pbody'},[dp.often]));
@@ -3396,9 +3402,10 @@ function newPaySheet(N){
     if((N.details||'').trim())n.notes=N.details.trim();
     if(N.rep)n.rep=N.rep;
     if(N.due){n.due=N.due;if(N.lead)n.lead=N.lead;}
+    if(N.imp){n.imp=true;if(n.due&&(n.lead||0)<42)n.lead=42;}
     S.tasks.unshift(n);ui.ni=null;ui.sheet=null;commit();
   }
-  return fullSheet('New regular payment',cancel,'Save',save,[bandEl('REGULAR PAYMENT','small',ti),h('div',{class:'secgrid'},[secPaste.el,secOften.el,secDate.el,secDet.el])]);
+  return fullSheet('New regular payment',cancel,'Save',save,[bandEl('REGULAR PAYMENT','small',ti),h('div',{class:'secgrid'},[secPaste.el,secOften.el,secDate.el,secImp.el,secDet.el])]);
 }
 function newItemSheet(){
   var N=ui.ni;if(!N)return null;
@@ -3476,7 +3483,7 @@ function editSheet(){
     if(!child&&nowBig!==wasBig)setSize(t,nowBig);
     if(openParts===true)ui.partsOpen[t.id]=true;
     t.text=v;
-    if(!child&&!isHH(t)){if(regNow)t.reg=true;else delete t.reg;}
+    if(!child&&!isHH(t)){if(regNow)t.reg=true;else delete t.reg;if(t.reg){if(impNow){t.imp=true;if(!wasImp&&t.due&&(t.lead||0)<42)t.lead=42;}else if(wasImp||t.imp!==undefined)t.imp=false;}}
     if(!child)t.activityId=(st.act&&String(st.act).indexOf('hh:')===0)?hhActFor(st.act.slice(3)):(st.act||null);
     t.updated=iso();
     if(durRadio.value())t.dur=durRadio.value();else delete t.dur;
@@ -3550,11 +3557,15 @@ function editSheet(){
   var bBig=h('button',{class:'sb',type:'button','aria-pressed':wasBig?'true':'false',onclick:function(){nowBig=true;bBig.setAttribute('aria-pressed','true');bSmall.setAttribute('aria-pressed','false');}},[house(true),'Big']);
   var setKids=[];
   if(!child)setKids.push(h('div',{class:'seg segj',role:'group','aria-label':'Size'},[bSmall,bBig]));
-  var regNow=!!t.reg;
+  var regNow=!!t.reg,impNow=!!t.imp,wasImp=!!t.imp;
   if(!child&&!isHH(t)){
     var bL0=h('button',{class:'sb',type:'button','aria-pressed':regNow?'false':'true',onclick:function(){regNow=false;bL0.setAttribute('aria-pressed','true');bL1.setAttribute('aria-pressed','false');}},['Small list']);
     var bL1=h('button',{class:'sb',type:'button','aria-pressed':regNow?'true':'false',onclick:function(){regNow=true;bL1.setAttribute('aria-pressed','true');bL0.setAttribute('aria-pressed','false');}},['Regular payments']);
     setKids.push(h('div',{class:'seg segj',role:'group','aria-label':'Which list it is on'},[bL0,bL1]));
+    if(t.reg){
+      var impBtn=h('button',{class:'btn',type:'button','aria-pressed':impNow?'true':'false',onclick:function(){impNow=!impNow;impBtn.setAttribute('aria-pressed',impNow?'true':'false');impBtn.textContent=impNow?'! Important. Tap to remove':'Mark as important (shows in red)';}},[impNow?'! Important. Tap to remove':'Mark as important (shows in red)']);
+      setKids.push(impBtn);
+    }
   }
   if(isHH(t)&&!child&&!t.done){
     if(ui.topMsg)setKids.push(h('p',{class:'note',style:'padding:0',text:ui.topMsg}));
@@ -4077,10 +4088,10 @@ function dueParts(t,onChange,save,hhForce){
     if(t.rep&&hh&&hhCanOther())o.push(h('select',{class:'sel','aria-label':'Whose turn next',onchange:function(e){if(e.target.value)t.alt=true;else delete t.alt;t.updated=iso();sv();}},[h('option',{value:'',text:'The same person every time',selected:!t.alt}),h('option',{value:'1',text:'Take turns: the next one goes to the other person',selected:!!t.alt})]));
     often.replaceChildren.apply(often,o);
     var d=[h('input',{type:'date','aria-label':'Due date',value:t.due||'',style:'font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)',
-      onchange:function(e){var v=e.target.value;if(v){t.due=v;if(t.reg&&t.lead==null)t.lead=14;}else{delete t.due;delete t.lead;}t.updated=iso();sv();draw();}})];
+      onchange:function(e){var v=e.target.value;if(v){t.due=v;if(t.reg&&t.lead==null)t.lead=t.imp?42:14;}else{delete t.due;delete t.lead;}t.updated=iso();sv();draw();}})];
     if(hh)d.push(h('div',{class:'note',style:'padding:0',text:'Optional. A reminder comes to the phone a week and the day before.'}));
     if(t.due)d.push(h('select',{class:'sel','aria-label':'Comes into the list',onchange:function(e){var v=+e.target.value;if(v)t.lead=v;else delete t.lead;t.updated=iso();sv();}},
-      [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[56,'Eight weeks before']].map(function(o2){return h('option',{value:String(o2[0]),text:o2[1],selected:(t.lead||0)===o2[0]});})));
+      [[0,'Straight away'],[7,'A week before'],[14,'Two weeks before'],[28,'Four weeks before'],[42,'Six weeks before'],[56,'Eight weeks before']].map(function(o2){return h('option',{value:String(o2[0]),text:o2[1],selected:(t.lead||0)===o2[0]});})));
     date.replaceChildren.apply(date,d);
     if(onChange)onChange();
   }
@@ -4103,13 +4114,15 @@ function updateBanner(){
   var sv=seenVer();
   if(!sv){markSeen();return null;}
   if(sv!==APP_VERSION)return h('div',{role:'status',style:'margin:4px 16px 0;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:8px;font-size:14px'},[
-    h('span',{style:'flex:1;min-width:0'},[h('span',{text:'Updated to '+APP_VERSION}),(CHANGES[0]&&CHANGES[0].t[0])?h('small',{style:'display:block;color:var(--muted);font-size:13px;line-height:1.3;margin-top:2px',text:CHANGES[0].t[0]}):null].filter(Boolean)),wn,
+    h('span',{style:'flex:1;min-width:0',text:'Updated to '+APP_VERSION}),wn,
     h('button',{class:'xbtn',type:'button','aria-label':'Dismiss',style:'flex:none;width:32px;height:32px',onclick:function(){markSeen();render();}},[svg('<path d="M6 6l12 12M18 6L6 18"/>',18)])]);
   return null;
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
- {v:'N0.45',d:'11 Dec',t:['“Create or paste a list” for regular payments is now a button above the list and a heading on the New regular payment screen, as on other tasks, as well as in the three-dot menu.','After an update, the small “Updated to” strip now says what is new in that version, not only the number.']},
+ {v:'N0.47',d:'11 Dec',t:['The small “Updated to” strip is back to showing just the version number and the What’s new button.']},
+ {v:'N0.46',d:'11 Dec',t:['Regular payments: a new “Six weeks before” choice for when a payment comes into Today.','A payment can be marked Important. On Today it shows with a red “!” and a red date, ahead of the others, and comes in six weeks early.','Anything with “insurance” in its name is marked Important, including ones already in your list, and pasted lines work the same way.']},
+ {v:'N0.45',d:'11 Dec',t:['“Create or paste a list” for regular payments is now a button above the list and a heading on the New regular payment screen, as on other tasks, as well as in the three-dot menu.']},
  {v:'N0.44',d:'11 Dec',t:['The Small page now has two tabs, Small tasks and Regular payments, and remembers which you left open. Regular payments are their own list, kept out of Small, Master and Today’s picks.','A regular payment with a date comes into Today by itself two weeks before, in its own plum-framed slot above the small tiles. Tick it and next year’s one is made.','Create or paste a list on the Regular payments tab takes lines like: name | 2027-01-01 | yearly | notes.','Repeating personal tasks now repeat when ticked (before, only household tasks did), and any dated task can come into your lists a set time before its date.']},
  {v:'N0.43',d:'10 Dec',t:['Today no longer has the dashed “Add a small one” box; “Add a new small task” is the one place to add.']},
  {v:'N0.42',d:'10 Dec',t:['Fixed: pressing “Add to my day” in the Slot panel could break the app and leave a blank screen. It now adds the task, and any damaged day is repaired when the app opens.']},

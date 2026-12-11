@@ -11,7 +11,7 @@ const ymd=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear
 const soon=ymd(10),far=ymd(60);
 await p.evaluate(([soon,far])=>{const S=GAGH.S,n=GAGH.iso();
   S.tasks.push({id:'n1',text:'Ordinary small job',created:n,updated:n});
-  S.tasks.push({id:'r1',text:'Car insurance',created:n,updated:n,reg:true,due:soon,lead:14,rep:'year'});
+  S.tasks.push({id:'r1',text:'Car insurance',created:n,updated:n,reg:true,due:soon,lead:14,rep:'year',imp:false});
   S.tasks.push({id:'r2',text:'Domain renewal',created:n,updated:n,reg:true,due:far,lead:14,rep:'year'});
   S.tasks.push({id:'r3',text:'Boiler service',created:n,updated:n,reg:true});
   S.tasks.push({id:'c1',text:'Water the plants',created:n,updated:n,rep:'week'});
@@ -104,4 +104,38 @@ await p.evaluate(([far])=>{const n=GAGH.iso();GAGH.S.tasks.push({id:'l1',text:'F
 await p.waitForTimeout(300);
 const lt=await p.locator('.list').innerText();
 console.log('Lead time hides a far-off personal task:',!/Far off task/.test(lt));if(/Far off task/.test(lt))fail('lead time');
+// ---- Important payments (N0.46)
+await p.evaluate(([in35,in20])=>{const n=GAGH.iso();
+  GAGH.S.tasks.push({id:'i1',text:'Travel insurance cover',created:n,updated:n,reg:true,due:in35,lead:14,rep:'year'});
+  GAGH.S.tasks.push({id:'i2',text:'Gym membership',created:n,updated:n,reg:true,due:in20,lead:14,rep:'year'});
+  GAGH.commit();},[ymd(35),ymd(12)]);
+await p.goto(B+'tasks.html');await p.waitForTimeout(1000);
+const mig=await p.evaluate(()=>{const t=GAGH.S.tasks.find(x=>x.id==='i1'),g=GAGH.S.tasks.find(x=>x.id==='i2');return [t.imp,t.lead,g.imp,g.lead];});
+console.log('Existing insurance payment became Important with six weeks:',JSON.stringify(mig));
+if(mig[0]!==true||mig[1]!==42||mig[2]!==undefined||mig[3]!==14)fail('migration');
+await nav('Today');await p.waitForTimeout(500);
+let stripTxt=(await p.locator('.regdue').innerText()).split('\n').filter(Boolean);
+console.log('Strip lines:',JSON.stringify(stripTxt));
+const impCount=await p.locator('.regdue .rdate.imp').count();
+console.log('Red date marker on the important one, shown first:',impCount===1,/Travel insurance cover/.test(stripTxt[0]||''));
+if(impCount!==1||!/Travel insurance cover/.test(stripTxt[0]||''))fail('important strip');
+// mark another important from the Edit screen, six weeks option exists
+await nav('Small');await p.waitForTimeout(300);
+await p.getByRole('button',{name:'Regular payments'}).first().click();await p.waitForTimeout(300);
+await p.getByRole('button',{name:'Edit task: Gym membership'}).click();await p.waitForTimeout(500);
+const opts=await p.evaluate(()=>[...document.querySelectorAll('.sheet select[aria-label="Comes into the list"] option')].map(o=>o.textContent));
+console.log('Lead choices:',JSON.stringify(opts));if(!opts.includes('Six weeks before'))fail('six weeks option missing');
+await p.locator('.sheet').getByText('Set up').first().click();await p.waitForTimeout(200);
+await p.getByRole('button',{name:'Mark as important (shows in red)'}).click();
+await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(500);
+const g2=await p.evaluate(()=>{const t=GAGH.S.tasks.find(x=>x.id==='i2');return [t.imp,t.lead];});
+console.log('Marked important in Edit:',JSON.stringify(g2));if(g2[0]!==true||g2[1]!==42)fail('edit important');
+// paste: insurance lines are important by themselves
+await p.getByRole('button',{name:'Create or paste a list'}).first().click();await p.waitForTimeout(300);
+await p.locator('#bulkin').fill('Home insurance | 2027-02-01 | yearly\nBin collection fee | 2027-02-01 | yearly');
+await p.getByRole('button',{name:'Turn lines into tasks'}).click();await p.waitForTimeout(400);
+const pi=await p.evaluate(()=>['Home insurance','Bin collection fee'].map(n=>{const t=GAGH.S.tasks.find(x=>x.text===n);return [t.imp===true,t.lead];}));
+console.log('Pasted insurance is Important, other is not:',JSON.stringify(pi));
+if(!(pi[0][0]&&pi[0][1]===42&&!pi[1][0]&&pi[1][1]===14))fail('paste importance');
+await p.getByRole('button',{name:'Done'}).first().click();await p.waitForTimeout(300);
 console.log('errors',JSON.stringify(errs));await b.close();})();
