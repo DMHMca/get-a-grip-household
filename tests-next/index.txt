@@ -59,3 +59,4 @@ refresh-new-order:
 whats-new:
 slot-lists-all:
 slot-add-to-day:
+regular-payments:
