@@ -62,9 +62,25 @@ await p.locator('#sheetin').fill('Test TV licence');
 await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(500);
 const made=await p.evaluate(()=>GAGH.S.tasks.find(t=>t.text==='Test TV licence'));
 console.log('Saved as regular payment:',!!(made&&made.reg));if(!(made&&made.reg))fail('new payment not saved');
+// the New screen has its own Create or paste a list heading, and the tab has a visible button
+await p.getByRole('button',{name:'Add a regular payment'}).click();await p.waitForTimeout(300);
+const hasHead=await p.locator('.sheet').getByText('Create or paste a list').count();
+console.log('New payment screen has the list heading:',hasHead>0);if(!hasHead)fail('no list heading on the new screen');
+await p.locator('.sheet').getByText('Create or paste a list').first().click();await p.waitForTimeout(200);
+await p.locator('#nilist').fill('Pasted from new screen | 2027-06-01 | yearly');
+await p.getByRole('button',{name:'Turn lines into tasks'}).click();await p.waitForTimeout(500);
+const np=await p.evaluate(()=>GAGH.S.tasks.find(t=>t.text==='Pasted from new screen'));
+console.log('Pasted on the new screen:',JSON.stringify(np&&[np.due,np.rep,np.reg]),'| screen closed:',await p.locator('.sheet').count()===0);
+if(!(np&&np.reg&&np.due==='2027-06-01'&&np.rep==='year'))fail('paste on new screen');
+const btn=await p.getByRole('button',{name:'Create or paste a list'}).count();
+console.log('Visible button on the tab:',btn>0);if(!btn)fail('no visible paste button on the tab');
+await p.getByRole('button',{name:'Create or paste a list'}).first().click();await p.waitForTimeout(300);
+console.log('Button opens the paste screen:',await p.locator('#bulkin').count()===1);
+if(await p.locator('#bulkin').count()!==1)fail('button did not open paste screen');
+await p.getByRole('button',{name:'Cancel'}).first().click();await p.waitForTimeout(300);
 // paste a list
 await p.getByRole('button',{name:/^More/}).click();await p.waitForTimeout(300);
-await p.getByText('Create or paste a list').first().click();await p.waitForTimeout(400);
+await p.locator('.sheet').getByText('Create or paste a list').first().click();await p.waitForTimeout(400);
 await p.locator('#bulkin').fill('Vitality | 2026-12-15 | yearly | Member zone online\nGas bill | | monthly\n- Art Fund | 2027-03-01 | every year | membership\nCar insurance | 2027-01-01 | yearly');
 await p.getByRole('button',{name:'Turn lines into tasks'}).click();await p.waitForTimeout(500);
 const pasted=await p.evaluate(()=>GAGH.S.tasks.filter(t=>['Vitality','Gas bill','Art Fund'].includes(t.text)).map(t=>[t.text,t.due||'',t.rep||'',t.lead||0,!!t.reg,t.notes||'']));
