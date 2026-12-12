@@ -1276,7 +1276,8 @@ function regStrip(){
 function listPage(kind){
   var rows=kind==='small'?smallRows():masterRows();
   var lk=[];
-  if(kind==='small')lk.push(smallTabs());
+  if(kind==='small'){lk.push(smallTabs());
+    lk.push(h('div',{class:'ww',style:'padding-top:0;padding-bottom:6px'},[h('button',{class:'btn',type:'button',onclick:function(){ui.sheet={type:'bulk',actId:null,big:false};render();}},[svg(ICON.list,20),'Create or paste a list'])]));}
   if(rows.length)lk.push(h('div',{class:'smalllist'},rows.map(function(r){return taskRow(r.t,true,{owner:r.owner,master:true});})));
   else lk.push(h('div',{class:'empty',text:'Nothing left to do. Tap + to add a task.'}));
   doneSection(false).forEach(function(e){lk.push(e);});
@@ -1689,7 +1690,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.47';
+var APP_VERSION='N0.48';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4120,6 +4121,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.48',d:'12 Dec',t:['The Small list now has a “Create or paste a list” button above it. Paste one task per line and each becomes its own small task (before, this was only in the three-dot menu, or made subtasks inside a task).']},
  {v:'N0.47',d:'11 Dec',t:['The small “Updated to” strip is back to showing just the version number and the What’s new button.']},
  {v:'N0.46',d:'11 Dec',t:['Regular payments: a new “Six weeks before” choice for when a payment comes into Today.','A payment can be marked Important. On Today it shows with a red “!” and a red date, ahead of the others, and comes in six weeks early.','Anything with “insurance” in its name is marked Important, including ones already in your list, and pasted lines work the same way.']},
  {v:'N0.45',d:'11 Dec',t:['“Create or paste a list” for regular payments is now a button above the list and a heading on the New regular payment screen, as on other tasks, as well as in the three-dot menu.']},
