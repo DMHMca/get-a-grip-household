@@ -8,13 +8,16 @@ A to-do and planning app for a household of two, Lauren and Josh, forked from th
 
 ## The owner and how to work with him
 
-- He has very little coding experience. Explain in plain English and give step-by-step instructions for anything he must do, saying exactly what he should see on screen.
-- British English. Short, practical, direct prose rather than bullet lists.
-- Give web addresses as clickable markdown links with a few words on what each opens. He often works on a phone, where copying is tedious.
-- Never ask him to paste secrets into chat. Use the tool's own sign-in.
-- He dictates, so messages can be garbled. If a request is ambiguous or he is thinking aloud, say in a sentence or two what you understand and wait for a yes. If it is clear, just do it.
+- Not a programmer, but technically and strategically expert. Explain code and tool terms; do not simplify the reasoning.
+- British English. Be terse. When something is finished, say so in a line. Beyond that, say only what he needs to know, decide or do, including anything that failed, was not checked or carries a risk.
+- Do the work yourself wherever your tools allow, including in the browser. Hand him only what you cannot or must not do.
+- When he must act, give one simple step, then stop. He usually replies with a screenshot; check it, then give the next. Put anything to copy in its own block, and give web addresses as clickable links.
+- Major work, or anything hard to undo: agree the goals, structure, pitfalls and plan with him first. Quick jobs: state the approach and main pitfall in a line or two, then get on with it.
+- If an attempt fails, find out why before trying again.
+- Use a tested script, not a model, for anything that must be repeatable.
+- He dictates, so messages can be garbled. If a request is ambiguous, say what you understand and wait for a yes.
 - Never remove or rename something he has not clearly asked you to.
-- After each piece of work, say what changed, how to see it, and honestly what was and was not tested.
+- Never ask him to paste secrets into chat.
 
 ## Where to look
 
