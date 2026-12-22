@@ -35,7 +35,8 @@ No libraries and no build step: static files on GitHub Pages (branch `main`, roo
 | `worker/worker.js` | The Cloudflare Worker: one JSON document per household code in KV (with a version check so two devices cannot overwrite each other), the reminder sign-ups, and a daily check that sends the reminders. |
 | `privacy.html`, `help.html` | The privacy page, and the Help page: the idea in three paragraphs, how-tos for the less obvious parts, and a technical section for a developer (how it is built, how to fork it, how personal tasks could be scrambled). Reachable from the ⋮ menus. |
 | `tests/` | Scripted-browser checks (see `tests/README.md`). |
-| `CLAUDE.md` | The full project brief, with the current state first and every decision recorded. Read this before changing anything. |
+| `CLAUDE.md` | The short project brief. Read this before changing anything. |
+| `docs/HISTORY.md` | Every decision recorded, with detailed notes. Search it when needed. |
 
 Data on a device lives in `localStorage`: `household.doc.v2` (the shared list), `household.local.v2` (this device's settings) and `gagh.*` (My day's personal tasks and settings). The two sides of the app share one origin with the owner's personal Get a grip, so every key here is prefixed so that the two can never touch each other's data.
 
