@@ -1,6 +1,6 @@
 // Get a grip inbox: a holding place for tasks sent from Claude, Gemini, Codex, a browser button or the Android share menu.
 // Nothing here is a copy of the owner's task list. Each pending item sits in KV until the app files or dismisses it.
-//   POST /add        {title, details?, subtasks?[], source?, id?}      add one (id = optional "same task, don't repeat me" key)
+//   POST /add        {title, details?, subtasks?[], due?, source?, id?}  (due = YYYY-MM-DD)      add one (id = optional "same task, don't repeat me" key)
 //   GET  /list                                                           everything waiting
 //   POST /ack        {ids:[...]}                                         delete items the app has dealt with
 //   POST /mcp/<key>  JSON-RPC (Model Context Protocol), one tool: add_task
@@ -26,7 +26,10 @@ function clean(b) {
   if (!b || typeof b !== 'object') return null;
   const title = clip(b.title, 500).trim(); if (!title) return null;
   const subs = Array.isArray(b.subtasks) ? b.subtasks.map(x => clip(x, 300).trim()).filter(Boolean).slice(0, 50) : [];
-  return { title, details: clip(b.details, 8000).trim(), subtasks: subs, source: clip(b.source, 120).trim() };
+  const out = { title, details: clip(b.details, 8000).trim(), subtasks: subs, source: clip(b.source, 120).trim() };
+  const due = clip(b.due, 10).trim();
+  if (/^\d{4}-\d\d-\d\d$/.test(due) && !isNaN(Date.parse(due + 'T00:00:00Z')) && new Date(due + 'T00:00:00Z').toISOString().slice(0, 10) === due) out.due = due;
+  return out;
 }
 async function add(env, b) {
   const c = clean(b); if (!c) return { error: 'a title is needed', status: 400 };
@@ -54,6 +57,7 @@ const TOOL = {
     title: { type: 'string', description: 'The task, short and in plain English, for example "Retire the eBay copy on the 4080".' },
     details: { type: 'string', description: 'Optional notes, links or context.' },
     subtasks: { type: 'array', items: { type: 'string' }, description: 'Optional steps, in order.' },
+    due: { type: 'string', description: 'Optional date the task is due or should be looked at, as YYYY-MM-DD, for example 2027-03-15. Only set it when the user gave or agreed a date; otherwise leave it out.' },
     source: { type: 'string', description: 'Where this came from.' } }, required: ['title'] }
 };
 async function mcp(env, req) {

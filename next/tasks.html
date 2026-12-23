@@ -1401,6 +1401,7 @@ function ibConnect(text,cb){
 /* turn a waiting item into a real task: the New task screen, filled in; saving it clears it from the inbox */
 function ibToTask(it){
   ui.ni={kind:'small',text:it.title||'',hh:false,who:hhMe(),act:'',subs:(it.subtasks||[]).slice(),list:'',details:it.details||'',ibId:it.id};
+  if(/^\d{4}-\d\d-\d\d$/.test(it.due||''))ui.ni.due=it.due;
   ui.sheet={type:'newitem'};render();
 }
 function ibWhen(at){try{var d=new Date(at);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -1428,6 +1429,7 @@ function viewInbox(){
         h('div',{style:'font-weight:700;font-size:17px;overflow-wrap:anywhere',text:it.title}),
         it.details?h('div',{class:'note',style:'padding:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere',text:it.details}):null,
         (it.subtasks&&it.subtasks.length)?h('ol',{style:'margin:6px 0 0;padding-left:22px;font-size:15px'},it.subtasks.map(function(x){return h('li',{text:x});})):null,
+        it.due&&/^\d{4}-\d\d-\d\d$/.test(it.due)?h('div',{class:'note',style:'padding:4px 0 0;font-weight:700',text:'Date: '+niceDate(it.due)}):null,
         h('div',{class:'note',style:'padding:6px 0 8px',text:[it.source,ibWhen(it.at)].filter(Boolean).join(' · ')}),
         h('div',{class:'two'},[h('button',{class:'btn primary',type:'button','aria-label':'Add as a task: '+it.title,onclick:function(){ibToTask(it);}},['Add as a task']),
           h('button',{class:'btn',type:'button','aria-label':'Dismiss: '+it.title,onclick:function(){if(confirm('Dismiss “'+it.title+'”? It is removed from the inbox.'))ibAck([it.id]);}},['Dismiss'])])].filter(Boolean)));
@@ -1690,7 +1692,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.48';
+var APP_VERSION='N0.49';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3425,6 +3427,9 @@ function newItemSheet(){
   var turn=h('button',{class:'btn',type:'button',onclick:function(){
     var ls=listLines(N.list);if(!ls.length)return;ls.forEach(function(x){N.subs.push(x);});N.list='';render();}},['Turn lines into subtasks']);
   var secList=makeSec('list','Create or paste a list','one per line',h('div',{class:'pbody'},[lb,h('div',{class:'btns'},[turn])]));
+  var secDateN=null;
+  var dpN=dueParts(N,function(){if(secDateN)secDateN.setSummary(dateSum(N));},function(){});
+  secDateN=makeSec('date','Date',dateSum(N),h('div',{class:'pbody'},[dpN.date]));
   var nsIn=h('input',{type:'text',id:'nisubadd','aria-label':'Add a subtask',placeholder:'Add a subtask',autocomplete:'off',autocapitalize:'sentences',enterkeyhint:'done',style:'flex:1;min-width:0;min-height:48px',
     onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();nsAdd();}}});
   function nsAdd(){var v=nsIn.value.trim();if(!v)return;N.subs.push(v);pinsOpenNext('newsubs');ui.focusSub=true;render();}
@@ -3442,16 +3447,17 @@ function newItemSheet(){
     var txt=(N.text||'').trim();if(!txt){ti.focus();return;}
     var subs=N.subs.concat(listLines(N.list)),actId=N.hh?hhActFor(String(N.act||'hh:wild').slice(3)):(N.act||null);
     try{var sc=getScope();if((N.hh&&sc==='me')||(!N.hh&&sc==='hh'))LS.setItem('scope','all');}catch(e){}
-    if(N.hh&&hhCanOther()&&N.who!==hhMe()){hhGiveNew(txt,big?'big':'small',actId,subs);ui.ni=null;ui.sheet=null;render();return;}
+    if(N.hh&&hhCanOther()&&N.who!==hhMe()){hhGiveNew(txt,big?'big':'small',actId,subs,N.due,N.lead);ui.ni=null;ui.sheet=null;render();return;}
     var id=uid(),n={id:id,text:txt,activityId:actId,created:iso(),done:null,updated:iso()};
     if(big)n.size='big';
     if((N.details||'').trim())n.notes=N.details.trim();
+    if(N.due){n.due=N.due;if(N.lead)n.lead=N.lead;}
     S.tasks.unshift(n);subs.forEach(function(x){addSub(id,x);});
     if(N.toDay&&!big)addToDay(n);
     var ibId=N.ibId;ui.ni=null;ui.sheet=null;commit();if(ibId)ibAck([ibId]);
   }
   return fullSheet(big?'New big task':'New small task',cancel,'Save',save,
-    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),sizeRow,N.toDay&&!big?h('p',{class:'note',style:'padding:8px 16px 0',text:'It goes to the top of your Small list and to the front of today. If you already have six small ones still to do, the last one moves out of the day (it stays in your Small list).'}):null,ww,secList.el,secSubs.el,secDet.el].filter(Boolean));
+    [bandEl(big?'BIG TASK':'SMALL TASK',big?'big':'small',ti),sizeRow,N.toDay&&!big?h('p',{class:'note',style:'padding:8px 16px 0',text:'It goes to the top of your Small list and to the front of today. If you already have six small ones still to do, the last one moves out of the day (it stays in your Small list).'}):null,ww,secDateN.el,secList.el,secSubs.el,secDet.el].filter(Boolean));
 }
 
 /* EDIT task: one layout for a big task, a small task and a subtask */
@@ -3583,7 +3589,7 @@ function editSheet(){
   if(partEl)secPart=makeSec('part','Part of',par?par.text:(childrenOf(t).length?'move subtasks':'none'),h('div',{class:'pbody'},[partEl]));
   secOften=makeSec('often','How often',repSum(t),h('div',{class:'pbody'},[dp.often]));
   secDate=makeSec('date','Date',dateSum(t),h('div',{class:'pbody'},[dp.date]));
-  var grid=h('div',{class:'secgrid'},[secList&&secList.el,secWait&&secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secOften.el,secDate.el,secSet&&secSet.el].filter(Boolean));
+  var grid=h('div',{class:'secgrid'},[secDate.el,secOften.el,secList&&secList.el,secWait&&secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secSet&&secSet.el].filter(Boolean));
   var catTail=child?'':' · '+stripEmoji(catName).toUpperCase();
   var band=bandEl((child?'SUBTASK':wasBig?'BIG TASK':'SMALL TASK')+catTail,(child?(par&&isBig(par)):wasBig)?'big':'small',ti);
   var partOf=par?h('button',{class:'partof',type:'button',onclick:function(){goEdit(par.id);}},[svg('<path d="M15 5l-7 7 7 7"/>',16),'Part of: '+par.text]):null;
@@ -4121,6 +4127,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.49',d:'23 Dec',t:['A task sent to the inbox can now carry a date. When you tap Add as a task, the New task screen opens with that date already filled in, and the inbox shows it too.','The New task screen has a Date heading, so you can set a date there without saving first.','On the Edit screen, Date and How often now come first instead of last, so there is no scrolling to reach them.']},
  {v:'N0.48',d:'12 Dec',t:['The Small list now has a “Create or paste a list” button above it. Paste one task per line and each becomes its own small task (before, this was only in the three-dot menu, or made subtasks inside a task).']},
  {v:'N0.47',d:'11 Dec',t:['The small “Updated to” strip is back to showing just the version number and the What’s new button.']},
  {v:'N0.46',d:'11 Dec',t:['Regular payments: a new “Six weeks before” choice for when a payment comes into Today.','A payment can be marked Important. On Today it shows with a red “!” and a red date, ahead of the others, and comes in six weeks early.','Anything with “insurance” in its name is marked Important, including ones already in your list, and pasted lines work the same way.']},
@@ -4629,9 +4636,10 @@ function hhGiveAll(actId,toIdx){
   hhPutDoc(d);if(n)hhNotify(toIdx,HH.NAMES[hhMe()]+' gave you '+n+' task'+(n===1?'':'s'),hhAreaName(area));if(hhPull())commit(true);else render();hhSync();return n;
 }
 /* a new task made for the other person, straight into the shared list under a chosen category */
-function hhGiveNew(text,size,actId,subs){
+function hhGiveNew(text,size,actId,subs,due,lead){
   var o=1-hhMe(),d=hhDoc(),id=uid(),area=hhAreaOf({activityId:actId});
   d.tasks.push({id:id,text:text,size:size,area:area,tag:'',to:o,by:hhMe(),done:false,n:Date.now(),updated:iso()});
+  if(due){d.tasks[d.tasks.length-1].due=due;if(lead)d.tasks[d.tasks.length-1].lead=lead;}
   (subs||[]).forEach(function(x,i){d.tasks.push({id:uid(),text:x,parent:id,area:area,tag:'',to:o,by:hhMe(),done:false,n:Date.now()+i+1,updated:iso()});});
   hhPutDoc(d);hhNotify(o,HH.NAMES[hhMe()]+' gave you a task',text);ui.flash='Added to '+HH.NAMES[o]+'’s list: '+text+(hhLinked()?'':'. '+HH_UNLINKED);hhSync();render();return true;
 }
@@ -4812,7 +4820,7 @@ function oEditSheet(){
   var doneBtn=h('button',{class:'btn primary',type:'button',onclick:function(){if(!apply())return;ui.sheet=null;oToggle(t.id);}},[child?(t.done?'Finished. Untick':'Mark finished'):(t.done?'Finished. Untick the whole task':'Mark the whole task finished')]);
   var delBtn=h('button',{class:'btn danger',type:'button',onclick:function(){var dd=fresh();dd.gone=dd.gone||[];[t.id].concat(dd.tasks.filter(function(x){return x.parent===t.id;}).map(function(x){return x.id;})).forEach(function(i){dd.gone.push({id:i,at:iso()});});
     dd.tasks=dd.tasks.filter(function(x){return x.id!==t.id&&x.parent!==t.id;});hhPutDoc(dd);ui.sheet=null;hhSync();render();}},['Delete']);
-  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,ww,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secList&&secList.el,secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secOften.el,secDate.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
+  return fullSheet('Edit task',closeSheet,'Save',save,[partOf,band,ww,secSubs&&secSubs.el,h('div',{class:'secgrid'},[secDate.el,secOften.el,secList&&secList.el,secWait.el,secDet.el,secTime.el,secPart&&secPart.el,secSet&&secSet.el].filter(Boolean))].filter(Boolean),[doneBtn,delBtn]);
 }
 function viewOther(){
   var me=hhMe(),o=1-me,nm=HH.NAMES[o],d=hhDoc();

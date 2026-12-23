@@ -52,4 +52,20 @@ const B='http://localhost:8765/get-a-grip-household/next/';
   const left2=await (await call('/list','GET')).json();
   console.log('10 dismissed: inbox now',left2.items.length,'| app says:',(await p.locator('.list').innerText()).includes('Nothing is waiting'));
   console.log('11 help text is on the page:',(await p.locator('.list').innerText()).includes('add to inbox'));
+  // a date sent with the item (due, YYYY-MM-DD): the worker keeps a good one, drops a bad one, and the New task screen arrives with it filled in
+  await call('/add','POST',{title:'Test the backup restore',due:'2027-03-15',source:'Claude chat'});
+  await call('/add','POST',{title:'Bad date item',due:'next tuesday'});
+  await call('/add','POST',{title:'Impossible date item',due:'2027-02-31'});
+  const dl=(await (await call('/list','GET')).json()).items;
+  console.log('12 worker keeps a good date, drops bad ones:',dl.map(i=>i.title+'='+(i.due||'none')).join(' | '));
+  await p.locator('.menubtn').click();await p.waitForTimeout(200);await p.locator('.sheet .opt',{hasText:'Inbox'}).click();await p.waitForTimeout(500);
+  await p.getByRole('button',{name:'Check now'}).click();await p.waitForTimeout(1000);
+  console.log('13 inbox page shows the date:',(await p.locator('.ibitem',{hasText:'Test the backup restore'}).innerText()).includes('Date:'));
+  await p.getByRole('button',{name:'Add as a task: Test the backup restore'}).click();await p.waitForTimeout(500);
+  console.log('14 New task screen has the date filled in:',(await p.locator('.sheet').innerText()).replace(/\s+/g,' ').match(/Date[^A-Z]{0,20}[0-9A-Za-z ]{0,12}/)[0]);
+  await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(1200);
+  console.log('15 saved with the due date:',await p.evaluate(()=>{const x=GAGH.S.tasks.find(t=>t.text==='Test the backup restore');return x&&x.due;}));
+  // Edit screen: Date comes first among the headings
+  await p.getByRole('button',{name:'Small',exact:true}).first().click().catch(()=>{});await p.waitForTimeout(500);await p.locator('[aria-label="Edit task: Test the backup restore"]').first().click();await p.waitForTimeout(500);
+  console.log('16 Edit screen: first two headings are:',(await p.locator('.secgrid .ahm > span:first-child').allInnerTexts()).slice(0,3).join(' , '));
   console.log('errors',JSON.stringify(errs));await b.close();})();
