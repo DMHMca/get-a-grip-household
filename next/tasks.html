@@ -285,6 +285,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .navscroll button{flex:1 0 64px;height:76px;border:0;background:transparent;font-size:12.5px;line-height:1.15;color:var(--muted);padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center}
 .navscroll button .ni{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal}
 .navscroll button span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
+.navscroll button .ni .ibdot{top:2px;right:10px}
+.navscroll button .ni{position:relative}
 .navscroll button[aria-current="page"]{color:var(--text)}
 .navscroll button[aria-current="page"] .ni{background:var(--tint);color:var(--accent)}
 .navarrow{flex:none;width:40px;height:76px;border:0;border-top:3px solid transparent;background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;padding:0}
@@ -985,7 +987,7 @@ function convertCategory(actId,toHH){
   commit();hhSync();return dest;
 }
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
-var MAIN={today:1,master:1,small:1,big:1,activities:1};
+var MAIN={today:1,master:1,small:1,big:1,activities:1,inbox:1};
 function go(view){ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
 /* open a page that sits on top of the one you were on (Settings, Archive, Sync) so Back returns to it */
 function goSub(view){
@@ -1056,8 +1058,8 @@ function appHeader(){
   }else main.push(h('p',{class:'brand',style:'margin:0 auto 0 0',text:hhOff()?'Getting a grip':'Getting a grip · '+nm}));
   var wb=whoseBtn();if(wb)main.push(wb);
   if(pa)main.push(h('button',{class:'plusbtn','aria-label':(ui.view==='small'&&getSmallTab()==='pay')?'Add a regular payment':(PLUS_ARIA[ui.view]||'Add'),onclick:pa},[svg('<path d="M12 5v14M5 12h14"/>',26)]));
-  main.push(h('button',{class:'menubtn','aria-label':(isPhone?'More: Archive and Settings':'More: Archive and backup')+(IB.items.length?'. '+IB.items.length+' waiting in the inbox':''),onclick:function(){ui.sheet={type:'menu'};render();}},
-      [svg('<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',24),IB.items.length?h('i',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)));
+  main.push(h('button',{class:'menubtn','aria-label':(isPhone?'More: Archive and Settings':'More: Archive and backup')+'',onclick:function(){ui.sheet={type:'menu'};render();}},
+      [svg('<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',24)]));
   var head=h('div',{class:'apphead'},main);
   if(isPhone)return head;
   /* a computer: Home = the start of THIS side (Today); the title says which side you are on and switches to Planning */
@@ -1078,11 +1080,12 @@ function topbar(){return null;}
 var NAVS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],
   ['big','Big','<path d="M4 20V10l8-6 8 6v10z"/>'],
   ['small','Small','<circle cx="12" cy="12" r="7"/>'],
-  ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>'],
-  ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>']];
+  ['inbox','Inbox','<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'],
+  ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
+  ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
-    return h('button',{'aria-current':n[0]===cur?'page':null,onclick:function(){go(n[0]);}},[h('i',{class:'ni'},[svg(n[2],24)]),h('span',{text:n[1]})]);
+    return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='inbox'&&IB.items.length?'Inbox, '+IB.items.length+' waiting':null,onclick:function(){go(n[0]);if(n[0]==='inbox')ibFetch();}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='inbox'&&IB.items.length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
   }));
   var left=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the left',onclick:function(){sc.scrollBy({left:-160});}},[svg('<path d="M15 6l-6 6 6 6"/>',22)]);
   var right=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the right',onclick:function(){sc.scrollBy({left:160});}},[svg(ICON.right,22)]);
@@ -1439,7 +1442,7 @@ function viewInbox(){
   parts.push(h('p',{class:'note',text:'It is for anything you think of while you are somewhere else, so it does not get lost. You decide later where it goes.'}));
   parts.push(h('p',{class:'note',text:'To put something in: in any Claude chat where the Get a grip inbox connector is switched on, say “add to inbox” and what it is. Claude shows you the wording, with any steps, and asks before adding it.'}));
   parts.push(h('p',{class:'note',text:'To deal with it: open Inbox here. Add as a task opens the New task screen with the wording filled in, so you can choose the category and whether it is big or small. Dismiss removes it.'}));
-  return [pageHeader('Inbox'),h('div',{class:'list'},parts),navBar(null)];
+  return [pageHeader('Inbox'),h('div',{class:'list'},parts),navBar('inbox')];
 }
 
 /* ---------- PERSONAL SYNC, set up inside the app (owner, 4 Dec 2026: needed for daily use, and the planning side's Settings is put away when Shared household is off) ----------
@@ -1692,7 +1695,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.49';
+var APP_VERSION='N0.50';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3940,7 +3943,6 @@ function sheetEl(){
         if(confirm('Give all '+n+' open task'+(n===1?'':'s')+' in this category to '+HH.NAMES[1-hhMe()]+'?')){ui.sheet=null;hhGiveAll(ca.id,1-hhMe());}}));
     }
     if(pg||ca)inner.push(h('div',{class:'sep'}));
-    inner.push(line(svg('<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'),'Inbox',ibSummary(),function(){goSub('inbox');ibFetch();}));
     if(!wallOff())inner.push(line(svg(ICON.right),'Planning','Brainstorm, regular payments, share out',function(){location.href='./?home=1';}));
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
@@ -4127,6 +4129,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.50',d:'23 Dec',t:['Inbox now has its own button on the bottom bar, between Small and Categories, with a dot when something is waiting. It has gone from the ⋮ menu.','Master has moved to the far right of the bottom bar (scroll along to reach it).']},
  {v:'N0.49',d:'23 Dec',t:['A task sent to the inbox can now carry a date. When you tap Add as a task, the New task screen opens with that date already filled in, and the inbox shows it too.','The New task screen has a Date heading, so you can set a date there without saving first.','On the Edit screen, Date and How often now come first instead of last, so there is no scrolling to reach them.']},
  {v:'N0.48',d:'12 Dec',t:['The Small list now has a “Create or paste a list” button above it. Paste one task per line and each becomes its own small task (before, this was only in the three-dot menu, or made subtasks inside a task).']},
  {v:'N0.47',d:'11 Dec',t:['The small “Updated to” strip is back to showing just the version number and the What’s new button.']},
@@ -4321,7 +4324,7 @@ document.addEventListener('touchend',function(e){
   if(!tracking)return;tracking=false;
   var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  var left=dx<0,order=['today','big','small','master','activities'];
+  var left=dx<0,order=['today','big','small','inbox','activities','master'];
   if(ui.view==='activity'){if(!left)go('activities');return;}
   var i=order.indexOf(ui.view);
   if(i<0)return;
