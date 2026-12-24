@@ -282,9 +282,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav{flex:none;position:relative;display:flex;border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
 .navscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
 .navscroll::-webkit-scrollbar{display:none}
-.navscroll button{flex:1 0 64px;height:76px;border:0;background:transparent;font-size:12.5px;line-height:1.15;color:var(--muted);padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center}
+.navscroll button{flex:1 0 auto;min-width:56px;height:76px;border:0;background:transparent;font-size:12.5px;line-height:1.15;color:var(--muted);padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center}
 .navscroll button .ni{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal}
-.navscroll button span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
+.navscroll button span{min-width:0;white-space:nowrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
 .navscroll button .ni .ibdot{top:2px;right:10px}
 .navscroll button .ni{position:relative}
 .navscroll button[aria-current="page"]{color:var(--text)}
@@ -1695,7 +1695,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.50';
+var APP_VERSION='N0.51';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4129,6 +4129,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.51',d:'24 Dec',t:['The bottom bar label “Categories” no longer breaks onto two lines.']},
  {v:'N0.50',d:'23 Dec',t:['Inbox now has its own button on the bottom bar, between Small and Categories, with a dot when something is waiting. It has gone from the ⋮ menu.','Master has moved to the far right of the bottom bar (scroll along to reach it).']},
  {v:'N0.49',d:'23 Dec',t:['A task sent to the inbox can now carry a date. When you tap Add as a task, the New task screen opens with that date already filled in, and the inbox shows it too.','The New task screen has a Date heading, so you can set a date there without saving first.','On the Edit screen, Date and How often now come first instead of last, so there is no scrolling to reach them.']},
  {v:'N0.48',d:'12 Dec',t:['The Small list now has a “Create or paste a list” button above it. Paste one task per line and each becomes its own small task (before, this was only in the three-dot menu, or made subtasks inside a task).']},
