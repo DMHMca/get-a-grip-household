@@ -44,6 +44,7 @@ psync-scan:
 colour-bars:
 pwa-files:
 inbox:
+inbox-paste:
 subtask-add-top:
 new-task-screen:
 typing-survives-redraw:

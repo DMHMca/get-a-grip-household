@@ -28,7 +28,7 @@ A to-do and planning app for a household of two, Lauren and Josh, forked from th
 - `tests-next/`: the checks for `next/`. `tests/` covers the old app at the root.
 - `docs/HISTORY.md`: the full decision log. Search it when you need to know why something is as it is; do not read it all.
 - Never change the `get-a-grip` repository for household work.
-- **AI Tracker** (the owner's separate, private project, repository `DMHMca/ai-tracker`): Get a grip is planned to show its "next steps" list. Both are prototypes and change often. Before any work on that feature, read "Get a grip will read this list" in its `BUILD-CONTRACT.md`; the Tracker owns the format. If what Get a grip needs from it changes, update that section in the same piece of work. Never copy its contents into this public repository.
+- **AI Tracker** (the owner's separate, private project, repository `DMHMca/ai-tracker`): Get a grip is planned to show its "next steps" list. Both are prototypes and change often. Before any work on that feature, pull it and read "Get a grip will read this list" in its `BUILD-CONTRACT.md`, including "Notes between the two projects", which is where the two sessions leave each other messages; the Tracker owns the format. If what Get a grip needs from it changes, update that section in the same piece of work. Never copy its contents into this public repository.
 
 ## Product rules (do not change without asking)
 

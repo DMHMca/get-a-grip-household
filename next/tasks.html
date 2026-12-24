@@ -286,6 +286,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .navscroll button .ni{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal}
 .navscroll button span{min-width:0;white-space:nowrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
 .navscroll button .ni .ibdot{top:2px;right:10px}
+.ibadd{padding-top:12px}
+.ibline{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
+.ibck{flex:none;width:56px;min-height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibopen{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-align:left;padding:8px 12px 8px 0;cursor:pointer}
+.ibopen span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ibfull{flex:1;min-width:0;padding:12px 16px 12px 0}
+.ibbar{border-top:1px solid var(--line);padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.ibtop{display:flex;align-items:center;gap:8px}
+.ibtop select{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:16px;padding:0 10px}
+.ibtop .btn{padding-left:14px;padding-right:14px;white-space:nowrap}
 .navscroll button .ni{position:relative}
 .navscroll button[aria-current="page"]{color:var(--text)}
 .navscroll button[aria-current="page"] .ni{background:var(--tint);color:var(--accent)}
@@ -1085,7 +1095,7 @@ var NAVS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 1
   ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
-    return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='inbox'&&IB.items.length?'Inbox, '+IB.items.length+' waiting':null,onclick:function(){go(n[0]);if(n[0]==='inbox')ibFetch();}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='inbox'&&IB.items.length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
+    return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='inbox'&&ibAll().length?'Inbox, '+ibAll().length+' waiting':null,onclick:function(){go(n[0]);if(n[0]==='inbox')ibFetch();}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='inbox'&&ibAll().length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
   }));
   var left=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the left',onclick:function(){sc.scrollBy({left:-160});}},[svg('<path d="M15 6l-6 6 6 6"/>',22)]);
   var right=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the right',onclick:function(){sc.scrollBy({left:160});}},[svg(ICON.right,22)]);
@@ -1365,7 +1375,45 @@ function footEl(){
    `gag-inbox` (worker/inbox-worker.js) keeps each item until this app files it or dismisses it. This app only ever READS the waiting items (GET /list) and
    clears the ones it has dealt with (POST /ack). The secret key is typed in once on each device and kept in this device's storage; it is never sent anywhere but that worker. */
 var IBDEF='https://gag-inbox.dmhmca-apps.workers.dev';
-var IB={items:[],err:'',at:0,busy:false,msg:''};
+var IB={items:[],err:'',at:0,busy:false,msg:'',draft:'',sel:{},act:''};
+/* TYPED OR PASTED IN (N0.52, owner 24 Dec): lines typed into the Inbox page itself wait in S.box, on this device and, through personal sync, on the person's others.
+   They need no key. IB.items are the ones sent through the connector; ibAll() is both together, oldest first. A line dealt with leaves a note in S.gone, so sync cannot bring it back. */
+function ibBox(){return Array.isArray(S.box)?S.box:[];}
+function ibSort(l){return l.slice().sort(function(a,b){return (a.at||'')<(b.at||'')?-1:(a.at||'')>(b.at||'')?1:(a.n||0)-(b.n||0)||(a.id<b.id?-1:a.id>b.id?1:0);});}
+function ibAll(){return ibSort(ibBox().concat(IB.items));}
+/* left out of the shared copy when empty, so it matches copies saved by older versions */
+function boxDoc(l){return Array.isArray(l)&&l.length?ibSort(l):undefined;}
+function boxMerge(a,b,gone){
+  var m={};(a||[]).concat(b||[]).forEach(function(x){if(x&&x.id&&!gone[x.id])m[x.id]=m[x.id]||x;});
+  return boxDoc(Object.keys(m).map(function(k){return m[k];}));
+}
+/* one item per line, without its bullet, tick box or "1." numbering; a number that is part of the wording ("3 bags of cement") is kept */
+function ibLines(text){return String(text||'').split(/\r?\n/).map(function(x){return x.trim().replace(/^[-*•–]\s+/,'').replace(/^\[[ xX]?\]\s*/,'').replace(/^\d{1,3}[.)]\s+/,'').trim().slice(0,500);}).filter(Boolean);}
+function ibPaste(text){
+  var have={},now=iso(),n=0,skipped=0,fresh=[];
+  ibAll().forEach(function(x){have[String(x.title||'').trim().toLowerCase()]=1;});
+  ibLines(text).forEach(function(x){var k=x.toLowerCase();if(have[k]){skipped++;return;}have[k]=1;fresh.push({id:'ib'+uid()+n,title:x,at:now,n:n++});});
+  S.box=ibBox().concat(fresh);
+  return {added:fresh.length,skipped:skipped};
+}
+function ibPicked(){return ibAll().filter(function(x){return IB.sel[x.id];});}
+/* put everything ticked on the Small or Big list, in the order shown, then clear it from the inbox */
+function ibFile(big){
+  var pick=ibPicked();if(!pick.length)return;
+  var a=IB.act&&act(IB.act)?IB.act:null,now=iso();
+  var fresh=pick.map(function(it){
+    var t={id:uid(),text:String(it.title||'').trim(),activityId:a,created:now,done:null,updated:now};
+    if(big)t.size='big';
+    if((it.details||'').trim())t.notes=it.details.trim();
+    if(/^\d{4}-\d\d-\d\d$/.test(it.due||''))t.due=it.due;
+    return t;
+  });
+  S.tasks=fresh.concat(S.tasks);
+  pick.forEach(function(it,i){(it.subtasks||[]).forEach(function(x){addSub(fresh[i].id,x);});});
+  try{if(getScope()==='hh')LS.setItem('scope','all');}catch(e){}
+  IB.sel={};IB.msg=pick.length+(pick.length===1?' task':' tasks')+' added to '+(big?'Big':'Small')+'.';
+  ibAck(pick.map(function(x){return x.id;}));
+}
 function ibKey(){try{return LS.getItem('inbox.key')||'';}catch(e){return '';}}
 function ibBase(){try{return (LS.getItem('inbox.base')||IBDEF).replace(/\/+$/,'');}catch(e){return IBDEF;}}
 /* accepts the bare key or the whole connector address (https://…workers.dev/mcp/<key>) */
@@ -1386,8 +1434,14 @@ function ibFetch(done){
   .then(function(){IB.busy=false;if(done)done();if(!ui.sheet)softRender();});
 }
 function ibAck(ids,done){
-  var key=ibKey();if(!key||!ids.length)return;
-  IB.items=IB.items.filter(function(x){return ids.indexOf(x.id)<0;});
+  ids.forEach(function(id){delete IB.sel[id];});
+  var mine=ibBox().filter(function(x){return ids.indexOf(x.id)>=0;}).map(function(x){return x.id;});
+  if(mine.length){cfg();S.box=ibBox().filter(function(x){return mine.indexOf(x.id)<0;});mine.forEach(function(id){S.gone.push({id:id,at:iso()});});}
+  ids=ids.filter(function(id){return mine.indexOf(id)<0;});
+  var key=ibKey();
+  if(key)IB.items=IB.items.filter(function(x){return ids.indexOf(x.id)<0;});
+  commit();
+  if(!key||!ids.length){if(done)done();return;}
   fetch(ibBase()+'/ack',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({ids:ids})})
     .then(function(r){if(!r.ok)throw new Error('ack');}).catch(function(){IB.err='Could not clear that from the inbox. It may show again.';}).then(function(){if(done)done();ibFetch();});
 }
@@ -1414,35 +1468,65 @@ function ibSummary(){
   return IB.items.length?IB.items.length+' waiting':'Nothing waiting';
 }
 function viewInbox(){
-  var parts=[],key=ibKey();
+  var parts=[],key=ibKey(),all=ibAll(),nSel=ibPicked().length;
+  /* 1. type or paste */
+  var ta=h('textarea',{id:'ibin','aria-label':'Create or paste a list, one per line',placeholder:'One per line',style:'min-height:96px;resize:none',autocapitalize:'sentences',
+    oninput:function(e){IB.draft=e.target.value;grow(e.target);}});
+  ta.value=IB.draft;
+  parts.push(h('div',{class:'field ibadd'},[h('label',null,['Create or paste a list',ta]),
+    h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){
+      if(!ta.value.trim()){ta.focus();return;}
+      var r=ibPaste(ta.value);IB.draft='';
+      IB.msg=r.added+' added to the inbox.'+(r.skipped?' '+r.skipped+(r.skipped===1?' was':' were')+' already there.':'');
+      commit();}},['Add to inbox'])])]));
+  if(IB.msg)parts.push(h('p',{class:'note ibmsg',role:'status',style:'font-weight:700',text:IB.msg}));
+  if(key)parts.push(h('div',{class:'pad two',style:'padding-top:12px'},[h('button',{class:'btn',type:'button',onclick:function(){ibFetch();}},[IB.busy?'Checking…':'Check now']),
+      h('button',{class:'btn',type:'button',onclick:function(){if(confirm('Disconnect this device from the inbox? Items stay in the inbox.')){try{LS.removeItem('inbox.key');}catch(e){}IB.items=[];render();}}},['Disconnect'])]));
+  if(key&&IB.err)parts.push(h('p',{class:'note',role:'status',style:'font-weight:700',text:IB.err}));
+  /* 2. what is waiting */
+  if(!all.length&&!(key&&IB.err))parts.push(h('p',{class:'note',text:'Nothing is waiting.'}));
+  all.forEach(function(it){
+    var more=it.details||(it.subtasks&&it.subtasks.length)||it.due||it.source;
+    var box=h('input',{type:'checkbox',checked:!!IB.sel[it.id],'aria-label':'Select: '+it.title,style:'flex:none',onchange:function(e){if(e.target.checked)IB.sel[it.id]=true;else delete IB.sel[it.id];render();}});
+    if(!more){
+      parts.push(h('div',{class:'ibitem ibline'},[h('label',{class:'ibck'},[box]),
+        h('button',{class:'ibopen',type:'button','aria-label':'Add as a task: '+it.title,onclick:function(){ibToTask(it);}},[h('span',{text:it.title}),svg(ICON.right,22)])]));
+      return;
+    }
+    parts.push(h('div',{class:'ibitem ibline'},[h('label',{class:'ibck'},[box]),h('div',{class:'ibfull'},[
+      h('div',{style:'font-weight:700;font-size:17px;overflow-wrap:anywhere',text:it.title}),
+      it.details?h('div',{class:'note',style:'padding:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere',text:it.details}):null,
+      (it.subtasks&&it.subtasks.length)?h('ol',{style:'margin:6px 0 0;padding-left:22px;font-size:15px'},it.subtasks.map(function(x){return h('li',{text:x});})):null,
+      it.due&&/^\d{4}-\d\d-\d\d$/.test(it.due)?h('div',{class:'note',style:'padding:4px 0 0;font-weight:700',text:'Date: '+niceDate(it.due)}):null,
+      h('div',{class:'note',style:'padding:6px 0 8px',text:[it.source,ibWhen(it.at)].filter(Boolean).join(' · ')}),
+      h('div',{class:'two'},[h('button',{class:'btn primary',type:'button','aria-label':'Add as a task: '+it.title,onclick:function(){ibToTask(it);}},['Add as a task']),
+        h('button',{class:'btn',type:'button','aria-label':'Dismiss: '+it.title,onclick:function(){if(confirm('Dismiss “'+it.title+'”? It is removed from the inbox.'))ibAck([it.id]);}},['Dismiss'])])].filter(Boolean))]));
+  });
+  /* 3. how it works, and the connection to Claude (optional) */
+  parts.push(h('h3',{class:'sect',text:'How the inbox works'}));
+  parts.push(h('p',{class:'note',text:'Your inbox is a holding list. Things you type here or send to it wait until you decide what to do with them. Nothing is added to your tasks by itself.'}));
+  parts.push(h('p',{class:'note',text:'To deal with one thing: tap it, or Add as a task, and the New task screen opens with the wording filled in, so you can choose the category and whether it is big or small. To deal with several: tick them, then choose Add to Small, Add to Big or Dismiss.'}));
+  parts.push(h('p',{class:'note',text:'From Claude: in any Claude chat where the Get a grip inbox connector is switched on, say “add to inbox” and what it is. Claude shows you the wording, with any steps, and asks before adding it.'}));
   if(!key){
-    parts.push(h('p',{class:'note',text:'Your inbox is a holding list. Things you send to it wait here until you decide what to do with them. Nothing is added to your tasks by itself.'}));
     var inp=h('input',{type:'text',id:'ibkey','aria-label':'Inbox key or connector address',autocomplete:'off',autocapitalize:'off',placeholder:'Paste the connector address or key'});
     var err=h('p',{class:'note',role:'status',style:'padding:0;font-weight:700'});
-    parts.push(h('div',{class:'field'},[h('label',null,['Connect this device to your inbox',inp]),err,
-      h('div',{class:'btns'},[h('button',{class:'btn primary',type:'button',onclick:function(){err.textContent='Checking…';ibConnect(inp.value,function(m){if(m){err.textContent=m;}else{inp.value='';render();}});}},['Connect the inbox'])])]));
+    parts.push(h('div',{class:'field'},[h('label',null,['Connect this device to Claude (optional)',inp]),err,
+      h('div',{class:'btns'},[h('button',{class:'btn',type:'button',onclick:function(){err.textContent='Checking…';ibConnect(inp.value,function(m){if(m){err.textContent=m;}else{inp.value='';render();}});}},['Connect the inbox'])])]));
     parts.push(h('p',{class:'note',text:'The address is the one your Claude connector uses (Claude, Settings, Connectors, Get a grip inbox). Paste it here, never into a chat. It is kept on this device only.'}));
-  }else{
-    parts.push(h('div',{class:'pad two'},[h('button',{class:'btn',type:'button',onclick:function(){ibFetch();}},[IB.busy?'Checking…':'Check now']),
-      h('button',{class:'btn',type:'button',onclick:function(){if(confirm('Disconnect this device from the inbox? Items stay in the inbox.')){try{LS.removeItem('inbox.key');}catch(e){}IB.items=[];render();}}},['Disconnect'])]));
-    if(IB.err)parts.push(h('p',{class:'note',role:'status',style:'font-weight:700',text:IB.err}));
-    if(!IB.items.length&&!IB.err)parts.push(h('p',{class:'note',text:'Nothing is waiting.'}));
-    IB.items.forEach(function(it){
-      parts.push(h('div',{class:'ibitem',style:'padding:12px 16px;border-top:1px solid var(--line)'},[
-        h('div',{style:'font-weight:700;font-size:17px;overflow-wrap:anywhere',text:it.title}),
-        it.details?h('div',{class:'note',style:'padding:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere',text:it.details}):null,
-        (it.subtasks&&it.subtasks.length)?h('ol',{style:'margin:6px 0 0;padding-left:22px;font-size:15px'},it.subtasks.map(function(x){return h('li',{text:x});})):null,
-        it.due&&/^\d{4}-\d\d-\d\d$/.test(it.due)?h('div',{class:'note',style:'padding:4px 0 0;font-weight:700',text:'Date: '+niceDate(it.due)}):null,
-        h('div',{class:'note',style:'padding:6px 0 8px',text:[it.source,ibWhen(it.at)].filter(Boolean).join(' · ')}),
-        h('div',{class:'two'},[h('button',{class:'btn primary',type:'button','aria-label':'Add as a task: '+it.title,onclick:function(){ibToTask(it);}},['Add as a task']),
-          h('button',{class:'btn',type:'button','aria-label':'Dismiss: '+it.title,onclick:function(){if(confirm('Dismiss “'+it.title+'”? It is removed from the inbox.'))ibAck([it.id]);}},['Dismiss'])])].filter(Boolean)));
-    });
   }
-  parts.push(h('h3',{class:'sect',text:'How the inbox works'}));
-  parts.push(h('p',{class:'note',text:'It is for anything you think of while you are somewhere else, so it does not get lost. You decide later where it goes.'}));
-  parts.push(h('p',{class:'note',text:'To put something in: in any Claude chat where the Get a grip inbox connector is switched on, say “add to inbox” and what it is. Claude shows you the wording, with any steps, and asks before adding it.'}));
-  parts.push(h('p',{class:'note',text:'To deal with it: open Inbox here. Add as a task opens the New task screen with the wording filled in, so you can choose the category and whether it is big or small. Dismiss removes it.'}));
-  return [pageHeader('Inbox'),h('div',{class:'list'},parts),navBar('inbox')];
+  var out=[pageHeader('Inbox'),h('div',{class:'list'},parts)];
+  if(all.length){
+    var sel=h('select',{'aria-label':'Category',onchange:function(e){IB.act=e.target.value;}},[h('option',{value:'',text:'No category'})].concat(live().filter(function(a){return a.id.indexOf('hh')!==0;}).map(function(a){return h('option',{value:a.id,text:a.name});})));
+    sel.value=IB.act&&act(IB.act)?IB.act:'';
+    out.push(h('div',{class:'ibbar',role:'group','aria-label':'What to do with the ticked ones'},[
+      h('div',{class:'ibtop'},[h('button',{class:'btn',type:'button',onclick:function(){var on=nSel!==all.length;IB.sel={};if(on)all.forEach(function(x){IB.sel[x.id]=true;});render();}},[nSel===all.length?'Select none':'Select all']),h('span',{class:'note',style:'padding:0;white-space:nowrap',text:nSel+' of '+all.length}),sel]),
+      h('div',{class:'ibtop'},[
+        h('button',{class:'btn primary',type:'button',disabled:!nSel,onclick:function(){ibFile(false);}},['Add to Small']),
+        h('button',{class:'btn primary',type:'button',disabled:!nSel,onclick:function(){ibFile(true);}},['Add to Big']),
+        h('button',{class:'btn',type:'button',disabled:!nSel,onclick:function(){var p=ibPicked();if(confirm('Dismiss '+p.length+(p.length===1?' item':' items')+'? They are removed from the inbox and not added to any list.')){IB.msg='';ibAck(p.map(function(x){return x.id;}));}}},['Dismiss'])])]));
+  }
+  out.push(navBar('inbox'));
+  return out;
 }
 
 /* ---------- PERSONAL SYNC, set up inside the app (owner, 4 Dec 2026: needed for daily use, and the planning side's Settings is put away when Shared household is off) ----------
@@ -1616,7 +1700,7 @@ function bkDel(ids,cb){bkOpen(function(err,db){if(err||!ids.length)return cb&&cb
 function bkRec(id,kind){return {id:id,at:iso(),kind:kind,tasks:S.tasks.length,acts:S.activities.length,json:JSON.stringify(S)};}
 /* once a day, when the app is opened or comes back to the front */
 function autoBackup(){
-  var n=bkKeep();if(!n||!S.tasks.length)return;
+  var n=bkKeep();if(!n||(!S.tasks.length&&!ibBox().length))return;
   var id='auto-'+todayKey();
   bkAll(function(all){
     if(!all.some(function(r){return r.id===id;}))bkPut(bkRec(id,'auto'),function(){bkPrune(n);});else bkPrune(n);
@@ -1648,6 +1732,7 @@ function restoreText(text,label){
     d.activities=d.activities.filter(function(a){return a.id.indexOf('hh')!==0;});
     d.tasks.forEach(function(t){inT[t.id]=1;});d.activities.forEach(function(a){inA[a.id]=1;});
     keepA.forEach(function(a){if(!inA[a.id])d.activities.push(a);});keepT.forEach(function(t){if(!inT[t.id])d.tasks.push(t);});
+    if(!Array.isArray(d.box))d.box=S.box||[];/* a backup from before the Inbox kept typed things: leave what is waiting alone */
     S=d;ensureShape();ui.sheet=null;ui.view='today';ui.back=[];ui.lastTicked=null;ui.lastActivityId=null;ui.refreshNote='Restored: '+label+'.';commit();
   }
   if(S.tasks.length||S.activities.length)bkPut(snap,function(ok){if(!ok&&!confirm('A safety copy could not be saved on this device. Restore anyway?'))return;go();});else go();
@@ -1695,7 +1780,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.51';
+var APP_VERSION='N0.52';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2418,7 +2503,7 @@ function stable(o){
    Settings, tokens and the Google Tasks links of the other sync stay on the device. */
 function stripGs(t){if(!t||t.gs===undefined)return t;var c=Object.assign({},t);delete c.gs;return c;}
 function toDoc(st){
-  return JSON.parse(JSON.stringify({v:2,activities:st.activities,tasks:st.tasks.map(stripGs),gone:st.gone||[],ord:st.ord||{t:'',a:''},plans:st.plans||[]}));
+  return JSON.parse(JSON.stringify({v:2,activities:st.activities,tasks:st.tasks.map(stripGs),gone:st.gone||[],ord:st.ord||{t:'',a:''},plans:st.plans||[],box:boxDoc(st.box)}));
 }
 function stampOf(x){return x.updated||x.created||'';}
 var lastAlias={};
@@ -2493,7 +2578,7 @@ function mergeDocs(L,R){
   Object.keys(pl).forEach(function(id){if(gone[id]&&gone[id]>=stampOf(pl[id]))delete pl[id];});
   var planList=Object.keys(pl).map(function(id){return pl[id];}).sort(function(a,b){return (a.created||'')<(b.created||'')?-1:(a.created||'')>(b.created||'')?1:(a.id<b.id?-1:1);});
   goneList=goneList.filter(function(g){return !pl[g.id];});
-  return {v:2,plans:planList,
+  return {v:2,plans:planList,box:boxMerge(L.box,R.box,gone),
     activities:order(aWin?L.activities:R.activities,aWin?R.activities:L.activities,acts,false),
     tasks:order(tWin?L.tasks:R.tasks,tWin?R.tasks:L.tasks,tasks,true),
     gone:goneList,
@@ -2510,7 +2595,7 @@ function applyMerged(doc){
   ['pick','activityId','lastActivityId'].forEach(function(k){if(ui[k]&&lastAlias[ui[k]])ui[k]=lastAlias[ui[k]];});
   var gsKeep={};S.tasks.forEach(function(t){if(t.gs)gsKeep[t.id]=t.gs;});
   doc.tasks.forEach(function(t){if(!t.gs&&gsKeep[t.id])t.gs=gsKeep[t.id];});
-  S.activities=doc.activities;S.tasks=doc.tasks;S.gone=doc.gone;S.ord=doc.ord;S.plans=doc.plans||[];migrateParts();
+  S.activities=doc.activities;S.tasks=doc.tasks;S.gone=doc.gone;S.ord=doc.ord;S.plans=doc.plans||[];S.box=doc.box||[];migrateParts();
   return true;
 }
 
@@ -2570,7 +2655,7 @@ function driveCycle(n){
       dlog('read …'+String(f.id).slice(-6)+': '+remote.activities.length+' activities, '+remote.tasks.length+' tasks ('+D.files.length+' file(s) with this name)');
       var changedHere=applyMerged(merged);
       dlog('merged: '+merged.activities.length+' activities, '+merged.tasks.length+' tasks; this device '+(changedHere?'changed':'unchanged'));
-      if(stable(merged)===stable(toDoc({activities:remote.activities,tasks:remote.tasks,gone:remote.gone,ord:remote.ord,plans:remote.plans}))){dlog('Drive already matches, nothing to write');return null;}
+      if(stable(merged)===stable(toDoc({activities:remote.activities,tasks:remote.tasks,gone:remote.gone,ord:remote.ord,plans:remote.plans,box:remote.box}))){dlog('Drive already matches, nothing to write');return null;}
       return dversion(f.id).then(function(v){
         if(v!==f.version&&n<3)return driveCycle(n+1);
         return dupdate(f.id,merged).then(noteWrite);
@@ -4129,6 +4214,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.52',d:'24 Dec',t:['The Inbox has a box at the top where you can type or paste a list, one per line. The lines wait in the Inbox, out of your lists, until you decide what to do with them.','You can tick several things in the Inbox at once, or Select all, then choose Add to Small, Add to Big or Dismiss.','The Inbox no longer needs to be connected to Claude before you can use it. If you use personal sync, what you type there appears on your other devices too.']},
  {v:'N0.51',d:'24 Dec',t:['The bottom bar label “Categories” no longer breaks onto two lines.']},
  {v:'N0.50',d:'23 Dec',t:['Inbox now has its own button on the bottom bar, between Small and Categories, with a dot when something is waiting. It has gone from the ⋮ menu.','Master has moved to the far right of the bottom bar (scroll along to reach it).']},
  {v:'N0.49',d:'23 Dec',t:['A task sent to the inbox can now carry a date. When you tap Add as a task, the New task screen opens with that date already filled in, and the inbox shows it too.','The New task screen has a Date heading, so you can set a date there without saving first.','On the Edit screen, Date and How often now come first instead of last, so there is no scrolling to reach them.']},
@@ -4552,7 +4638,7 @@ function pDec(doc){
 }
 function pDoc(){
   return JSON.parse(JSON.stringify({v:2,activities:S.activities.filter(function(a){return String(a.id).indexOf('hh')!==0;}),
-    tasks:S.tasks.filter(function(t){return !isHH(t);}).map(stripGs),gone:S.gone||[],ord:S.ord||{t:'',a:''},plans:[]}));
+    tasks:S.tasks.filter(function(t){return !isHH(t);}).map(stripGs),gone:S.gone||[],ord:S.ord||{t:'',a:''},plans:[],box:boxDoc(S.box)}));
 }
 /* put the merged personal part back, leaving the household activities and jobs exactly as they are, in their old places */
 function pApply(m){
@@ -4562,7 +4648,7 @@ function pApply(m){
   var gs={};S.tasks.forEach(function(t){if(t.gs)gs[t.id]=t.gs;});
   var tasks=m.tasks.map(function(t){if(!t.gs&&gs[t.id])t.gs=gs[t.id];return t;});
   keepHH.forEach(function(x){tasks.splice(Math.min(x.i,tasks.length),0,x.t);});
-  S.activities=m.activities.concat(hhActs);S.tasks=tasks;S.gone=m.gone;S.ord=m.ord;
+  S.activities=m.activities.concat(hhActs);S.tasks=tasks;S.gone=m.gone;S.ord=m.ord;S.box=m.box||[];
   migrateParts();
   return true;
 }
