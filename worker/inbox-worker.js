@@ -4,7 +4,11 @@
 //   GET  /list                                                           everything waiting
 //   POST /ack        {ids:[...]}                                         delete items the app has dealt with
 //   POST /mcp/<key>  JSON-RPC (Model Context Protocol), one tool: add_task
-// Every call needs the secret key (Authorization: Bearer <key>, or X-Key). The key is the Worker secret INBOX_KEY.
+//   POST /lines      the AI Tracker's list, one line per project (format "phone-lines/1", owned by the Tracker's BUILD-CONTRACT.md)
+//                    needs its own key, which can do nothing else; only that key's SHA-256 is held here (Worker secret LINES_KEY_SHA256)
+//   GET  /lines                                                          the lines, with what was ticked today and the owner's order
+//   POST /lines/state {ticks:{key:{t,d,at}}, order:{k:[],at}}            what one device ticked or reordered; the newest of each wins
+// Every other call needs the secret key (Authorization: Bearer <key>, or X-Key). The key is the Worker secret INBOX_KEY.
 const APP_ORIGIN = 'https://dmhmca.github.io';
 const MAX_PENDING = 200;
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
@@ -75,6 +79,56 @@ async function mcp(env, req) {
   if (m.id === undefined) return new Response(null, { status: 202 }); // notifications
   return json({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'method not found' } });
 }
+/* ---- AI TASKS: one line per project from the AI Tracker. Kept in two records of their own ("lines", "lstate"), never among the inbox items ("i:..."). */
+const LINE_MAX = 100, PROJ_MAX = 200;
+const isoOk = (x) => typeof x === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x) && !isNaN(Date.parse(x));
+const dayOk = (x) => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
+const oneLine = (x, n) => clip(x, 2000).replace(/\s+/g, ' ').trim().slice(0, n);
+const keyOf = (x) => (typeof x === 'string' ? x.trim().slice(0, 200) : '');
+async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+/* the whole list from one machine replaces its last one; a project it could not read keeps its old line and its old date */
+async function linesPut(env, b) {
+  if (!b || typeof b !== 'object' || b.spec !== 'phone-lines/1') return { error: 'unknown spec', status: 400 };
+  const machine = oneLine(b.machine, 80);
+  if (!machine || !isoOk(b.collected_at) || !Array.isArray(b.projects) || (b.unreadable !== undefined && !Array.isArray(b.unreadable))) return { error: 'machine, collected_at and projects are needed', status: 400 };
+  if (b.projects.length > PROJ_MAX) return { error: 'too many projects', status: 400 };
+  if (Date.parse(b.collected_at) > Date.now() + 86400000) return { error: 'collected_at is in the future', status: 400 };
+  const all = (await env.INBOX.get('lines', 'json')) || { machines: {} };
+  const old = Object.prototype.hasOwnProperty.call(all.machines, machine) ? all.machines[machine] : null;
+  if (old && Date.parse(b.collected_at) < Date.parse(old.collected_at)) return { ok: true, ignored: 'older than the list held' };
+  const out = [], have = new Set();
+  for (const p of b.projects) {
+    const key = keyOf(p && p.key); if (!key) return { error: 'a project has no key', status: 400 };
+    if (have.has(key)) continue; have.add(key);
+    out.push({ key, title: oneLine(p.title, 80) || key, line: p.line == null ? null : (oneLine(p.line, LINE_MAX) || null), updated: isoOk(p.updated) ? p.updated : '', seen: b.collected_at });
+  }
+  let kept = 0;
+  for (const u of (b.unreadable || []).slice(0, PROJ_MAX)) { const k = keyOf(u); if (!k || have.has(k)) continue; have.add(k); const o = old && old.projects.find(x => x.key === k); if (o) { out.push(o); kept++; } }
+  all.machines[machine] = { collected_at: b.collected_at, projects: out };
+  await env.INBOX.put('lines', JSON.stringify(all));
+  return { ok: true, projects: out.length, lines: out.filter(x => x.line).length, kept };
+}
+async function linesGet(env) {
+  const all = (await env.INBOX.get('lines', 'json')) || { machines: {} }, m = new Map();
+  for (const n of Object.keys(all.machines)) for (const p of all.machines[n].projects) { const o = m.get(p.key); if (!o || (p.updated || '') > (o.updated || '')) m.set(p.key, p); }
+  const at = Object.keys(all.machines).map(n => all.machines[n].collected_at).sort().pop() || '';
+  return { collected_at: at, projects: [...m.values()].filter(p => p.line), ...(await stateGet(env)) };
+}
+async function stateGet(env) { const s = (await env.INBOX.get('lstate', 'json')) || {}; return { ticks: s.ticks || {}, order: s.order || { k: [], at: '' } }; }
+async function statePut(env, b) {
+  if (!b || typeof b !== 'object') return { error: 'bad state', status: 400 };
+  const s = await stateGet(env), before = JSON.stringify(s), ticks = new Map(Object.entries(s.ticks)), soon = new Date(Date.now() + 86400000).toISOString();
+  for (const [k0, t] of Object.entries(b.ticks && typeof b.ticks === 'object' ? b.ticks : {}).slice(0, PROJ_MAX)) {
+    const k = keyOf(k0); if (!k || !t || !isoOk(t.at) || t.at > soon || (t.d !== '' && !dayOk(t.d))) continue;
+    const o = ticks.get(k); if (!o || t.at > o.at) ticks.set(k, { t: oneLine(t.t, LINE_MAX), d: t.d, at: t.at });
+  }
+  const cut = new Date(Date.now() - 3 * 86400000).toISOString();
+  s.ticks = Object.fromEntries([...ticks].filter(([, t]) => t.at > cut)); // a tick only lasts the day
+  const o = b.order;
+  if (o && Array.isArray(o.k) && isoOk(o.at) && o.at <= soon && o.at > (s.order.at || '')) s.order = { k: o.k.map(keyOf).filter(Boolean).slice(0, PROJ_MAX), at: o.at };
+  if (JSON.stringify(s) !== before) await env.INBOX.put('lstate', JSON.stringify(s));
+  return s;
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
@@ -89,10 +143,22 @@ export default {
       return mcp(env, req);
     }
     const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '') || req.headers.get('X-Key') || '';
+    if (p === '/lines' && req.method === 'POST') {
+      if (!/^[0-9a-f]{64}$/.test(String(env.LINES_KEY_SHA256 || ''))) return json({ error: 'not set up' }, 503, h);
+      if (!same(await sha256(bearer), env.LINES_KEY_SHA256)) return json({ error: 'wrong or missing key' }, 401, h);
+      const raw = await req.text(); if (raw.length > 300000) return json({ error: 'too long' }, 413, h);
+      let b; try { b = JSON.parse(raw); } catch (e) { return json({ error: 'bad json' }, 400, h); }
+      const r = await linesPut(env, b); return json(r, r.status || 200, h);
+    }
     if (!same(bearer, env.INBOX_KEY)) return json({ error: 'wrong or missing key' }, 401, h);
     if (p === '/add' && req.method === 'POST') {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400, h); }
       const r = await add(env, b); return json(r, r.status || 200, h);
+    }
+    if (p === '/lines' && req.method === 'GET') return json(await linesGet(env), 200, h);
+    if (p === '/lines/state' && req.method === 'POST') {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400, h); }
+      const r = await statePut(env, b); return json(r, r.status || 200, h);
     }
     if (p === '/list' && req.method === 'GET') return json({ items: await pending(env) }, 200, h);
     if (p === '/ack' && req.method === 'POST') {

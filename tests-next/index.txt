@@ -45,6 +45,7 @@ colour-bars:
 pwa-files:
 inbox:
 inbox-paste:
+ai-tasks:
 subtask-add-top:
 new-task-screen:
 typing-survives-redraw:

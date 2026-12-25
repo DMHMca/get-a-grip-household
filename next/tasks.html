@@ -100,6 +100,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .seg.segj .sb+.sb{border-left:1px solid var(--border)}
 .seg.segj .sb[aria-pressed="true"]{background:var(--tint);color:var(--text)}
 .seg.segj .sb:disabled{opacity:.45}
+.airow .aip{display:block;font-size:13px;font-weight:700;color:var(--accent)}
+.airow .rdtext span,.airow .rowtext span{display:block;overflow-wrap:anywhere}
+.regdue .rdtext.aimore{color:var(--accent);text-decoration:underline;font-size:14px;padding-left:12px;min-height:44px}
 .wwsel{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:8px;height:48px;border:1px solid var(--border);border-radius:8px;padding:0 10px 0 14px;font-size:16px}
 .wwsel span{font-size:12px;color:var(--muted);flex:none}
 .wwsel select{flex:1;min-width:0;border:0;background:transparent;height:44px;font:inherit;color:var(--text)}
@@ -151,6 +154,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .meta .count{font-size:15px;color:var(--muted)}
 .meta .acts{display:flex;gap:8px}
 .list{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.rowtext small.aip{color:var(--accent);font-size:13px}
 .row{display:flex;flex-wrap:wrap;align-items:center;min-height:60px;padding:0 4px 0 4px;border-bottom:1px solid var(--line)}
 .tick{flex:none;width:48px;height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
 .rowtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:8px 0;text-align:left;background:none;border:0;font-size:17px;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
@@ -442,7 +446,7 @@ function hhAreaOf(f){var k=(f.activityId||'').slice(3);return k||'wild';}
 function scopeBar(){
   if(hhOff())return null;
   var v=ui.view;if(v!=='today'&&v!=='big'&&v!=='small'&&v!=='master')return null;
-  if(v==='small'&&getSmallTab()==='pay')return null;
+  if(v==='small'&&getSmallTab()!=='tasks')return null;
   var sc=getScope();
   var seg=h('div',{class:'sorts scopeseg',role:'group','aria-label':'Which tasks to show',style:'padding:2px 16px 6px'},
     [['hh','Household'],['me','Personal'],['all','Everything']].map(function(x){
@@ -1033,7 +1037,7 @@ function headTitle(){
   var v=ui.view;
   if(v==='today')return planFor(todayKey())?'Today':'Set Up Today’s Tasks';
   if(v==='big')return 'Big list';
-  if(v==='small')return getSmallTab()==='pay'?'Regular payments':'Small list';
+  if(v==='small')return getSmallTab()==='pay'?'Regular payments':getSmallTab()==='ai'?'AI tasks':'Small list';
   if(v==='master')return 'Master list';
   if(v==='activities')return 'Categories';
   if(v==='activity'){var a=act(ui.activityId);return a?a.name:'Category';}
@@ -1044,6 +1048,7 @@ function plusAction(){
   var v=ui.view;
   if(otherActive())return function(){var o=1-hhMe();openNew('small');ui.ni.hh=true;ui.ni.who=o;ui.ni.act='hh:wild';render();};
   if(v==='big')return function(){openNew('big');};
+  if(v==='small'&&getSmallTab()==='ai')return null;
   if(v==='small'&&getSmallTab()==='pay')return function(){openNew('small',null,{reg:true});};
   if(v==='small'||v==='master')return function(){openNew('small');};
   if(v==='activity')return function(){openNew('small',ui.activityId);};
@@ -1231,16 +1236,17 @@ function doneSection(forBig){
   return out;
 }
 function viewMaster(){return listPage('master');}
-function viewSmall(){return getSmallTab()==='pay'?payPage():listPage('small');}
+function viewSmall(){var st=getSmallTab();return st==='pay'?payPage():st==='ai'?aiPage():listPage('small');}
 /* REGULAR PAYMENTS (N0.44, owner 11 Dec): their own list, a second tab on the Small page that remembers which tab you left open. Items are ordinary tasks marked reg:true,
    kept out of Small, Master, Big, Today's picks and Slot (inScope). One with a date and a lead time (default two weeks) appears by itself in a coloured slot on Today above the small tiles. */
-function getSmallTab(){try{return LS.getItem('smallTab')==='pay'?'pay':'tasks';}catch(e){return 'tasks';}}
+function getSmallTab(){try{var v=LS.getItem('smallTab');return v==='pay'?'pay':v==='ai'&&aiOn()?'ai':'tasks';}catch(e){return 'tasks';}}
 function setSmallTab(v){try{LS.setItem('smallTab',v);}catch(e){}render();}
 function smallTabs(){
   var cur=getSmallTab();
-  return h('div',{class:'ww',style:'padding-top:6px;padding-bottom:4px'},[h('div',{class:'seg segj',role:'group','aria-label':'Small tasks or regular payments'},[
+  return h('div',{class:'ww',style:'padding-top:6px;padding-bottom:4px'},[h('div',{class:'seg segj',role:'group','aria-label':aiOn()?'Small tasks, regular payments or AI tasks':'Small tasks or regular payments'},[
     h('button',{class:'sb',type:'button','aria-pressed':cur==='tasks'?'true':'false',onclick:function(){setSmallTab('tasks');}},['Small tasks']),
-    h('button',{class:'sb',type:'button','aria-pressed':cur==='pay'?'true':'false',onclick:function(){setSmallTab('pay');}},['Regular payments'])])]);
+    h('button',{class:'sb',type:'button','aria-pressed':cur==='pay'?'true':'false',onclick:function(){setSmallTab('pay');}},['Regular payments']),
+    aiOn()?h('button',{class:'sb',type:'button','aria-pressed':cur==='ai'?'true':'false',onclick:function(){setSmallTab('ai');aiFetch();}},['AI tasks']):null].filter(Boolean))]);
 }
 function payDate(k){var p=String(k).split('-');try{return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
 function payRows(){return S.tasks.filter(function(t){return t.reg&&!t.done&&!isChild(t);}).sort(function(a,b){var x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:0;});}
@@ -1279,12 +1285,110 @@ function regDueNow(){
     .sort(function(a,b){if(!!a.imp!==!!b.imp)return a.imp?-1:1;return a.due<b.due?-1:a.due>b.due?1:0;});
 }
 function regStrip(){
-  var rows=regDueNow();if(!rows.length)return null;
-  return h('div',{class:'regdue',role:'group','aria-label':'Regular payments coming up'},rows.map(function(t){
+  var rows=regDueNow(),ai=aiToday(rows.length);if(!rows.length&&!ai.rows.length&&!ai.more)return null;
+  return h('div',{class:'regdue',role:'group','aria-label':ai.rows.length||ai.more?'Regular payments and AI tasks':'Regular payments coming up'},rows.map(function(t){
     return h('div',{class:'rdrow'+(t.imp?' imp':'')},[
       h('button',{class:'tick','aria-label':'Tick: '+t.text,onclick:function(){toggle(t.id);}},[tickIcon(false)]),
       h('button',{class:'rdtext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[t.text]),
-      h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]);}));
+      h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]);}).concat(ai.rows.map(function(p){
+    return h('div',{class:'rdrow airow'},[
+      h('button',{class:'tick','aria-label':'Tick: '+p.title+': '+p.line,onclick:function(){aiTick(p,true);}},[tickIcon(false)]),
+      h('button',{class:'rdtext','aria-label':'Open AI tasks: '+p.title+': '+p.line,onclick:aiOpen},aiText(p))]);}),
+    ai.more?[h('div',{class:'rdrow airow'},[h('button',{class:'rdtext aimore',type:'button',onclick:aiOpen},[ai.more+' more in AI tasks'])])]:[]));
+}
+/* ---------- AI TASKS (N0.53, design approved by the owner 25 Dec 2026) ----------
+   One line for each of his AI projects that needs him, sent by the AI Tracker to the inbox worker (/lines). They are never tasks: not in S, not in Master, Slot or Today's picks.
+   The project's own plan decides what is finished, so nothing is reported back. A tick means "off my list for today" and belongs to the text it was given for: new text shows at once,
+   the same text is back the next morning. Ticks and his order are kept here and on the worker, so his devices agree. Only on a device connected to the inbox. */
+var AI={projects:null,at:'',ticks:{},order:{k:[],at:''},err:'',last:null,sending:false,ver:0};
+var AI_PLACES=6;
+function aiLoad(){
+  if(AI.projects)return;AI.projects=[];
+  try{var d=JSON.parse(LS.getItem('ai.lines')||'null');if(d){AI.projects=Array.isArray(d.projects)?d.projects:[];AI.at=d.at||'';AI.ticks=d.ticks||{};AI.order=d.order&&Array.isArray(d.order.k)?d.order:AI.order;}}catch(e){}
+}
+function aiSave(){try{LS.setItem('ai.lines',JSON.stringify({projects:AI.projects,at:AI.at,ticks:AI.ticks,order:AI.order}));}catch(e){}}
+function aiForget(){AI.projects=[];AI.at='';AI.ticks={};AI.order={k:[],at:''};AI.err='';AI.last=null;AI.ver++;try{LS.removeItem('ai.lines');}catch(e){}}
+function aiOn(){return !!ibKey();}
+function aiTicked(p){var t=AI.ticks[p.key];return !!t&&t.d===todayKey()&&t.t===p.line;}
+/* his order first; a project he has not placed yet goes at the end, the most recently changed first */
+function aiRows(){
+  if(!aiOn())return [];aiLoad();
+  var pos={};AI.order.k.forEach(function(k,i){pos[k]=i+1;});
+  return AI.projects.filter(function(p){return p&&p.key&&p.line;}).sort(function(a,b){
+    var x=pos[a.key]||1e6,y=pos[b.key]||1e6;return x!==y?x-y:(a.updated||'')>(b.updated||'')?-1:(a.updated||'')<(b.updated||'')?1:a.key<b.key?-1:1;});
+}
+/* payments take their places first. A line ticked today keeps its place until tomorrow, so ticking one never brings in another */
+function aiToday(pays){
+  if(getScope()==='hh')return {rows:[],more:0};
+  var all=aiRows(),n=Math.max(0,AI_PLACES-pays),open=function(p){return !aiTicked(p);};
+  return {rows:all.slice(0,n).filter(open),more:all.slice(n).filter(open).length};
+}
+function aiText(p){return [h('small',{class:'aip',text:p.title}),h('span',{text:p.line})];}
+function aiOpen(){try{LS.setItem('smallTab','ai');}catch(e){}go('small');aiFetch();}
+function aiStamp(old){var n=iso();return old&&old>=n?new Date(Date.parse(old)+1).toISOString():n;}
+function aiTick(p,on){
+  aiLoad();var o=AI.ticks[p.key];AI.ticks[p.key]={t:p.line,d:on?todayKey():'',at:aiStamp(o&&o.at)};
+  AI.last=on?{key:p.key,line:p.line}:null;ui.lastTicked=null;AI.ver++;aiSave();render();aiSend();
+}
+function aiReorder(ids){
+  /* ids are the rows in view; those ticked for today keep the place they had */
+  var i=0,all=aiRows().map(function(p){return p.key;});
+  AI.order={k:all.map(function(k){return ids.indexOf(k)<0?k:ids[i++];}),at:aiStamp(AI.order.at)};AI.ver++;aiSave();aiSend();
+}
+/* the newest of each wins, whichever device it came from; true if this device holds something the worker does not */
+function aiMerge(d){
+  var ahead=false,t=d.ticks||{},cut=new Date(Date.now()-2*86400000).toISOString();
+  Object.keys(t).forEach(function(k){var m=AI.ticks[k];if(!m||t[k].at>m.at)AI.ticks[k]=t[k];});
+  Object.keys(AI.ticks).forEach(function(k){if(AI.ticks[k].at<cut)delete AI.ticks[k];else if(!t[k]||AI.ticks[k].at>t[k].at)ahead=true;});
+  var o=d.order;if(o&&Array.isArray(o.k)&&(o.at||'')>(AI.order.at||''))AI.order=o;else if((AI.order.at||'')>((o&&o.at)||''))ahead=true;
+  return ahead;
+}
+function aiSend(){
+  var key=ibKey();if(!key||AI.sending)return;AI.sending=true;var v=AI.ver,good=false;
+  fetch(ibBase()+'/lines/state',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({ticks:AI.ticks,order:AI.order})})
+    .then(function(r){if(!r.ok)throw new Error('state');good=true;}).catch(function(){/* kept on this device; the next check sends it */})
+    .then(function(){AI.sending=false;if(good&&v!==AI.ver)aiSend();});
+}
+function aiFetch(){
+  var key=ibKey();if(!key)return;aiLoad();
+  fetch(ibBase()+'/lines',{headers:{Authorization:'Bearer '+key}}).then(function(r){if(!r.ok)throw new Error('lines');return r.json();}).then(function(d){
+    if(ibKey()!==key||!Array.isArray(d.projects))return;
+    var was=JSON.stringify([AI.projects,AI.ticks,AI.order,AI.err,AI.at]);
+    AI.projects=d.projects;AI.at=d.collected_at||'';AI.err='';
+    var ahead=aiMerge(d);aiSave();if(ahead)aiSend();
+    if(was!==JSON.stringify([AI.projects,AI.ticks,AI.order,AI.err,AI.at]))softRender();
+  }).catch(function(){var e='Could not check for AI tasks. It will try again.';if(AI.err!==e){AI.err=e;softRender();}});
+}
+function aiOld(at){return !at||Date.now()-Date.parse(at)>86400000;}
+function aiStrip(){
+  var l=AI.last;if(!l||ui.sheet)return null;
+  var p=aiRows().filter(function(x){return x.key===l.key&&x.line===l.line;})[0];if(!p||!aiTicked(p))return null;
+  return h('div',{class:'strip'},[h('div',null,[h('small',{text:'Off your list for today'}),h('span',{text:p.line})]),
+    h('button',{class:'btn ghost',style:'min-width:88px',onclick:function(){aiTick(p,false);}},['Restore']),
+    h('button',{class:'xbtn',type:'button','aria-label':'Dismiss',style:'flex:none',onclick:function(){AI.last=null;render();}},[svg('<path d="M6 6l12 12M18 6L6 18"/>',22)])]);
+}
+function aiPage(){
+  var all=aiRows(),open=all.filter(function(p){return !aiTicked(p);}),off=all.filter(aiTicked),lk=[smallTabs()];
+  lk.push(h('p',{class:'note',text:'One line for each AI project that needs you. Do the work in that project’s own thread; the line changes or goes when its plan is updated. The top ones come into Today, after any payments.'}));
+  if(AI.err)lk.push(h('p',{class:'note',role:'status',style:'padding-top:0;font-weight:700',text:AI.err}));
+  if(open.length)lk.push(h('div',{class:'smalllist'},open.map(function(p){
+    return h('div',{class:'row airow','data-id':p.key},[
+      h('button',{class:'tick','aria-label':'Tick: '+p.title+': '+p.line,onclick:function(){aiTick(p,true);}},[tickIcon(false)]),
+      h('div',{class:'rowtext'},aiText(p).concat(aiOld(p.seen)?[h('small',{text:'Last checked '+ago(p.seen)})]:[])),
+      h('button',{class:'handle','data-handle':p.key,'aria-label':'Reorder: '+p.title+'. Drag, or use the up and down arrow keys.',
+        onpointerdown:function(e){startDrag(e,p.key,'.airow',aiReorder);},onkeydown:function(e){nudge(e,p.key,'.airow',aiReorder);}},
+        [svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',22)])]);})));
+  else lk.push(h('div',{class:'empty',text:AI.at?'Nothing needs you.':'Nothing has arrived from the AI Tracker yet.'}));
+  if(off.length){
+    lk.push(h('div',{class:'ohead',style:'color:var(--accent)'},[svg(ICON.check,22),'Off your list for today',h('small',{text:String(off.length)})]));
+    lk.push(h('div',{class:'odone'},off.map(function(p){return h('div',{class:'row done'},[
+      h('button',{class:'tick','aria-label':'Untick: '+p.title+': '+p.line,onclick:function(){aiTick(p,false);}},[tickIcon(true)]),h('div',{class:'rowtext'},aiText(p))]);})));
+  }
+  if(AI.at)lk.push(h('p',{class:'note',text:'The AI Tracker last sent its list '+ago(AI.at)+'.'}));
+  var kids=[h('div',{class:'list'},lk)],st=aiStrip();if(st)kids.push(st);
+  var sb=syncBanner();if(sb)kids.push(sb);
+  kids.push(navBar('small'));
+  return kids;
 }
 function listPage(kind){
   var rows=kind==='small'?smallRows():masterRows();
@@ -1452,7 +1556,7 @@ function ibConnect(text,cb){
     if(r.status===401)return cb('That key was not accepted.');
     if(!r.ok)return cb('The inbox did not answer ('+r.status+').');
     try{LS.setItem('inbox.key',p.key);LS.setItem('inbox.base',base);}catch(e){}
-    cb('');ibFetch();
+    cb('');ibFetch();aiFetch();
   }).catch(function(){cb('Could not reach the inbox. Check the connection and try again.');});
 }
 /* turn a waiting item into a real task: the New task screen, filled in; saving it clears it from the inbox */
@@ -1481,7 +1585,7 @@ function viewInbox(){
       commit();}},['Add to inbox'])])]));
   if(IB.msg)parts.push(h('p',{class:'note ibmsg',role:'status',style:'font-weight:700',text:IB.msg}));
   if(key)parts.push(h('div',{class:'pad two',style:'padding-top:12px'},[h('button',{class:'btn',type:'button',onclick:function(){ibFetch();}},[IB.busy?'Checking…':'Check now']),
-      h('button',{class:'btn',type:'button',onclick:function(){if(confirm('Disconnect this device from the inbox? Items stay in the inbox.')){try{LS.removeItem('inbox.key');}catch(e){}IB.items=[];render();}}},['Disconnect'])]));
+      h('button',{class:'btn',type:'button',onclick:function(){if(confirm('Disconnect this device from the inbox? Items stay in the inbox.')){try{LS.removeItem('inbox.key');}catch(e){}IB.items=[];aiForget();render();}}},['Disconnect'])]));
   if(key&&IB.err)parts.push(h('p',{class:'note',role:'status',style:'font-weight:700',text:IB.err}));
   /* 2. what is waiting */
   if(!all.length&&!(key&&IB.err))parts.push(h('p',{class:'note',text:'Nothing is waiting.'}));
@@ -1780,7 +1884,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.52';
+var APP_VERSION='N0.53';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -2931,6 +3035,7 @@ function viewToday(){
   body.push(pastDays());
   var sb=syncBanner();
   kids.push(h('div',{class:'list',style:'border-top:0'},body));
+  var ast=aiStrip();if(ast)kids.push(ast);
   if(sb)kids.push(sb);
   kids.push(navBar('today'));
   return kids;
@@ -4015,7 +4120,7 @@ function sheetEl(){
     }
     var restoreIn=h('input',{type:'file',accept:'application/json,.json',id:'restorefile',style:'display:none',onchange:function(e){var f=e.target.files&&e.target.files[0];ui.sheet=null;restoreFile(f);e.target.value='';}});
     inner.push(h('h2',{text:'More'}));
-    var vv=ui.view,pg=(vv==='big'||vv==='small'||vv==='master'||vv==='activity')&&!otherActive();
+    var vv=ui.view,pg=(vv==='big'||vv==='small'||vv==='master'||vv==='activity')&&!otherActive()&&!(vv==='small'&&getSmallTab()==='ai');
     if(pg)inner.push(line(svg(ICON.list),'Create or paste a list','',function(){ui.sheet={type:'bulk',actId:vv==='activity'?ui.activityId:null,big:vv==='big',reg:vv==='small'&&getSmallTab()==='pay'};render();}));
     var ca=vv==='activity'?act(ui.activityId):null;
     if(ca){
@@ -4214,6 +4319,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.53',d:'25 Dec',t:['Only on a device connected to the Claude inbox: the Small page has a third button, AI tasks, with one line for each AI project that needs you. Drag them into the order you want.','On those devices, the box on Today that shows regular payments now also shows AI tasks, up to six things in all, payments first. Ticking an AI task takes it off your list for today; if it still needs you, it is back the next morning.','If your device is not connected, neither of those changes anything for you.','Dragging to reorder: a quick drag no longer leaves the row behind.']},
  {v:'N0.52',d:'24 Dec',t:['The Inbox has a box at the top where you can type or paste a list, one per line. The lines wait in the Inbox, out of your lists, until you decide what to do with them.','You can tick several things in the Inbox at once, or Select all, then choose Add to Small, Add to Big or Dismiss.','The Inbox no longer needs to be connected to Claude before you can use it. If you use personal sync, what you type there appears on your other devices too.']},
  {v:'N0.51',d:'24 Dec',t:['The bottom bar label “Categories” no longer breaks onto two lines.']},
  {v:'N0.50',d:'23 Dec',t:['Inbox now has its own button on the bottom bar, between Small and Categories, with a dot when something is waiting. It has gone from the ⋮ menu.','Master has moved to the far right of the bottom bar (scroll along to reach it).']},
@@ -4375,19 +4481,22 @@ function startDrag(e,id,sel,apply){
     if(lastY<lr.top+48)scroller.scrollTop-=10;else if(lastY>lr.bottom-48)scroller.scrollTop+=10;
     place();raf=requestAnimationFrame(loop);
   }
-  function move(ev){lastY=ev.clientY;}
-  function end(){
+  /* listened for on the whole page: moving the row in the list lets go of the pointer, so a quick drag used to leave the row behind */
+  var pid=e.pointerId;
+  function move(ev){if(ev.pointerId===pid)lastY=ev.clientY;}
+  function end(ev){
+    if(ev.pointerId!==pid)return;
     active=false;ui.dragging=false;cancelAnimationFrame(raf);
-    handle.removeEventListener('pointermove',move);
-    handle.removeEventListener('pointerup',end);
-    handle.removeEventListener('pointercancel',end);
+    document.removeEventListener('pointermove',move);
+    document.removeEventListener('pointerup',end);
+    document.removeEventListener('pointercancel',end);
     var ids=rowIds(list,sel);
     if(ids.join(',')===before){render();return;}
     apply(ids);commit();
   }
-  handle.addEventListener('pointermove',move);
-  handle.addEventListener('pointerup',end);
-  handle.addEventListener('pointercancel',end);
+  document.addEventListener('pointermove',move);
+  document.addEventListener('pointerup',end);
+  document.addEventListener('pointercancel',end);
   loop();
 }
 function nudge(e,id,sel,apply){
@@ -4953,8 +5062,8 @@ try{if(S.sync&&S.sync.enabled){S.sync.enabled=false;LS.setItem(KEY,JSON.stringif
 if(previewData()&&!migrationDone())ui.sheet={type:'moveover'};
 if(location.hash==='#hlink'){ui.view='hlink';ui.back=[];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
 render();
-setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(autoBackup,1500);ibFetch();}});
-setTimeout(ibFetch,1200);setInterval(function(){if(document.visibilityState==='visible'&&ibKey())ibFetch();},300000);
+setTimeout(autoBackup,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(autoBackup,1500);ibFetch();aiFetch();}});
+setTimeout(ibFetch,1200);setTimeout(aiFetch,1300);setInterval(function(){if(document.visibilityState==='visible'&&ibKey()){ibFetch();aiFetch();}},300000);
 (function(){
   var c=cfg(),d=dcfg(),hadCid=d.cid;
   if(checkSignIn()||d.cid!==hadCid)commit(true);
