@@ -6,7 +6,7 @@ const fs=require('fs'),os=require('os'),path=require('path');
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{
   const tmp=path.join(os.tmpdir(),'gagh-ibp-'+process.pid+'.mjs');fs.copyFileSync(path.join(__dirname,'..','..','worker','worker.js'),tmp);
-  const W=await import(tmp);fs.unlinkSync(tmp);
+  const W=await import(require('url').pathToFileURL(tmp).href);fs.unlinkSync(tmp);
   const kv=new Map();const env={HOUSEHOLD:{async get(k,t){const v=kv.get(k);return v==null?null:t==='json'?JSON.parse(v):v;},async put(k,v){kv.set(k,v);},async delete(k){kv.delete(k);},async list({prefix}){return {keys:[...kv.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true};}}};
   const errs=[],ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m,x===undefined?'':JSON.stringify(x));if(!c)errs.push(m);};
   let puts=0;

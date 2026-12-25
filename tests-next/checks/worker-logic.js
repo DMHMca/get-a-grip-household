@@ -7,7 +7,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), crypto = r
 (async () => {
   const tmp = path.join(os.tmpdir(), 'gagh-worker-' + process.pid + '.mjs');
   fs.copyFileSync(path.join(__dirname, '..', '..', 'worker', 'worker.js'), tmp);
-  const W = await import(tmp);
+  const W = await import(require('url').pathToFileURL(tmp).href);
   const worker = W.default, daily = W.daily, londonDate = W.londonDate;
   fs.unlinkSync(tmp);
 

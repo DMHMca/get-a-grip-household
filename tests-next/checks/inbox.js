@@ -8,7 +8,7 @@ require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{
   const tmp=path.join(os.tmpdir(),'gagh-inbox-'+process.pid+'.mjs');fs.copyFileSync(path.join(__dirname,'..','..','worker','inbox-worker.js'),tmp);
-  const W=await import(tmp);fs.unlinkSync(tmp);
+  const W=await import(require('url').pathToFileURL(tmp).href);fs.unlinkSync(tmp);
   const kv=new Map();const KV={async get(k,t){const v=kv.get(k);return v==null?null:t==='json'?JSON.parse(v):v;},async put(k,v){kv.set(k,v);},async delete(k){kv.delete(k);},async list({prefix,limit}){return {keys:[...kv.keys()].filter(k=>k.startsWith(prefix||'')).slice(0,limit||1000).map(name=>({name}))};}};
   const KEY='k'.repeat(12)+'Z'.repeat(12);const env={INBOX:KV,INBOX_KEY:KEY};
   const call=(p,method,body,key)=>W.default.fetch(new Request('https://gag-inbox.dmhmca-apps.workers.dev'+p,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(key||KEY)},body:body?JSON.stringify(body):undefined}),env);

@@ -13,7 +13,8 @@ for a in "$@"; do if [ "$a" = "-v" ]; then VERBOSE=1; else NAMES+=("$a"); fi; do
 WORK="$(mktemp -d)"; mkdir -p "$WORK/site" "$WORK/out"
 ln -s "$REPO" "$WORK/site/get-a-grip-household"
 node "$HERE/data/make.js" "$WORK/data"
-python3 -m http.server 8765 --directory "$WORK/site" >/dev/null 2>&1 & SERVER=$!
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python  # Windows has no working python3
+"$PY" -m http.server 8765 --directory "$WORK/site" >/dev/null 2>&1 & SERVER=$!
 trap 'kill $SERVER 2>/dev/null; rm -rf "$WORK"' EXIT
 sleep 1
 pass=0; fail=0

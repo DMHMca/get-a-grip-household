@@ -8,7 +8,7 @@ const fs=require('fs'),os=require('os'),path=require('path');
 const B='http://localhost:8765/get-a-grip-household/next/';
 (async()=>{
   const tmp=path.join(os.tmpdir(),'gagh-pw-'+process.pid+'.mjs');fs.copyFileSync(path.join(__dirname,'..','..','worker','worker.js'),tmp);
-  const W=await import(tmp);fs.unlinkSync(tmp);
+  const W=await import(require('url').pathToFileURL(tmp).href);fs.unlinkSync(tmp);
   const kv=new Map();const KV={async get(k,t){const v=kv.get(k);return v==null?null:t==='json'?JSON.parse(v):v;},async put(k,v){kv.set(k,v);},async delete(k){kv.delete(k);},async list({prefix}){return {keys:[...kv.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true};}};
   const env={HOUSEHOLD:KV};let hits=0;
   const wire=async ctx=>{await ctx.route('https://household-store.dmhmca-apps.workers.dev/**',async route=>{
