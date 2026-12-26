@@ -21,7 +21,7 @@ await nav('Small');await p.waitForTimeout(400);
 let txt=await p.locator('.list').innerText();
 console.log('Small tab shows ordinary job, not payments:',/Ordinary small job/.test(txt)&&!/Car insurance/.test(txt));
 if(!(/Ordinary small job/.test(txt)&&!/Car insurance/.test(txt)))fail('payments leaked into Small');
-const openPay=async()=>{await nav('Special');await p.waitForTimeout(300);await p.locator('.opt',{hasText:'Regular payments'}).click();await p.waitForTimeout(400);};
+const openPay=async()=>{await nav('Special');await p.waitForTimeout(300);await p.locator('.spmenu button',{hasText:'Payments'}).click();await p.waitForTimeout(400);};
 await openPay();
 txt=await p.locator('.list').innerText();
 const order=['Car insurance','Domain renewal','Boiler service'].map(x=>txt.indexOf(x));

@@ -291,8 +291,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .navscroll button span{min-width:0;white-space:nowrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
 .navscroll button .ni .ibdot{top:2px;right:10px}
 .spbk{position:fixed;inset:0;z-index:30;background:transparent}
-.spmenu{position:absolute;bottom:calc(100% + 6px);z-index:31;visibility:hidden;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:6px 0;overflow:hidden}
-.spmenu .opt{padding-left:54px}
+.spmenu{position:absolute;left:0;right:0;bottom:100%;z-index:31;display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+.spbtn{flex:1 1 0;min-width:0;height:auto;min-height:56px;flex-direction:column;gap:2px;padding:6px 4px;font-size:14px;line-height:1.15;text-align:center}
+.spbtn small{font-size:12px;color:var(--muted)}
 .explain ul{margin:6px 0 0;padding-left:22px}.explain li{margin:5px 0}.explain p{margin:6px 0 0}
 .ibadd{padding-top:12px}
 .ibline{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
@@ -1101,8 +1102,7 @@ var NAVS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 1
   ['big','Big','<path d="M4 20V10l8-6 8 6v10z"/>'],
   ['small','Small','<circle cx="12" cy="12" r="7"/>'],
   ['special','Special','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
-  ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
-  ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>']];
+  ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
     return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='special'&&ibAll().length?'Special, '+ibAll().length+' waiting in the inbox':null,onclick:function(){if(n[0]==='special'){ui.specialMenu=!ui.specialMenu;render();return;}if(n[0]==='small'){try{LS.setItem('smallTab','tasks');}catch(e){}}go(n[0]);}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='special'&&ibAll().length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
@@ -1123,15 +1123,13 @@ function navBar(cur){
   var kids=[left,sc,right],nv=null;
   if(ui.specialMenu){
     var pick=function(fn){return function(){ui.specialMenu=false;fn();};};
-    var item=function(icon,title,sub,fn){return h('button',{class:'opt link',type:'button',onclick:pick(fn)},[icon,h('span',{class:'l',text:title}),sub?h('small',{text:sub}):null]);};
-    var its=[item(svg(ICON.list),'Regular payments','',function(){try{LS.setItem('smallTab','pay');}catch(e){}go('small');}),
+    var item=function(icon,title,sub,fn){return h('button',{class:'btn spbtn',type:'button',onclick:pick(fn)},[icon,h('span',{text:title}),sub?h('small',{text:sub}):null]);};
+    var its=[item(svg(ICON.list),'Payments','',function(){try{LS.setItem('smallTab','pay');}catch(e){}go('small');}),
       item(svg('<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'),'AI Inbox',ibAll().length?ibAll().length+' waiting':'',function(){goSub('inbox');ibFetch();})];
     if(aiOn())its.push(item(svg(ICON.right),'AI Auto','',function(){aiOpen();}));
     kids.push(h('div',{class:'spbk',onclick:function(){ui.specialMenu=false;render();}}));
     var pop=h('div',{class:'spmenu',role:'menu','aria-label':'Special'},its);
     kids.push(pop);
-    setTimeout(function(){var b=nv&&nv.querySelector('.navscroll button:nth-child(4)');if(!b)return;var r=b.getBoundingClientRect(),nr=nv.getBoundingClientRect(),w=pop.offsetWidth;
-      pop.style.left=Math.max(8,Math.min(nr.width-w-8,r.left-nr.left+r.width/2-w/2))+'px';pop.style.visibility='visible';},0);
   }
   nv=h('nav',{class:'nav','aria-label':'Pages'},kids);
   return nv;
@@ -1904,7 +1902,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.58';
+var APP_VERSION='N0.60';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4156,6 +4154,7 @@ function sheetEl(){
     if(pg||ca)inner.push(h('div',{class:'sep'}));
     if(!wallOff())inner.push(line(svg(ICON.right),'Planning','Brainstorm, regular payments, share out',function(){location.href='./?home=1';}));
     inner.push(line(svg(ICON.check),'Tag tasks',nTag?nTag+' waiting':'none waiting',function(){ui.tag={ids:untaggedLeaves().map(function(x){return x.id;}),i:0};ui.sheet={type:'tagall'};render();}));
+    inner.push(line(svg(ICON.list),'Master list','',function(){ui.sheet=null;goSub('master');}));
     inner.push(line(svg(ICON.box),'Archive',archived().length+' archived',function(){goSub('archive');}));
     /* Google Drive sync is hidden in the household app (owner, 21 Nov 2026: it asks to sign in too often). Personal sync will move to the Cloudflare store instead. */
     if(!hhOff())inner.push(line(svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),'Household link',hcSummary(),function(){goSub('hlink');}));
@@ -4340,6 +4339,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.60',d:'26 Dec',t:['The Master button has gone from the bottom bar; the Master list is now in the ⋮ menu, above Archive.','Tapping Special now shows a row of three buttons above the bar: Payments, AI Inbox and AI Auto.']},
  {v:'N0.58',d:'26 Dec',t:['Tapping Special now opens its three choices just above the bar, and the page in between has gone.','Regular payments, AI Inbox and AI Auto each have an Explainer at the top, closed until you open it.']},
  {v:'N0.57',d:'26 Dec',t:['The row of buttons when you set up Today is now “How many special tasks?”. Due regular payments always show first, then your AI Auto lines in your order, then titles from the AI Inbox, up to the number you choose.']},
  {v:'N0.56',d:'26 Dec',t:['The Inbox button on the bottom bar is now Special. It opens a page with three buttons: Regular payments, AI Inbox and AI Auto. The Small page no longer has tabs; it is just the Small list.']},
@@ -4546,7 +4546,7 @@ document.addEventListener('touchend',function(e){
   if(!tracking)return;tracking=false;
   var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  var left=dx<0,order=['today','big','small','activities','master'];
+  var left=dx<0,order=['today','big','small','activities'];
   if(ui.view==='activity'){if(!left)go('activities');return;}
   var i=order.indexOf(ui.view);
   if(i<0)return;
