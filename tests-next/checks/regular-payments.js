@@ -21,7 +21,8 @@ await nav('Small');await p.waitForTimeout(400);
 let txt=await p.locator('.list').innerText();
 console.log('Small tab shows ordinary job, not payments:',/Ordinary small job/.test(txt)&&!/Car insurance/.test(txt));
 if(!(/Ordinary small job/.test(txt)&&!/Car insurance/.test(txt)))fail('payments leaked into Small');
-await p.getByRole('button',{name:'Regular payments'}).first().click();await p.waitForTimeout(400);
+const openPay=async()=>{await nav('Special');await p.waitForTimeout(300);await p.locator('.opt',{hasText:'Regular payments'}).click();await p.waitForTimeout(400);};
+await openPay();
 txt=await p.locator('.list').innerText();
 const order=['Car insurance','Domain renewal','Boiler service'].map(x=>txt.indexOf(x));
 console.log('Payments tab lists all three, soonest first, undated last:',order.join(','));
@@ -29,8 +30,8 @@ if(order.some(x=>x<0)||!(order[0]<order[1]&&order[1]<order[2]))fail('payments ta
 if(/Ordinary small job/.test(txt))fail('ordinary job on payments tab');
 await p.goto(B+'tasks.html');await p.waitForTimeout(1000);await nav('Small');await p.waitForTimeout(400);
 txt=await p.locator('.list').innerText();
-console.log('Tab remembered after reload:',/Car insurance/.test(txt));
-if(!/Car insurance/.test(txt))fail('tab not remembered');
+console.log('Small always opens the Small list after a reload:',/Ordinary small job/.test(txt)&&!/Car insurance/.test(txt));
+if(!/Ordinary small job/.test(txt)||/Car insurance/.test(txt))fail('Small did not open the Small list');
 // Today
 await nav('Today');await p.waitForTimeout(400);
 await p.getByRole('button',{name:'Automatic',exact:true}).click();await p.waitForTimeout(600);
@@ -49,7 +50,7 @@ console.log('Slot gone after ticking:',await p.locator('.regdue').count()===0);
 if(await p.locator('.regdue').count())fail('slot still showing');
 // restore removes the copy
 await p.evaluate(()=>{const t=GAGH.S.tasks.find(x=>x.text==='Car insurance'&&x.done);GAGH.__id=t.id;});
-await nav('Small');await p.waitForTimeout(300);
+await openPay();
 await p.getByRole('button',{name:'Restore'}).click().catch(()=>{});await p.waitForTimeout(400);
 const afterRestore=await p.evaluate(()=>GAGH.S.tasks.filter(t=>t.text==='Car insurance').length);
 console.log('Restore leaves one Car insurance:',afterRestore);if(afterRestore!==1)fail('restore duplicates');
@@ -94,7 +95,7 @@ if(!/1 was already there|already there/.test(msg))fail('duplicate not skipped');
 await p.getByRole('button',{name:'Done'}).first().click();await p.waitForTimeout(300);
 // ordinary repeating personal task now repeats
 await p.evaluate(()=>{const t=GAGH.S.tasks.find(x=>x.id==='c1');t.done=null;});
-await nav('Small');await p.getByRole('button',{name:'Small tasks'}).first().click();await p.waitForTimeout(400);
+await nav('Small');await p.waitForTimeout(400);
 await p.getByRole('button',{name:'Tick: Water the plants'}).click();await p.waitForTimeout(500);
 const rolled=await p.evaluate(()=>GAGH.S.tasks.filter(t=>t.text==='Water the plants').map(t=>({done:!!t.done,rep:t.rep})));
 console.log('Personal repeating task:',JSON.stringify(rolled));
@@ -120,8 +121,7 @@ const impCount=await p.locator('.regdue .rdate.imp').count();
 console.log('Red date marker on the important one, shown first:',impCount===1,/Travel insurance cover/.test(stripTxt[0]||''));
 if(impCount!==1||!/Travel insurance cover/.test(stripTxt[0]||''))fail('important strip');
 // mark another important from the Edit screen, six weeks option exists
-await nav('Small');await p.waitForTimeout(300);
-await p.getByRole('button',{name:'Regular payments'}).first().click();await p.waitForTimeout(300);
+await openPay();
 await p.getByRole('button',{name:'Edit task: Gym membership'}).click();await p.waitForTimeout(500);
 const opts=await p.evaluate(()=>[...document.querySelectorAll('.sheet select[aria-label="Comes into the list"] option')].map(o=>o.textContent));
 console.log('Lead choices:',JSON.stringify(opts));if(!opts.includes('Six weeks before'))fail('six weeks option missing');

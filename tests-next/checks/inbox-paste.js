@@ -23,7 +23,7 @@ const B='http://localhost:8765/get-a-grip-household/next/';
     await p.goto(B+'?home=1');await p.waitForTimeout(300);
     await p.evaluate(o=>{const l=JSON.parse(localStorage.getItem('gagn.household.local.v2')||'{}');l.kind='phone';l.whoSet=true;l.me=0;l.hhOff=o;localStorage.setItem('gagn.household.local.v2',JSON.stringify(l));},off);
     await p.goto(B+'tasks.html');await p.waitForTimeout(1000);return p;};
-  const inbox=async p=>{await p.locator('.navscroll button',{hasText:'Inbox'}).click();await p.waitForTimeout(300);};
+  const inbox=async p=>{await p.locator('.navscroll button',{hasText:'Special'}).click();await p.waitForTimeout(300);await p.locator('.opt',{hasText:'AI Inbox'}).click();await p.waitForTimeout(300);};
   const box=p=>p.evaluate(()=>(GAGH.S.box||[]).map(x=>x.title));
   const A=await mk(true),L=await mk(false); // A: household off; L: household on, as Lauren has it
   const n0=await A.evaluate(()=>GAGH.S.tasks.length);

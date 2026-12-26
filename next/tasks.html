@@ -1001,7 +1001,7 @@ function convertCategory(actId,toHH){
   commit();hhSync();return dest;
 }
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
-var MAIN={today:1,master:1,small:1,big:1,activities:1,inbox:1};
+var MAIN={today:1,master:1,small:1,big:1,activities:1,special:1};
 function go(view){ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
 /* open a page that sits on top of the one you were on (Settings, Archive, Sync) so Back returns to it */
 function goSub(view){
@@ -1037,7 +1037,8 @@ function headTitle(){
   var v=ui.view;
   if(v==='today')return planFor(todayKey())?'Today':'Set Up Today’s Tasks';
   if(v==='big')return 'Big list';
-  if(v==='small')return getSmallTab()==='pay'?'Regular payments':getSmallTab()==='ai'?'AI tasks':'Small list';
+  if(v==='small')return getSmallTab()==='pay'?'Regular payments':getSmallTab()==='ai'?'AI Auto':'Small list';
+  if(v==='special')return 'Special tasks';
   if(v==='master')return 'Master list';
   if(v==='activities')return 'Categories';
   if(v==='activity'){var a=act(ui.activityId);return a?a.name:'Category';}
@@ -1095,12 +1096,12 @@ function topbar(){return null;}
 var NAVS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],
   ['big','Big','<path d="M4 20V10l8-6 8 6v10z"/>'],
   ['small','Small','<circle cx="12" cy="12" r="7"/>'],
-  ['inbox','Inbox','<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'],
+  ['special','Special','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
   ['activities','Categories','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
   ['master','Master','<path d="M5 6h14M5 12h14M5 18h14"/>']];
 function navBar(cur){
   var sc=h('div',{class:'navscroll'},NAVS.map(function(n){
-    return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='inbox'&&ibAll().length?'Inbox, '+ibAll().length+' waiting':null,onclick:function(){go(n[0]);if(n[0]==='inbox')ibFetch();}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='inbox'&&ibAll().length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
+    return h('button',{'aria-current':n[0]===cur?'page':null,'aria-label':n[0]==='special'&&ibAll().length?'Special, '+ibAll().length+' waiting in the inbox':null,onclick:function(){if(n[0]==='small'){try{LS.setItem('smallTab','tasks');}catch(e){}}go(n[0]);}},[h('i',{class:'ni'},[svg(n[2],24),n[0]==='special'&&ibAll().length?h('b',{class:'ibdot','aria-hidden':'true'}):null].filter(Boolean)),h('span',{text:n[1]})]);
   }));
   var left=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the left',onclick:function(){sc.scrollBy({left:-160});}},[svg('<path d="M15 6l-6 6 6 6"/>',22)]);
   var right=h('button',{class:'navarrow',hidden:true,'aria-label':'Show buttons to the right',onclick:function(){sc.scrollBy({left:160});}},[svg(ICON.right,22)]);
@@ -1236,18 +1237,21 @@ function doneSection(forBig){
   return out;
 }
 function viewMaster(){return listPage('master');}
+/* SPECIAL TASKS (N0.56, owner 26 Dec): one page, three ways in. Each button goes to a page that already existed. */
+function viewSpecial(){
+  function line(icon,title,sub,fn){return h('button',{class:'opt link',onclick:fn},[icon,h('span',{class:'l',text:title}),sub?h('small',{text:sub}):null]);}
+  var rows=[
+    line(svg(ICON.list),'Regular payments',payRows().length+' in the list',function(){try{LS.setItem('smallTab','pay');}catch(e){}go('small');}),
+    line(svg('<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'),'AI Inbox',ibAll().length?ibAll().length+' waiting':'Nothing waiting',function(){goSub('inbox');ibFetch();})];
+  if(aiOn())rows.push(line(svg(ICON.right),'AI Auto',aiRows().length+' from the AI Tracker',function(){aiOpen();}));
+  return [h('div',{class:'list'},rows),navBar('special')];
+}
 function viewSmall(){var st=getSmallTab();return st==='pay'?payPage():st==='ai'?aiPage():listPage('small');}
 /* REGULAR PAYMENTS (N0.44, owner 11 Dec): their own list, a second tab on the Small page that remembers which tab you left open. Items are ordinary tasks marked reg:true,
    kept out of Small, Master, Big, Today's picks and Slot (inScope). One with a date and a lead time (default two weeks) appears by itself in a coloured slot on Today above the small tiles. */
 function getSmallTab(){try{var v=LS.getItem('smallTab');return v==='pay'?'pay':v==='ai'&&aiOn()?'ai':'tasks';}catch(e){return 'tasks';}}
 function setSmallTab(v){try{LS.setItem('smallTab',v);}catch(e){}render();}
-function smallTabs(){
-  var cur=getSmallTab();
-  return h('div',{class:'ww',style:'padding-top:6px;padding-bottom:4px'},[h('div',{class:'seg segj',role:'group','aria-label':aiOn()?'Small tasks, regular payments or AI tasks':'Small tasks or regular payments'},[
-    h('button',{class:'sb',type:'button','aria-pressed':cur==='tasks'?'true':'false',onclick:function(){setSmallTab('tasks');}},['Small tasks']),
-    h('button',{class:'sb',type:'button','aria-pressed':cur==='pay'?'true':'false',onclick:function(){setSmallTab('pay');}},['Regular payments']),
-    aiOn()?h('button',{class:'sb',type:'button','aria-pressed':cur==='ai'?'true':'false',onclick:function(){setSmallTab('ai');aiFetch();}},['AI tasks']):null].filter(Boolean))]);
-}
+function smallTabs(){return null;}
 function payDate(k){var p=String(k).split('-');try{return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
 function payRows(){return S.tasks.filter(function(t){return t.reg&&!t.done&&!isChild(t);}).sort(function(a,b){var x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:0;});}
 function payLine(t){var b=[];if(t.imp)b.push('! Important');if(t.due)b.push('Due '+payDate(t.due));if(t.rep){var r=HH_REPS.filter(function(x){return x[0]===t.rep;})[0];if(r)b.push(r[1]);}return b.join(' · ')||'No date yet';}
@@ -1275,7 +1279,7 @@ function payPage(){
       h('button',{class:'xbtn',type:'button','aria-label':'Dismiss',style:'flex:none',onclick:function(){ui.lastTicked=null;render();}},[svg('<path d="M6 6l12 12M18 6L6 18"/>',22)])]));
   }
   var sb=syncBanner();if(sb)kids.push(sb);
-  kids.push(navBar('small'));
+  kids.push(navBar('special'));
   return kids;
 }
 /* the slot on Today: payments whose date is within their lead time (two weeks unless set otherwise), in a coloured frame with no heading */
@@ -1379,7 +1383,7 @@ function aiPage(){
   if(AI.at)lk.push(h('p',{class:'note',text:'The AI Tracker last sent its list '+ago(AI.at)+'.'}));
   var kids=[h('div',{class:'list'},lk)];
   var sb=syncBanner();if(sb)kids.push(sb);
-  kids.push(navBar('small'));
+  kids.push(navBar('special'));
   return kids;
 }
 function listPage(kind){
@@ -1610,7 +1614,7 @@ function viewInbox(){
       h('div',{class:'btns'},[h('button',{class:'btn',type:'button',onclick:function(){err.textContent='Checking…';ibConnect(inp.value,function(m){if(m){err.textContent=m;}else{inp.value='';render();}});}},['Connect the inbox'])])]));
     parts.push(h('p',{class:'note',text:'The address is the one your Claude connector uses (Claude, Settings, Connectors, Get a grip inbox). Paste it here, never into a chat. It is kept on this device only.'}));
   }
-  var out=[pageHeader('Inbox'),h('div',{class:'list'},parts)];
+  var out=[pageHeader('AI Inbox'),h('div',{class:'list'},parts)];
   if(all.length){
     var sel=h('select',{'aria-label':'Category',onchange:function(e){IB.act=e.target.value;}},[h('option',{value:'',text:'No category'})].concat(live().filter(function(a){return a.id.indexOf('hh')!==0;}).map(function(a){return h('option',{value:a.id,text:a.name});})));
     sel.value=IB.act&&act(IB.act)?IB.act:'';
@@ -1621,7 +1625,7 @@ function viewInbox(){
         h('button',{class:'btn primary',type:'button',disabled:!nSel,onclick:function(){ibFile(true);}},['Add to Big']),
         h('button',{class:'btn',type:'button',disabled:!nSel,onclick:function(){var p=ibPicked();if(confirm('Dismiss '+p.length+(p.length===1?' item':' items')+'? They are removed from the inbox and not added to any list.')){IB.msg='';ibAck(p.map(function(x){return x.id;}));}}},['Dismiss'])])]));
   }
-  out.push(navBar('inbox'));
+  out.push(navBar('special'));
   return out;
 }
 
@@ -1876,7 +1880,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.55';
+var APP_VERSION='N0.56';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4312,6 +4316,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.56',d:'26 Dec',t:['The Inbox button on the bottom bar is now Special. It opens a page with three buttons: Regular payments, AI Inbox and AI Auto. The Small page no longer has tabs; it is just the Small list.']},
  {v:'N0.55',d:'26 Dec',t:['AI tasks no longer have a circle. They are not yours to tick: a line goes when its project says it is no longer needed. Drag them into your order, and use How many AI tasks? when you set up Today.']},
  {v:'N0.54',d:'26 Dec',t:['Today is back to how it was, with a new row of buttons, “How many AI tasks?”, from 0 to 6. The AI tasks you have put at the top of the list, as many as you choose, show in the box on Today with any payments. At 0 there are none.','The circle on an AI task now means done, like everywhere else: it moves to Done, and comes back only if its project sends different wording. Untick it to bring it back.']},
  {v:'N0.53',d:'25 Dec',t:['Only on a device connected to the Claude inbox: the Small page has a third button, AI tasks, with one line for each AI project that needs you. Drag them into the order you want.','On those devices, the box on Today that shows regular payments now also shows AI tasks, up to six things in all, payments first. Ticking an AI task takes it off your list for today; if it still needs you, it is back the next morning.','If your device is not connected, neither of those changes anything for you.','Dragging to reorder: a quick drag no longer leaves the row behind.']},
@@ -4382,7 +4387,7 @@ function viewKids(){
 }
 function viewBody(){
   var v=ui.view;
-  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='hlink'?viewHlink():v==='whatsnew'?viewWhatsNew():v==='inbox'?viewInbox():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
+  return (otherActive()&&(v==='big'||v==='small'||v==='master'))?viewOther():v==='activity'?viewActivity():v==='activities'?viewActivities():v==='archive'?viewArchive():v==='import'?viewImport():v==='sync'?viewSync():v==='settings'?viewSettings():v==='backup'?viewBackup():v==='psync'?viewPsync():v==='hlink'?viewHlink():v==='whatsnew'?viewWhatsNew():v==='inbox'?viewInbox():v==='special'?viewSpecial():v==='master'?viewMaster():v==='small'?viewSmall():v==='big'?viewBig():viewToday();
 }
 function render(){
   ui.dirty=false;
@@ -4515,7 +4520,7 @@ document.addEventListener('touchend',function(e){
   if(!tracking)return;tracking=false;
   var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  var left=dx<0,order=['today','big','small','inbox','activities','master'];
+  var left=dx<0,order=['today','big','small','special','activities','master'];
   if(ui.view==='activity'){if(!left)go('activities');return;}
   var i=order.indexOf(ui.view);
   if(i<0)return;
