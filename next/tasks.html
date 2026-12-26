@@ -1126,7 +1126,7 @@ function navBar(cur){
     var item=function(icon,title,sub,fn){return h('button',{class:'btn spbtn',type:'button',onclick:pick(fn)},[icon,h('span',{text:title}),sub?h('small',{text:sub}):null]);};
     var its=[item(svg(ICON.list),'Payments','',function(){try{LS.setItem('smallTab','pay');}catch(e){}go('small');}),
       item(svg('<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'),'AI Inbox',ibAll().length?ibAll().length+' waiting':'',function(){goSub('inbox');ibFetch();})];
-    if(aiOn())its.push(item(svg(ICON.right),'AI Auto','',function(){aiOpen();}));
+    if(aiOn())its.push(item(svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),'AI Auto',aiRows().length?aiRows().length+' waiting':'',function(){aiOpen();}));
     kids.push(h('div',{class:'spbk',onclick:function(){ui.specialMenu=false;render();}}));
     var pop=h('div',{class:'spmenu',role:'menu','aria-label':'Special'},its);
     kids.push(pop);
@@ -1902,7 +1902,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.60';
+var APP_VERSION='N0.61';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4339,6 +4339,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.61',d:'26 Dec',t:['AI Auto has its own icon and shows how many lines are waiting, like AI Inbox.']},
  {v:'N0.60',d:'26 Dec',t:['The Master button has gone from the bottom bar; the Master list is now in the ⋮ menu, above Archive.','Tapping Special now shows a row of three buttons above the bar: Payments, AI Inbox and AI Auto.']},
  {v:'N0.58',d:'26 Dec',t:['Tapping Special now opens its three choices just above the bar, and the page in between has gone.','Regular payments, AI Inbox and AI Auto each have an Explainer at the top, closed until you open it.']},
  {v:'N0.57',d:'26 Dec',t:['The row of buttons when you set up Today is now “How many special tasks?”. Due regular payments always show first, then your AI Auto lines in your order, then titles from the AI Inbox, up to the number you choose.']},
