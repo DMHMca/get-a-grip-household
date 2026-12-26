@@ -42,7 +42,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   const ymd=n=>{const d=new Date(Date.now()+n*86400000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
   const mk=async(key,q,real)=>{const c=await b.newContext({viewport:{width:390,height:900}});await wire(c);const p=await c.newPage();p.on('dialog',d=>d.accept());p.on('pageerror',e=>errs.push(e.message));
     if(!real)await p.clock.install();await p.goto(B+'tasks.html'+(q||'?solo=1'));await p.waitForTimeout(700);
-    if(key)await p.evaluate(k=>localStorage.setItem('gagn.inbox.key',k),key);
+    if(key)await p.evaluate(k=>{localStorage.setItem('gagn.inbox.key',k);localStorage.setItem('gagn.gag.dayOpts',JSON.stringify({bigs:1,subs:3,smalls:6,ais:4}));},key);
     await p.evaluate(ds=>{const S=GAGH.S,n=GAGH.iso();ds.forEach((d,i)=>S.tasks.push({id:'r'+i,text:'Payment '+i,created:n,updated:n,reg:true,due:d,lead:14}));S.tasks.push({id:'n1',text:'Ordinary small',created:n,updated:n});GAGH.commit();},[ymd(3),ymd(5)]);
     await p.goto(B+'tasks.html');if(real)await p.waitForTimeout(2500);else await load(p);return p;};
   const load=async p=>{await p.waitForTimeout(400);await p.clock.runFor(2500);await p.waitForTimeout(500);};
@@ -57,15 +57,19 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   // connected, eight projects
   await call('/lines','POST',doc([1,2,3,4,5,6,7,8].map(n=>pr(n,n===1?'<b>Check</b> the new alert on your phone, then approve the release and tell the thread':'Line '+n)),10),SEND);
   const A=await mk(KEY);let t=await box(A);
-  ok(t.length===7&&/^Payment 0/.test(t[0])&&/^Payment 1/.test(t[1])&&/Project 1 \/ <b>Check/.test(t[2])&&/Line 4/.test(t[5])&&t[6]==='4 more in AI tasks','13 six places: two payments first, then four AI lines',t);
+  ok(t.length===6&&/^Payment 0/.test(t[0])&&/^Payment 1/.test(t[1])&&/Project 1 \/ <b>Check/.test(t[2])&&/Line 4/.test(t[5]),'13 the number chosen in the setup (4) shows after the payments, no "more" line',t);
+  ok(await A.getByText('How many AI tasks?').count()===1&&await L.getByText('How many AI tasks?').count()===0,'13b the setup has a How many AI tasks row only when connected');
+  await A.getByRole('button',{name:'0',exact:true}).last().click();await A.waitForTimeout(300);
+  ok((await box(A)).length===2&&!(await box(A)).join().includes('Project'),'13c choosing 0 leaves only the payments');
+  await A.getByRole('button',{name:'4',exact:true}).last().click();await A.waitForTimeout(300);
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'-today.png'});
   await A.getByRole('button',{name:'Tick: Project 2: Line 2'}).click();await A.waitForTimeout(400);t=await box(A);
-  ok(t.length===6&&!t.join().includes('Line 2')&&!t.join().includes('Line 5'),'14 a tick takes it off and does not bring in another');
+  ok(t.length===5&&!t.join().includes('Line 2')&&!t.join().includes('Line 5'),'14 a tick takes it off and does not bring in another');
   await A.getByRole('button',{name:'Restore'}).click();await A.waitForTimeout(400);ok((await box(A)).join().includes('Line 2'),'15 Restore brings it back');
   await A.getByRole('button',{name:'Tick: Project 2: Line 2'}).click();await A.waitForTimeout(400);
-  await A.locator('.aimore').click();await A.waitForTimeout(400);
+  await nav(A,'Small');await A.getByRole('button',{name:'AI tasks',exact:true}).click();await A.waitForTimeout(500);
   const names=async p=>(await p.locator('.smalllist .airow .aip').allInnerTexts()).map(x=>x.slice(8)).join('');
-  ok(await names(A)==='1345678'&&(await A.locator('.list').innerText()).includes('Off your list for today')&&await A.locator('.plusbtn').count()===0,'16 the AI tasks tab lists the rest; ticked one kept apart; no + button',await names(A));
+  ok(await names(A)==='1345678'&&(await A.locator('.list').innerText()).includes('Done')&&await A.locator('.plusbtn').count()===0,'16 the AI tasks tab lists the rest; ticked one kept apart; no + button',await names(A));
   const f=await A.evaluate(()=>[[...document.querySelectorAll('.list,.list *')].every(x=>x.getBoundingClientRect().right<=innerWidth+1),[...document.querySelectorAll('.segj .sb')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().height<=42)]);ok(f[0]&&f[1],'17 three buttons fit a phone',f);
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'-tab.png'});
   for(let i=0;i<6;i++){await A.locator('[data-handle="o/p8"]').press('ArrowUp');await A.waitForTimeout(80);}
@@ -86,7 +90,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   await A.getByRole('button',{name:'Tick: Project 8: Line 8'}).click();await A.waitForTimeout(300);
   await A.reload();await load(A);await nav(A,'Small');const day=await names(A);
   const midnight=new Date();midnight.setDate(midnight.getDate()+1);midnight.setHours(7,0,0,0);await A.clock.setSystemTime(midnight);await A.reload();await load(A);await nav(A,'Small');
-  ok(!day.includes('8')&&(await names(A)).startsWith('8'),'23 the same line stays off today and is back the next morning, in its place',[day,await names(A)]);
+  ok(!day.includes('8')&&!(await names(A)).includes('8'),'23 a ticked line stays done the next morning',[day,await names(A)]);
   // trouble
   await A.context().route(W0+'/**',r=>r.abort());await A.reload();await load(A);await nav(A,'Small');
   ok((await names(A)).length>0&&(await A.locator('.list').innerText()).includes('It will try again'),'24 no connection: last list still shown, and it says so');
