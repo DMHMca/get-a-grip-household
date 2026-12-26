@@ -1289,15 +1289,15 @@ function regDueNow(){
     .sort(function(a,b){if(!!a.imp!==!!b.imp)return a.imp?-1:1;return a.due<b.due?-1:a.due>b.due?1:0;});
 }
 function regStrip(){
-  var rows=regDueNow(),ai=aiToday(rows.length);if(!rows.length&&!ai.rows.length&&!ai.more)return null;
-  return h('div',{class:'regdue',role:'group','aria-label':ai.rows.length||ai.more?'Regular payments and AI tasks':'Regular payments coming up'},rows.map(function(t){
+  var rows=regDueNow(),ai=aiToday(rows.length);if(!rows.length&&!ai.rows.length&&!ai.inbox.length)return null;
+  return h('div',{class:'regdue',role:'group','aria-label':ai.rows.length||ai.inbox.length?'Regular payments and special tasks':'Regular payments coming up'},rows.map(function(t){
     return h('div',{class:'rdrow'+(t.imp?' imp':'')},[
       h('button',{class:'tick','aria-label':'Tick: '+t.text,onclick:function(){toggle(t.id);}},[tickIcon(false)]),
       h('button',{class:'rdtext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[t.text]),
       h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]);}).concat(ai.rows.map(function(p){
     return h('div',{class:'rdrow airow'},[
       h('button',{class:'rdtext','aria-label':'Open AI tasks: '+p.title+': '+p.line,onclick:aiOpen},aiText(p))]);}),
-    ai.more?[h('div',{class:'rdrow airow'},[h('button',{class:'rdtext aimore',type:'button',onclick:aiOpen},[ai.more+' more in AI tasks'])])]:[]));
+    ai.inbox.map(function(it){return h('div',{class:'rdrow airow'},[h('button',{class:'rdtext','aria-label':'Open AI Inbox: '+it.title,onclick:function(){goSub('inbox');ibFetch();}},[h('span',{text:it.title})])]);})));
 }
 /* ---------- AI TASKS (N0.53, design approved by the owner 25 Dec 2026) ----------
    One line for each of his AI projects that needs him, sent by the AI Tracker to the inbox worker (/lines). They are never tasks: not in S, not in Master, Slot or Today's picks.
@@ -1321,9 +1321,9 @@ function aiRows(){
 }
 /* payments take their places first. A line ticked today keeps its place until tomorrow, so ticking one never brings in another */
 function aiToday(pays){
-  if(getScope()==='hh')return {rows:[],more:0};
-  var all=aiRows(),n=(ui.dayOpts||loadDayOpts()).ais||0,open=function(p){return !aiTicked(p);};
-  return {rows:all.slice(0,n).filter(open),more:0};
+  if(getScope()==='hh')return {rows:[],inbox:[],more:0};
+  var n=(ui.dayOpts||loadDayOpts()).ais||0,ai=aiRows().slice(0,n),ib=ibAll().slice(0,Math.max(0,n-ai.length));
+  return {rows:ai,inbox:ib,more:0};
 }
 function aiText(p){return [h('small',{class:'aip',text:p.title}),h('span',{text:p.line})];}
 function aiOpen(){try{LS.setItem('smallTab','ai');}catch(e){}go('small');aiFetch();}
@@ -1880,7 +1880,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.56';
+var APP_VERSION='N0.57';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3057,7 +3057,7 @@ function startView(key){
   return h('div',{class:'card startcard'},[
     h('div',{class:'pair'},[bigRow,subRow].filter(Boolean)),
     pickRow('How many small ones?',[0,1,2,3,4,5,6],o.smalls,function(v){o.smalls=v;}),
-    aiOn()?pickRow('How many AI tasks?',[0,1,2,3,4,5,6],o.ais||0,function(v){o.ais=v;}):null,
+    (aiOn()||ibAll().length)?pickRow('How many special tasks?',[0,1,2,3,4,5,6],o.ais||0,function(v){o.ais=v;}):null,
     h('div',{class:'three',style:'margin-top:14px'},[
       h('button',{class:'btn primary',onclick:function(){
         var items=autoItems(o.bigs,o.subs,o.smalls);
@@ -4316,6 +4316,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.57',d:'26 Dec',t:['The row of buttons when you set up Today is now “How many special tasks?”. Due regular payments always show first, then your AI Auto lines in your order, then titles from the AI Inbox, up to the number you choose.']},
  {v:'N0.56',d:'26 Dec',t:['The Inbox button on the bottom bar is now Special. It opens a page with three buttons: Regular payments, AI Inbox and AI Auto. The Small page no longer has tabs; it is just the Small list.']},
  {v:'N0.55',d:'26 Dec',t:['AI tasks no longer have a circle. They are not yours to tick: a line goes when its project says it is no longer needed. Drag them into your order, and use How many AI tasks? when you set up Today.']},
  {v:'N0.54',d:'26 Dec',t:['Today is back to how it was, with a new row of buttons, “How many AI tasks?”, from 0 to 6. The AI tasks you have put at the top of the list, as many as you choose, show in the box on Today with any payments. At 0 there are none.','The circle on an AI task now means done, like everywhere else: it moves to Done, and comes back only if its project sends different wording. Untick it to bring it back.']},
