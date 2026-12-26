@@ -7,7 +7,7 @@ require('../lib/owner-named')(require('playwright').chromium);
 const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox.dmhmca-apps.workers.dev';
 (async()=>{
   const tmp=path.join(os.tmpdir(),'gagh-ai-'+process.pid+'.mjs');fs.copyFileSync(path.join(__dirname,'..','..','worker','inbox-worker.js'),tmp);
-  const W=(await import(tmp)).default;fs.unlinkSync(tmp);
+  const W=(await import(require('url').pathToFileURL(tmp).href)).default;fs.unlinkSync(tmp);
   const errs=[],ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m,x===undefined?'':JSON.stringify(x));if(!c)errs.push(m);};
   const kv=new Map();const KV={async get(k,t){const v=kv.get(k);return v==null?null:t==='json'?JSON.parse(v):v;},async put(k,v){kv.set(k,v);},async delete(k){kv.delete(k);},async list({prefix,limit}){return {keys:[...kv.keys()].filter(k=>k.startsWith(prefix||'')).slice(0,limit||1000).map(name=>({name}))};}};
   const KEY='k'.repeat(24),SEND='s'.repeat(43);const env={INBOX:KV,INBOX_KEY:KEY,LINES_KEY_SHA256:crypto.createHash('sha256').update(SEND).digest('hex')};

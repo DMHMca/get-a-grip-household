@@ -324,3 +324,5 @@ Correction (26 Dec 2026): the commit labelled N0.59 changed only `index.html`, `
 **N0.63 (26 Dec 2026):** AI Auto and AI Inbox tiles on Today expand in place (same open style as small-task tiles, spanning the row) instead of navigating away; the AI tile keeps the project name on top with the line under it.
 
 **N0.64 (26 Dec 2026):** the special boxes on Today (AI Auto, AI Inbox) open one at a time, and all close when he leaves Today (`spClose` in `go` and `goSub`); before, each stayed open once tapped, so several open boxes looked like the list he had rejected.
+
+**Handover trial (26 Dec 2026):** the checks now run on Windows as well as Linux (test files only, no app change); all 65 passed on the home server.
