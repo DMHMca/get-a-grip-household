@@ -47,7 +47,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
     await p.goto(B+'tasks.html');if(real)await p.waitForTimeout(2500);else await load(p);return p;};
   const load=async p=>{await p.waitForTimeout(400);await p.clock.runFor(2500);await p.waitForTimeout(500);};
   const nav=async(p,t)=>{await p.locator('.navscroll button',{hasText:t}).first().click();await p.waitForTimeout(300);};
-  const box=async p=>(await p.locator('.regdue .rdrow').allInnerTexts()).map(x=>x.replace(/\s*\n\s*/g,' / '));
+  const box=async p=>(await p.locator('.regdue .sptile').allInnerTexts()).map(x=>x.replace(/\s*\n\s*/g,' / '));
   // not connected: as before
   const L=await mk('');
   ok((await box(L)).length===2&&await L.locator('.regdue').getAttribute('aria-label')==='Regular payments coming up','10 not connected: Today shows her payments, as before',await box(L));
@@ -57,7 +57,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   // connected, eight projects
   await call('/lines','POST',doc([1,2,3,4,5,6,7,8].map(n=>pr(n,n===1?'<b>Check</b> the new alert on your phone, then approve the release and tell the thread':'Line '+n)),10),SEND);
   const A=await mk(KEY);let t=await box(A);
-  ok(t.length===6&&/^Payment 0/.test(t[0])&&/^Payment 1/.test(t[1])&&/Project 1 \/ <b>Check/.test(t[2])&&/Line 4/.test(t[5]),'13 the number chosen in the setup (4) shows after the payments, no "more" line',t);
+  ok(t.length===6&&/Payment 0$/.test(t[0])&&/Payment 1$/.test(t[1])&&/^Project 1$/.test(t[2])&&/^Project 4$/.test(t[5]),'13 the number chosen in the setup (4) shows after the payments, no "more" line',t);
   ok(await A.getByText('How many special tasks?').count()===1&&await L.getByText('How many special tasks?').count()===0,'13b the setup has a How many AI tasks row only when connected');
   await A.getByRole('button',{name:'0',exact:true}).last().click();await A.waitForTimeout(300);
   ok((await box(A)).length===2&&!(await box(A)).join().includes('Project'),'13c choosing 0 leaves only the payments');
@@ -79,7 +79,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   await D.waitForTimeout(100);await D.mouse.up();await D.waitForTimeout(500);
   ok(await names(D)==='87123456','19 reordering by dragging',await names(D));await D.context().close();await A.reload();await load(A);
   // a second connected device sees the same
-  const C=await mk(KEY);t=await box(C);ok(/Line 8/.test(t[2])&&/Line 7/.test(t[3]),'20 another connected device has the same order',t);
+  const C=await mk(KEY);t=await box(C);ok(/^Project 8$/.test(t[2])&&/^Project 7$/.test(t[3]),'20 another connected device has the same order',t);
   await C.context().close();
   ok(await A.evaluate(()=>!JSON.stringify(GAGH.S).includes('Line 8')),'21 never stored among his tasks');
   // the list follows the Tracker
@@ -88,7 +88,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   // inbox titles fill what the AI lines leave, after the payments
   await call('/lines','POST',doc([8,7].map(n=>pr(n,'Line '+n)),3),SEND);
   await A.reload();await load(A);t=await box(A);
-  ok(t.length===5&&/^Payment 0/.test(t[0])&&/^Payment 1/.test(t[1])&&/Line 8/.test(t[2])&&/Line 7/.test(t[3])&&/Ordinary inbox item/.test(t[4]),'22b payments, then AI Auto, then inbox titles, within the chosen number',t);
+  ok(t.length===5&&/Payment 0$/.test(t[0])&&/Payment 1$/.test(t[1])&&/^Project 8$/.test(t[2])&&/^Project 7$/.test(t[3])&&/Ordinary inbox item/.test(t[4]),'22b payments, then AI Auto, then inbox titles, within the chosen number',t);
   // trouble
   await A.context().route(W0+'/**',r=>r.abort());await A.reload();await load(A);await aiAuto(A);
   ok((await names(A)).length>0&&(await A.locator('.list').innerText()).includes('It will try again'),'24 no connection: last list still shown, and it says so');

@@ -115,7 +115,7 @@ const mig=await p.evaluate(()=>{const t=GAGH.S.tasks.find(x=>x.id==='i1'),g=GAGH
 console.log('Existing insurance payment became Important with six weeks:',JSON.stringify(mig));
 if(mig[0]!==true||mig[1]!==42||mig[2]!==undefined||mig[3]!==14)fail('migration');
 await nav('Today');await p.waitForTimeout(500);
-let stripTxt=(await p.locator('.regdue').innerText()).split('\n').filter(Boolean);
+let stripTxt=(await p.locator('.regdue .sptile').allInnerTexts()).map(x=>x.replace(/\s*\n\s*/g,' '));
 console.log('Strip lines:',JSON.stringify(stripTxt));
 const impCount=await p.locator('.regdue .rdate.imp').count();
 console.log('Red date marker on the important one, shown first:',impCount===1,/Travel insurance cover/.test(stripTxt[0]||''));

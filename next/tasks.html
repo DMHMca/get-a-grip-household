@@ -266,6 +266,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .regdue .rdrow .tick{flex:none}
 .regdue .rdtext{flex:1;min-width:0;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:6px 0;overflow-wrap:anywhere}
 .regdue .rdate{flex:none;font-size:14px;font-weight:700;color:var(--reg);padding-right:2px}
+.regtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+.regtiles .tile{border-left-color:var(--reg)}.regtiles .tile.imp{border-left-color:var(--alert)}
+.regtiles .aitx{font-weight:700;color:var(--accent);padding-top:6px}
+.regtiles .rdate{font-size:12px;padding-right:2px}.regtiles .rdate.imp{font-size:12.5px}
 .regdue .rdrow.imp{border-left:4px solid var(--alert);padding-left:6px;margin-left:-6px}
 .regdue .rdate.imp{color:var(--alert);font-size:15px}
 .tile.add{border-style:dashed;border-left-style:dashed;color:var(--muted);align-items:center;justify-content:center;flex-direction:column;gap:2px;text-align:center;font-size:12px}
@@ -1307,14 +1311,21 @@ function regDueNow(){
 }
 function regStrip(){
   var rows=regDueNow(),ai=aiToday(rows.length);if(!rows.length&&!ai.rows.length&&!ai.inbox.length)return null;
-  return h('div',{class:'regdue',role:'group','aria-label':ai.rows.length||ai.inbox.length?'Regular payments and special tasks':'Regular payments coming up'},rows.map(function(t){
-    return h('div',{class:'rdrow'+(t.imp?' imp':'')},[
-      h('button',{class:'tick','aria-label':'Tick: '+t.text,onclick:function(){toggle(t.id);}},[tickIcon(false)]),
-      h('button',{class:'rdtext','aria-label':'Open task: '+t.text,onclick:function(){ui.editId=t.id;ui.sheet={type:'edit'};render();}},[t.text]),
-      h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]);}).concat(ai.rows.map(function(p){
-    return h('div',{class:'rdrow airow'},[
-      h('button',{class:'rdtext','aria-label':'Open AI tasks: '+p.title+': '+p.line,onclick:aiOpen},aiText(p))]);}),
-    ai.inbox.map(function(it){return h('div',{class:'rdrow airow'},[h('button',{class:'rdtext','aria-label':'Open AI Inbox: '+it.title,onclick:function(){goSub('inbox');ibFetch();}},[h('span',{text:it.title})])]);})));
+  function key(fn){return function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};}
+  var tiles=rows.map(function(t){
+    var open=function(){ui.editId=t.id;ui.sheet={type:'edit'};render();};
+    return h('div',{class:'tile sptile'+(t.imp?' imp':''),role:'button',tabindex:'0','aria-label':'Open task: '+t.text,onclick:open,onkeydown:key(open)},[
+      h('div',{class:'top'},[h('button',{class:'tk tick','aria-label':'Tick: '+t.text,onclick:function(ev){ev.stopPropagation();toggle(t.id);}},[tickIcon(false)]),h('span',{style:'flex:1'}),
+        h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]),
+      h('div',{class:'tx',text:t.text})]);
+  }).concat(ai.rows.map(function(p){
+    return h('div',{class:'tile sptile airow',role:'button',tabindex:'0','aria-label':'Open AI Auto: '+p.title+': '+p.line,onclick:aiOpen,onkeydown:key(aiOpen)},[
+      h('div',{class:'tx aitx',text:p.title})]);
+  }),ai.inbox.map(function(it){
+    var open=function(){goSub('inbox');ibFetch();};
+    return h('div',{class:'tile sptile',role:'button',tabindex:'0','aria-label':'Open AI Inbox: '+it.title,onclick:open,onkeydown:key(open)},[h('div',{class:'tx',text:it.title})]);
+  }));
+  return h('div',{class:'regdue regtiles',role:'group','aria-label':ai.rows.length||ai.inbox.length?'Regular payments and special tasks':'Regular payments coming up'},tiles);
 }
 /* ---------- AI TASKS (N0.53, design approved by the owner 25 Dec 2026) ----------
    One line for each of his AI projects that needs him, sent by the AI Tracker to the inbox worker (/lines). They are never tasks: not in S, not in Master, Slot or Today's picks.
@@ -1902,7 +1913,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.61';
+var APP_VERSION='N0.62';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4339,6 +4350,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.62',d:'26 Dec',t:['On Today, the special tasks (payments, AI Auto and AI Inbox) are little boxes like the small tasks, with the text cut short, instead of a list. An AI Auto box shows the project name; tap it to see what needs doing.']},
  {v:'N0.61',d:'26 Dec',t:['AI Auto has its own icon and shows how many lines are waiting, like AI Inbox.']},
  {v:'N0.60',d:'26 Dec',t:['The Master button has gone from the bottom bar; the Master list is now in the ⋮ menu, above Archive.','Tapping Special now shows a row of three buttons above the bar: Payments, AI Inbox and AI Auto.']},
  {v:'N0.58',d:'26 Dec',t:['Tapping Special now opens its three choices just above the bar, and the page in between has gone.','Regular payments, AI Inbox and AI Auto each have an Explainer at the top, closed until you open it.']},
