@@ -63,34 +63,27 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   ok((await box(A)).length===2&&!(await box(A)).join().includes('Project'),'13c choosing 0 leaves only the payments');
   await A.getByRole('button',{name:'4',exact:true}).last().click();await A.waitForTimeout(300);
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'-today.png'});
-  await A.getByRole('button',{name:'Tick: Project 2: Line 2'}).click();await A.waitForTimeout(400);t=await box(A);
-  ok(t.length===5&&!t.join().includes('Line 2')&&!t.join().includes('Line 5'),'14 a tick takes it off and does not bring in another');
-  await A.getByRole('button',{name:'Restore'}).click();await A.waitForTimeout(400);ok((await box(A)).join().includes('Line 2'),'15 Restore brings it back');
-  await A.getByRole('button',{name:'Tick: Project 2: Line 2'}).click();await A.waitForTimeout(400);
+  ok(await A.locator('.regdue .airow .tick').count()===0,'14 no circle on an AI line in Today');
   await nav(A,'Small');await A.getByRole('button',{name:'AI tasks',exact:true}).click();await A.waitForTimeout(500);
   const names=async p=>(await p.locator('.smalllist .airow .aip').allInnerTexts()).map(x=>x.slice(8)).join('');
-  ok(await names(A)==='1345678'&&(await A.locator('.list').innerText()).includes('Done')&&await A.locator('.plusbtn').count()===0,'16 the AI tasks tab lists the rest; ticked one kept apart; no + button',await names(A));
+  ok(await names(A)==='12345678'&&await A.locator('.airow .tick').count()===0&&await A.locator('.plusbtn').count()===0,'16 the AI tasks tab lists all eight, no circles, no + button',await names(A));
   const f=await A.evaluate(()=>[[...document.querySelectorAll('.list,.list *')].every(x=>x.getBoundingClientRect().right<=innerWidth+1),[...document.querySelectorAll('.segj .sb')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().height<=42)]);ok(f[0]&&f[1],'17 three buttons fit a phone',f);
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'-tab.png'});
-  for(let i=0;i<6;i++){await A.locator('[data-handle="o/p8"]').press('ArrowUp');await A.waitForTimeout(80);}
-  ok(await names(A)==='8134567','18 reordering with the keys',await names(A));
+  for(let i=0;i<7;i++){await A.locator('[data-handle="o/p8"]').press('ArrowUp');await A.waitForTimeout(80);}
+  ok(await names(A)==='81234567','18 reordering with the keys',await names(A));
   // dragging, on a page in real time (the drag follows the screen's own frames, which a pretend clock upsets)
   const D=await mk(KEY,'',true);await nav(D,'Small');await D.getByRole('button',{name:'AI tasks',exact:true}).click();await D.waitForTimeout(700);
   const g=await D.locator('[data-handle="o/p7"]').boundingBox(),to=await D.locator('[data-handle="o/p1"]').boundingBox();
   await D.mouse.move(g.x+10,g.y+10);await D.mouse.down();for(let i=1;i<=30;i++){await D.mouse.move(g.x+10,g.y+10+(to.y-14-g.y)*i/30);await D.waitForTimeout(16);}
   await D.waitForTimeout(100);await D.mouse.up();await D.waitForTimeout(500);
-  ok(await names(D)==='8713456','19 reordering by dragging, with one line ticked',await names(D));await D.context().close();await A.reload();await load(A);
+  ok(await names(D)==='87123456','19 reordering by dragging',await names(D));await D.context().close();await A.reload();await load(A);
   // a second connected device sees the same
-  const C=await mk(KEY);t=await box(C);ok(/Line 8/.test(t[2])&&!t.join().includes('Line 2'),'20 another connected device has the same order and tick',t);
+  const C=await mk(KEY);t=await box(C);ok(/Line 8/.test(t[2])&&/Line 7/.test(t[3]),'20 another connected device has the same order',t);
   await C.context().close();
   ok(await A.evaluate(()=>!JSON.stringify(GAGH.S).includes('Line 8')),'21 never stored among his tasks');
-  // new wording shows at once; same wording is back next morning
+  // the list follows the Tracker
   await call('/lines','POST',doc([8,7,1,2,3].map(n=>pr(n,n===2?'Line 2, what is left':'Line '+n)),5),SEND);
-  await A.reload();await load(A);await nav(A,'Small');ok((await names(A)).includes('2'),'22 a ticked project with a new line shows at once',await names(A));
-  await A.getByRole('button',{name:'Tick: Project 8: Line 8'}).click();await A.waitForTimeout(300);
-  await A.reload();await load(A);await nav(A,'Small');const day=await names(A);
-  const midnight=new Date();midnight.setDate(midnight.getDate()+1);midnight.setHours(7,0,0,0);await A.clock.setSystemTime(midnight);await A.reload();await load(A);await nav(A,'Small');
-  ok(!day.includes('8')&&!(await names(A)).includes('8'),'23 a ticked line stays done the next morning',[day,await names(A)]);
+  await A.reload();await load(A);await nav(A,'Small');ok((await names(A)).length===5&&(await names(A)).includes('2'),'22 the list follows the Tracker: new wording shown, finished lines gone',await names(A));
   // trouble
   await A.context().route(W0+'/**',r=>r.abort());await A.reload();await load(A);await nav(A,'Small');
   ok((await names(A)).length>0&&(await A.locator('.list').innerText()).includes('It will try again'),'24 no connection: last list still shown, and it says so');
