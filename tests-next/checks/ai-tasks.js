@@ -69,6 +69,10 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   ok(/open/.test(await A.locator('.regdue .airow').first().getAttribute('class'))&&/tell the thread/.test(ot)&&await A.locator('#app').innerText().then(x=>/Today|Set Up/.test(x)),'14b tapping an AI box opens it out to the full text, on Today',ot);
   await A.locator('.regdue .airow').first().click();await A.waitForTimeout(300);
   ok(await A.locator('.regdue .airow.open').count()===0,'14c tapping again closes it');
+  await A.locator('.regdue .airow').nth(0).click();await A.waitForTimeout(200);await A.locator('.regdue .airow').nth(1).click();await A.waitForTimeout(200);
+  ok(await A.locator('.regdue .airow.open').count()===1,'14d opening a second box closes the first');
+  await nav(A,'Big');await nav(A,'Today');await A.waitForTimeout(300);
+  ok(await A.locator('.regdue .airow.open').count()===0,'14e leaving Today closes any open box');
   await nav(A,'Special');await A.locator('.spmenu button',{hasText:'AI Auto'}).click();await A.waitForTimeout(500);
   const aiAuto=async p=>{await nav(p,'Special');await p.locator('.spmenu button',{hasText:'AI Auto'}).click();await p.waitForTimeout(500);};
   const names=async p=>(await p.locator('.smalllist .airow .aip').allInnerTexts()).map(x=>x.slice(8)).join('');

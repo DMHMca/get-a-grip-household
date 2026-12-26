@@ -1010,10 +1010,10 @@ function convertCategory(actId,toHH){
 }
 function openActivity(id){ui.view='activity';ui.activityId=id;ui.lastActivityId=id;ui.sheet=null;render();}
 var MAIN={today:1,master:1,small:1,big:1,activities:1};
-function go(view){ui.specialMenu=false;ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
+function go(view){spClose();ui.specialMenu=false;ui.flash='';if(view!=='today')ui.refreshNote='';ui.view=view;ui.sheet=null;if(MAIN[view])ui.back=[];render();}
 /* open a page that sits on top of the one you were on (Settings, Archive, Sync) so Back returns to it */
 function goSub(view){
-  ui.specialMenu=false;
+  spClose();ui.specialMenu=false;
   ui.back=ui.back||[];
   ui.back.push({view:ui.view,activityId:ui.activityId});
   ui.view=view;ui.sheet=null;render();
@@ -1308,6 +1308,8 @@ function regDueNow(){
   return S.tasks.filter(function(t){if(!t.reg||t.done||!t.due||isChild(t))return false;var n=daysTo(t.due);return n!==null&&n<=(t.lead||14);})
     .sort(function(a,b){if(!!a.imp!==!!b.imp)return a.imp?-1:1;return a.due<b.due?-1:a.due>b.due?1:0;});
 }
+/* the special boxes on Today open one at a time and close when he leaves Today */
+function spClose(){Object.keys(ui.tileOpen).forEach(function(k){if(k.indexOf('ai:')===0||k.indexOf('ib:')===0)delete ui.tileOpen[k];});}
 function regStrip(){
   var rows=regDueNow(),ai=aiToday(rows.length);if(!rows.length&&!ai.rows.length&&!ai.inbox.length)return null;
   function key(fn){return function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};}
@@ -1319,12 +1321,12 @@ function regStrip(){
       h('div',{class:'tx',text:t.text})]);
   }).concat(ai.rows.map(function(p){
     var id='ai:'+p.key,open=!!ui.tileOpen[id];
-    var tgl=function(){if(ui.tileOpen[id])delete ui.tileOpen[id];else ui.tileOpen[id]=true;render();};
+    var tgl=function(){var was=!!ui.tileOpen[id];spClose();if(!was)ui.tileOpen[id]=true;render();};
     return h('div',{class:'tile sptile airow haspar'+(open?' open':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false','aria-label':(open?'Fewer details: ':'Full text: ')+p.title+': '+p.line,onclick:tgl,onkeydown:key(tgl)},[
       h('div',{class:'tpar',text:p.title}),h('div',{class:'tx',text:p.line})]);
   }),ai.inbox.map(function(it){
     var id='ib:'+it.id,open=!!ui.tileOpen[id];
-    var tgl=function(){if(ui.tileOpen[id])delete ui.tileOpen[id];else ui.tileOpen[id]=true;render();};
+    var tgl=function(){var was=!!ui.tileOpen[id];spClose();if(!was)ui.tileOpen[id]=true;render();};
     return h('div',{class:'tile sptile'+(open?' open':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false','aria-label':(open?'Fewer details: ':'Full text: ')+it.title,onclick:tgl,onkeydown:key(tgl)},
       [h('div',{class:'tx',text:it.title})].concat(open&&it.details?[h('div',{class:'sb',text:it.details})]:[]));
   }));
@@ -1916,7 +1918,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.63';
+var APP_VERSION='N0.64';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4353,6 +4355,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.64',d:'26 Dec',t:['On Today, only one AI Auto or AI Inbox box is open at a time, and an open box closes when you leave Today, so the little boxes are back each time.']},
  {v:'N0.63',d:'26 Dec',t:['The AI Auto and AI Inbox boxes on Today always show the project name and as much of the text as fits. Tap one to open it out to the full text, and tap again to close it. They no longer take you to another page.']},
  {v:'N0.62',d:'26 Dec',t:['On Today, the special tasks (payments, AI Auto and AI Inbox) are little boxes like the small tasks, with the text cut short, instead of a list. An AI Auto box shows the project name; tap it to see what needs doing.']},
  {v:'N0.61',d:'26 Dec',t:['AI Auto has its own icon and shows how many lines are waiting, like AI Inbox.']},
