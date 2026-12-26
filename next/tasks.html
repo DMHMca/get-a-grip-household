@@ -268,7 +268,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .regdue .rdate{flex:none;font-size:14px;font-weight:700;color:var(--reg);padding-right:2px}
 .regtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
 .regtiles .tile{border-left-color:var(--reg)}.regtiles .tile.imp{border-left-color:var(--alert)}
-.regtiles .aitx{font-weight:700;color:var(--accent);padding-top:6px}
 .regtiles .rdate{font-size:12px;padding-right:2px}.regtiles .rdate.imp{font-size:12.5px}
 .regdue .rdrow.imp{border-left:4px solid var(--alert);padding-left:6px;margin-left:-6px}
 .regdue .rdate.imp{color:var(--alert);font-size:15px}
@@ -1319,11 +1318,15 @@ function regStrip(){
         h('span',{class:'rdate'+(t.imp?' imp':''),text:(t.imp?'! ':'')+oShort(t.due)})]),
       h('div',{class:'tx',text:t.text})]);
   }).concat(ai.rows.map(function(p){
-    return h('div',{class:'tile sptile airow',role:'button',tabindex:'0','aria-label':'Open AI Auto: '+p.title+': '+p.line,onclick:aiOpen,onkeydown:key(aiOpen)},[
-      h('div',{class:'tx aitx',text:p.title})]);
+    var id='ai:'+p.key,open=!!ui.tileOpen[id];
+    var tgl=function(){if(ui.tileOpen[id])delete ui.tileOpen[id];else ui.tileOpen[id]=true;render();};
+    return h('div',{class:'tile sptile airow haspar'+(open?' open':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false','aria-label':(open?'Fewer details: ':'Full text: ')+p.title+': '+p.line,onclick:tgl,onkeydown:key(tgl)},[
+      h('div',{class:'tpar',text:p.title}),h('div',{class:'tx',text:p.line})]);
   }),ai.inbox.map(function(it){
-    var open=function(){goSub('inbox');ibFetch();};
-    return h('div',{class:'tile sptile',role:'button',tabindex:'0','aria-label':'Open AI Inbox: '+it.title,onclick:open,onkeydown:key(open)},[h('div',{class:'tx',text:it.title})]);
+    var id='ib:'+it.id,open=!!ui.tileOpen[id];
+    var tgl=function(){if(ui.tileOpen[id])delete ui.tileOpen[id];else ui.tileOpen[id]=true;render();};
+    return h('div',{class:'tile sptile'+(open?' open':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false','aria-label':(open?'Fewer details: ':'Full text: ')+it.title,onclick:tgl,onkeydown:key(tgl)},
+      [h('div',{class:'tx',text:it.title})].concat(open&&it.details?[h('div',{class:'sb',text:it.details})]:[]));
   }));
   return h('div',{class:'regdue regtiles',role:'group','aria-label':ai.rows.length||ai.inbox.length?'Regular payments and special tasks':'Regular payments coming up'},tiles);
 }
@@ -1913,7 +1916,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.62';
+var APP_VERSION='N0.63';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4350,6 +4353,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.63',d:'26 Dec',t:['The AI Auto and AI Inbox boxes on Today always show the project name and as much of the text as fits. Tap one to open it out to the full text, and tap again to close it. They no longer take you to another page.']},
  {v:'N0.62',d:'26 Dec',t:['On Today, the special tasks (payments, AI Auto and AI Inbox) are little boxes like the small tasks, with the text cut short, instead of a list. An AI Auto box shows the project name; tap it to see what needs doing.']},
  {v:'N0.61',d:'26 Dec',t:['AI Auto has its own icon and shows how many lines are waiting, like AI Inbox.']},
  {v:'N0.60',d:'26 Dec',t:['The Master button has gone from the bottom bar; the Master list is now in the ⋮ menu, above Archive.','Tapping Special now shows a row of three buttons above the bar: Payments, AI Inbox and AI Auto.']},
