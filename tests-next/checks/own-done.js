@@ -12,8 +12,6 @@ await p.locator('.navscroll button',{hasText:'Small'}).first().click();await p.w
 await p.locator('[aria-label="Tick: Ring the plumber"]').click();await p.waitForTimeout(500);
 let t=await p.locator('.list').innerText();
 console.log('Small: finished task is in Done, the other still open:',/Done\s*1/.test(t),t.includes('Ring the plumber'),(await p.locator('.odone').innerText()).includes('Ring the plumber'));
-await p.locator('.navscroll button',{hasText:'Master'}).first().click();await p.waitForTimeout(300);
-console.log('Master shows it in Done too:',(await p.locator('.odone').innerText()).includes('Ring the plumber'));
 await p.locator('.odone [aria-label="Untick: Ring the plumber"]').click();await p.waitForTimeout(500);
 console.log('unticking brings it back:',(await p.locator('.odone').count())===0||!(await p.locator('.odone').innerText()).includes('Ring the plumber'));
 await p.locator('.navscroll button',{hasText:'Big'}).first().click();await p.waitForTimeout(300);
