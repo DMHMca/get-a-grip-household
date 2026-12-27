@@ -7,12 +7,12 @@ Scripted-browser checks for Get a Grip Household, kept here so that whoever work
 ```
 npm install --no-save playwright     # once
 npx playwright install chromium      # once
-tests/run.sh                         # everything
-tests/run.sh -v                      # also print what each check saw
-tests/run.sh device-kind devices-page  # just these
+tests-next/run.sh                    # everything
+tests-next/run.sh -v                 # also print what each check saw
+tests-next/run.sh device-kind devices-page  # just these
 ```
 
-`run.sh` serves the repository at `http://localhost:8765/get-a-grip-household/` (the checks expect exactly that address), makes the sample data files in `tests/data/make.js` with dates relative to today, and runs each file in `tests/checks/`. A check **fails** if it crashes or if the `errors` line it prints at the end is not empty. Most checks also print what they saw, and those lines are the real test: each file starts with a comment saying what it should show. `worker-logic` is different: it needs no browser and asserts its own results.
+`run.sh` serves the repository at `http://localhost:8765/get-a-grip-household/` (the checks expect exactly that address), makes the sample data files in `tests-next/data/make.js` with dates relative to today, and runs each file in `tests-next/checks/`. A check **fails** if it crashes or if the `errors` line it prints at the end is not empty. Most checks also print what they saw, and those lines are the real test: each file starts with a comment saying what it should show. `worker-logic` is different: it needs no browser and asserts its own results.
 
 ## Things to know when adding or changing checks
 

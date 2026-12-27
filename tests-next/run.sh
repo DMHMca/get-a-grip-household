@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the scripted-browser checks against this repository.
-#   tests/run.sh               run every check
-#   tests/run.sh -v            also print what each check printed
-#   tests/run.sh devices-page  run just the named checks
+#   tests-next/run.sh          run every check
+#   tests-next/run.sh -v       also print what each check printed
+#   tests-next/run.sh devices-page  run just the named checks
 # Needs: node, python3, and Playwright (npm install --no-save playwright; then npx playwright install chromium).
 # Each check prints what it saw; a check FAILS if it crashes or if its "errors" line is not empty.
 # Read the printed lines too: most checks print a result you should recognise (see the comment at the top of each file).
