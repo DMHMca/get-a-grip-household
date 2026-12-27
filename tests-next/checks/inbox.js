@@ -66,6 +66,6 @@ const B='http://localhost:8765/get-a-grip-household/next/';
   await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(1200);
   console.log('15 saved with the due date:',await p.evaluate(()=>{const x=GAGH.S.tasks.find(t=>t.text==='Test the backup restore');return x&&x.due;}));
   // Edit screen: Date comes first among the headings
-  await p.getByRole('button',{name:'Small',exact:true}).first().click().catch(()=>{});await p.waitForTimeout(500);await p.locator('[aria-label="Edit task: Test the backup restore"]').first().click();await p.waitForTimeout(500);
+  await p.locator('.navscroll button',{hasText:'Special'}).first().click();await p.waitForTimeout(300);await p.locator('.spmenu button',{hasText:'AI Inbox'}).click();await p.waitForTimeout(500);await p.locator('.aitaken [aria-label="Edit task: Test the backup restore"]').click();await p.waitForTimeout(500);
   console.log('16 Edit screen: first two headings are:',(await p.locator('.secgrid .ahm > span:first-child').allInnerTexts()).slice(0,3).join(' , '));
   console.log('errors',JSON.stringify(errs));await b.close();})();

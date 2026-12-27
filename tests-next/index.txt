@@ -46,6 +46,7 @@ pwa-files:
 inbox:
 inbox-paste:
 ai-tasks:
+ai-taken:
 subtask-add-top:
 new-task-screen:
 typing-survives-redraw:

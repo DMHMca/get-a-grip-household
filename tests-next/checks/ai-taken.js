@@ -1,0 +1,68 @@
+// CHECK: ai-taken
+// N0.65: a task sent through the inbox connector and added as a small task stays with the special tasks on Today (with a circle) and on the AI Inbox page,
+// and is left out of Small, Master, Today's picks and Slot. A waiting one can be ticked in its box without being taken. Typed lines, big tasks and household tasks are ordinary.
+const {chromium}=require('playwright');
+const fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
+require('../lib/owner-named')(require('playwright').chromium);
+const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox.dmhmca-apps.workers.dev';
+(async()=>{
+  const tmp=path.join(os.tmpdir(),'gagh-ai-'+process.pid+'.mjs');fs.copyFileSync(path.join(__dirname,'..','..','worker','inbox-worker.js'),tmp);
+  const W=(await import(require('url').pathToFileURL(tmp).href)).default;fs.unlinkSync(tmp);
+  const errs=[],ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m,x===undefined?'':JSON.stringify(x));if(!c)errs.push(m);};
+  const kv=new Map();const KV={async get(k,t){const v=kv.get(k);return v==null?null:t==='json'?JSON.parse(v):v;},async put(k,v){kv.set(k,v);},async delete(k){kv.delete(k);},async list({prefix,limit}){return {keys:[...kv.keys()].filter(k=>k.startsWith(prefix||'')).slice(0,limit||1000).map(name=>({name}))};}};
+  const KEY='k'.repeat(24),SEND='s'.repeat(43);const env={INBOX:KV,INBOX_KEY:KEY,LINES_KEY_SHA256:crypto.createHash('sha256').update(SEND).digest('hex')};
+  const call=async(p,m,body,key,e)=>{const r=await W.fetch(new Request(W0+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:body===undefined?undefined:typeof body==='string'?body:JSON.stringify(body)}),e||env);return {s:r.status,j:await r.json().catch(()=>null)};};
+  const at=min=>new Date(Date.now()-min*60000).toISOString().replace(/\.\d+Z/,'Z');
+  const pr=(n,line,upd)=>({key:'o/p'+n,title:'Project '+n,line,updated:at(upd===undefined?n*10+100:upd)});
+  const doc=(projects,age,x)=>Object.assign({spec:'phone-lines/1',machine:'Lenovo AI',collected_at:at(age),projects,unreadable:[]},x);
+  const lines=async()=>(await call('/lines','GET',undefined,KEY)).j.projects.map(p=>p.key.slice(2)+':'+p.line);
+  const b=await chromium.launch();
+  const wire=async c=>{await c.route('**/household-store.*/**',r=>r.abort());await c.route(W0+'/**',async route=>{const rq=route.request();
+    const cors={'access-control-allow-origin':rq.headers()['origin']||'','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'Content-Type,Authorization,X-Key'};
+    if(rq.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+    const r=await W.fetch(new Request(rq.url(),{method:rq.method(),headers:{Origin:'https://dmhmca.github.io','Content-Type':'application/json',Authorization:rq.headers()['authorization']||''},body:rq.method()==='GET'?undefined:rq.postData()}),env);
+    route.fulfill({status:r.status,headers:{...cors,'content-type':'application/json'},body:await r.text()});});};
+  const c=await b.newContext({viewport:{width:412,height:900},serviceWorkers:'block'});await wire(c);const p=await c.newPage();p.on('dialog',d=>d.accept());p.on('pageerror',e=>errs.push(e.message));
+  for(const t of ['AI one','AI two','AI big','AI via screen'])await call('/add','POST',{title:t},KEY);
+  await p.goto(B+'tasks.html?solo=1');await p.waitForTimeout(600);
+  await p.evaluate(k=>{localStorage.setItem('gagn.inbox.key',k);localStorage.setItem('gagn.gag.dayOpts',JSON.stringify({bigs:0,subs:3,smalls:6,ais:6}));},KEY);
+  await p.goto(B+'tasks.html');await p.waitForTimeout(2500);
+  const nav=async t=>{await p.locator('.navscroll button',{hasText:t}).first().click();await p.waitForTimeout(300);};
+  const inbox=async()=>{await nav('Special');await p.locator('.spmenu button',{hasText:'AI Inbox'}).click();await p.waitForTimeout(700);};
+  const tiles=async()=>(await p.locator('.regdue .sptile').allInnerTexts()).map(x=>x.trim()).sort();
+  const small=async()=>(await p.locator('.tgrid .tile .tx').allInnerTexts()).sort();
+  await inbox();await p.locator('#ibin').fill('Typed line');await p.getByRole('button',{name:'Add to inbox'}).click();await p.waitForTimeout(400);
+  for(const t of ['AI one','AI two','Typed line'])await p.getByRole('checkbox',{name:'Select: '+t}).check();
+  await p.getByRole('button',{name:'Add to Small'}).click();await p.waitForTimeout(600);
+  await p.getByRole('checkbox',{name:'Select: AI big'}).check();await p.getByRole('button',{name:'Add to Big'}).click();await p.waitForTimeout(600);
+  await p.getByRole('button',{name:'Add as a task: AI via screen'}).click();await p.waitForTimeout(400);await p.getByRole('button',{name:'Save'}).click();await p.waitForTimeout(700);
+  const marked=await p.evaluate(()=>GAGH.S.tasks.filter(t=>t.ai).map(t=>t.text).sort().join());
+  ok(marked==='AI one,AI two,AI via screen','1 marked: connector items taken as small, by either route; not the typed line or the big one',marked);
+  const listed=(await p.locator('.aitaken .rtl').allInnerTexts()).sort().join();ok(listed==='AI one,AI two,AI via screen','2 listed on the AI Inbox page',listed);
+  await nav('Small');let t=await p.locator('.list').innerText();ok(t.includes('Typed line')&&!/AI (one|two|via)/.test(t),'3 Small list has the typed line and none of the AI ones',t);
+  await nav('Today');await p.getByRole('button',{name:'Automatic'}).click();await p.waitForTimeout(700);
+  ok((await small()).join()==='Typed line','4 Automatic leaves AI tasks out of the small boxes',await small());
+  ok((await tiles()).join()==='AI one,AI two,AI via screen'&&await p.locator('.regdue .aitask .tick').count()===3,'5 the special box has them, each with a circle',await tiles());
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-today.png'});
+  await p.getByRole('button',{name:'Tick: AI one'}).click();await p.waitForTimeout(500);
+  ok(await p.locator('.regdue .aitask.done').count()===1&&(await tiles()).length===3,'6 ticking keeps its box, struck through');
+  await p.getByRole('button',{name:'Untick: AI one'}).click();await p.waitForTimeout(400);ok(await p.locator('.regdue .aitask.done').count()===0,'8 it can be unticked');
+  await p.getByRole('button',{name:'Refresh: bring in the next items'}).click();await p.waitForTimeout(600);
+  ok((await small()).join()==='Typed line','7 Refresh does not bring one into the small boxes',await small());
+  await call('/add','POST',{title:'AI waiting'},KEY);await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(1500);
+  ok((await tiles()).join()==='AI one,AI two,AI via screen,AI waiting','9 a new arrival appears in the box without being taken',await tiles());
+  await p.reload();await p.waitForTimeout(2500);ok((await tiles()).length===4&&(await small()).join()==='Typed line','10 the same after reopening');
+  // ticking a waiting one in its box
+  ok(await p.getByRole('button',{name:'Tick: AI waiting'}).count()===1,'11 a waiting one has a circle');
+  await call('/add','POST',{title:'AI later',details:'Some detail'},KEY);await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(1500);
+  const order=async()=>(await p.locator('.regdue .sptile .tx').allInnerTexts()).join();const was=await order();
+  await p.getByRole('button',{name:'Tick: AI waiting'}).click();await p.waitForTimeout(900);
+  ok(await order()===was&&await p.locator('.regdue .aitask.done').count()===1,'12 ticked where it was, struck through',await order());
+  ok((await call('/list','GET',undefined,KEY)).j.items.map(i=>i.title).join()==='AI later','13 it has left the inbox');
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-today.png'});
+  await p.getByRole('button',{name:'Refresh: bring in the next items'}).click();await p.waitForTimeout(700);
+  ok(!(await order()).includes('AI waiting')&&(await small()).join()==='Typed line','14 Refresh clears it from the box',await order());
+  await inbox();ok((await p.locator('.odone .rtl').allInnerTexts()).join().includes('AI waiting'),'15 listed as done on the AI Inbox page');
+  await p.locator('.odone').getByRole('button',{name:'Untick: AI waiting'}).click();await p.waitForTimeout(500);await nav('Today');
+  ok((await order()).includes('AI waiting'),'16 unticked, it is back',await order());
+  console.log('errors',JSON.stringify(errs));await b.close();})();
