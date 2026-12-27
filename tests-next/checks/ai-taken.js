@@ -1,6 +1,6 @@
 // CHECK: ai-taken
 // N0.65: a task sent through the inbox connector and added as a small task stays with the special tasks on Today (with a circle) and on the AI Inbox page,
-// and is left out of Small, Master, Today's picks and Slot. A waiting one can be ticked in its box without being taken. Typed lines, big tasks and household tasks are ordinary.
+// and is left out of Small, Master, Today's picks and Slot. A waiting one can be ticked in its box without being taken. Typed lines taken as tasks, big tasks and household tasks are ordinary. Every waiting one, typed or sent, has a circle.
 const {chromium}=require('playwright');
 const fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
 require('../lib/owner-named')(require('playwright').chromium);
@@ -65,4 +65,7 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   await inbox();ok((await p.locator('.odone .rtl').allInnerTexts()).join().includes('AI waiting'),'15 listed as done on the AI Inbox page');
   await p.locator('.odone').getByRole('button',{name:'Untick: AI waiting'}).click();await p.waitForTimeout(500);await nav('Today');
   ok((await order()).includes('AI waiting'),'16 unticked, it is back',await order());
+  await inbox();await p.locator('#ibin').fill('Typed waiting');await p.getByRole('button',{name:'Add to inbox'}).click();await p.waitForTimeout(400);await nav('Today');await p.waitForTimeout(400);
+  await p.getByRole('button',{name:'Tick: Typed waiting'}).click();await p.waitForTimeout(900);
+  ok(await p.locator('.regdue .aitask.done',{hasText:'Typed waiting'}).count()===1&&!(await small()).includes('Typed waiting')&&await p.evaluate(()=>!(GAGH.S.box||[]).length),'17 a typed line can be ticked in its box, and leaves the inbox');
   console.log('errors',JSON.stringify(errs));await b.close();})();

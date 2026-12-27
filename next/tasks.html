@@ -1334,10 +1334,10 @@ function regStrip(){
         h('div',{class:'top'},[h('button',{class:'tk tick','aria-label':(t.done?'Untick: ':'Tick: ')+t.text,onclick:function(ev){ev.stopPropagation();toggle(t.id);}},[tickIcon(!!t.done)])]),
         h('div',{class:'tx',text:t.text})]);
     }
-    var id='ib:'+it.id,open=!!ui.tileOpen[id],sent=!!ibSent()[it.id];
+    var id='ib:'+it.id,open=!!ui.tileOpen[id];
     var tgl=function(){var was=!!ui.tileOpen[id];spClose();if(!was)ui.tileOpen[id]=true;render();};
     return h('div',{class:'tile sptile'+(open?' open':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false','aria-label':(open?'Fewer details: ':'Full text: ')+it.title,onclick:tgl,onkeydown:key(tgl)},
-      [sent?h('div',{class:'top'},[h('button',{class:'tk tick','aria-label':'Tick: '+it.title,onclick:function(ev){ev.stopPropagation();aiDone(it);},onkeydown:function(ev){ev.stopPropagation();}},[tickIcon(false)])]):null,
+      [h('div',{class:'top'},[h('button',{class:'tk tick','aria-label':'Tick: '+it.title,onclick:function(ev){ev.stopPropagation();aiDone(it);},onkeydown:function(ev){ev.stopPropagation();}},[tickIcon(false)])]),
         h('div',{class:'tx',text:it.title}),open&&it.details?h('div',{class:'sb',text:it.details}):null].filter(Boolean));
   }));
   return h('div',{class:'regdue regtiles',role:'group','aria-label':ai.rows.length||ai.slots.length?'Regular payments and special tasks':'Regular payments coming up'},tiles);
@@ -1378,7 +1378,7 @@ function aiSlots(n){
   var all=aiTaken().map(function(t){return {t:t,at:t.aiAt||t.created||''};}).concat(ibAll().map(function(it){return {it:it,at:it.at||''};}));
   return all.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;}).slice(0,Math.max(0,n));
 }
-/* ticking a waiting connector item: it becomes a finished AI task (so it can be unticked) and leaves the inbox */
+/* ticking a waiting item, sent by the connector or typed (N0.66): it becomes a finished AI task (so it can be unticked) and leaves the inbox */
 function aiDone(it){
   var now=iso(),t={id:uid(),text:String(it.title||'').trim(),activityId:null,created:now,done:now,updated:now,ai:true,aiAt:it.at||now,ibFrom:it.id};
   if((it.details||'').trim())t.notes=it.details.trim();
@@ -1644,7 +1644,7 @@ function viewInbox(){
     'To deal with one thing: tap it, or Add as a task. The New task screen opens with the wording filled in, and any date that was sent, so you choose the category and whether it is big or small.',
     'To deal with several: tick them, then choose Add to Small, Add to Big or Dismiss.',
     'On Today, How many special tasks? can show titles from here, after any due regular payments and your AI Auto lines.',
-    'A box on Today sent by an AI has a circle: tick it when it is done. It then shows here under Your AI tasks, where you can untick it. None of these go in your Small list.',
+    'Each AI Inbox box on Today has a circle: tick it when it is done. It then shows here under Your AI tasks, where you can untick it. A ticked one does not go in your Small list.',
     'To connect a device to Claude (once): paste the connector address at the bottom of this page. Keep that address private.'])]));
   /* 1. type or paste */
   var ta=h('textarea',{id:'ibin','aria-label':'Create or paste a list, one per line',placeholder:'One per line',style:'min-height:96px;resize:none',autocapitalize:'sentences',
@@ -1960,7 +1960,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.65';
+var APP_VERSION='N0.66';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -4401,6 +4401,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.66',d:'27 Dec',t:['Every AI Inbox box on Today now has a circle, including lines you typed or pasted.']},
  {v:'N0.65',d:'27 Dec',t:['A task sent by an AI now has a circle in its box on Today, so you can tick it there without adding it first. It never goes into the Small list, and is listed on the AI Inbox page under Your AI tasks. Tasks added before this stay where they are.']},
  {v:'N0.64',d:'26 Dec',t:['On Today, only one AI Auto or AI Inbox box is open at a time, and an open box closes when you leave Today, so the little boxes are back each time.']},
  {v:'N0.63',d:'26 Dec',t:['The AI Auto and AI Inbox boxes on Today always show the project name and as much of the text as fits. Tap one to open it out to the full text, and tap again to close it. They no longer take you to another page.']},
