@@ -332,3 +332,5 @@ Correction (26 Dec 2026): the commit labelled N0.59 changed only `index.html`, `
 **N0.66 (27 Dec 2026):** every AI Inbox box on Today has a circle, typed and pasted lines too. N0.65 had left those without, and the owner hit it on his phone the same day.
 
 **N0.67 (27 Dec 2026):** at the owner's request: Today has headings (Big tasks, Special tasks, Small tasks); under the special boxes, side by side, "Add a new regular payment" and "Add a new AI task". The AI task screen has no Small or Big choice and saves a waiting AI Inbox item; if all the chosen special places are taken it does not show on Today until one frees. On AI Inbox, the category box, Add to Small, Add to Big and Dismiss appear only once something is ticked (he found them too prominent).
+
+**N0.68 (28 Dec 2026):** the owner found the Today headings wasted a line: now small, muted text centred in a thin dividing line.
