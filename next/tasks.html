@@ -383,6 +383,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 /* H1.39: the other person's household tasks */
 .otop{padding:4px 16px 0}.ohead{display:flex;align-items:center;gap:10px;margin:18px 16px 6px;font-size:19px;font-weight:700}
 .ohead small{font-size:14px;font-weight:600;color:var(--muted)}
+.ohead.dayhead{margin:16px 0 0;padding-top:10px;border-top:2px solid var(--border)}
 .orow{display:flex;flex-wrap:wrap;align-items:center;padding:0 4px;border-bottom:1px solid var(--line);min-height:60px}
 .orow .tick{width:48px;height:48px}
 .otext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:8px 0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
@@ -1342,6 +1343,16 @@ function regStrip(){
   }));
   return h('div',{class:'regdue regtiles',role:'group','aria-label':ai.rows.length||ai.slots.length?'Regular payments and special tasks':'Regular payments coming up'},tiles);
 }
+/* the headings that mark the parts of Today (N0.67) */
+function dayHead(text){return h('h3',{class:'ohead dayhead',text:text});}
+/* the special part of Today: heading, boxes, then the ways to add a regular payment or (for anyone who already uses the AI Inbox) an AI task. Both are personal, so neither shows with Household chosen. */
+function specialSec(){
+  var rs=regStrip(),mine=getScope()!=='hh',ai=mine&&(aiOn()||ibAll().length>0||aiTaken().length>0);
+  if(!rs&&!mine)return null;
+  var links=mine?h('div',{style:'display:flex;flex-wrap:wrap;column-gap:22px'},[todayLink('Add a new regular payment',function(){openNew('small',null,{reg:true});}),
+    ai?todayLink('Add a new AI task',function(){ui.ni={kind:'small',aiAdd:true,text:'',details:''};ui.sheet={type:'newitem'};render();}):null].filter(Boolean)):null;
+  return h('div',null,[dayHead('Special tasks'),rs,links].filter(Boolean));
+}
 /* ---------- AI TASKS (N0.53, design approved by the owner 25 Dec 2026) ----------
    One line for each of his AI projects that needs him, sent by the AI Tracker to the inbox worker (/lines). They are never tasks: not in S, not in Master, Slot or Today's picks.
    The project's own plan decides what is finished, so nothing is reported back. There is no tick: the line goes when the project's plan no longer needs him. Ticks and his order are kept here and on the worker, so his devices agree. Only on a device connected to the inbox. */
@@ -1699,11 +1710,12 @@ function viewInbox(){
     var sel=h('select',{'aria-label':'Category',onchange:function(e){IB.act=e.target.value;}},[h('option',{value:'',text:'No category'})].concat(live().filter(function(a){return a.id.indexOf('hh')!==0;}).map(function(a){return h('option',{value:a.id,text:a.name});})));
     sel.value=IB.act&&act(IB.act)?IB.act:'';
     out.push(h('div',{class:'ibbar',role:'group','aria-label':'What to do with the ticked ones'},[
-      h('div',{class:'ibtop'},[h('button',{class:'btn',type:'button',onclick:function(){var on=nSel!==all.length;IB.sel={};if(on)all.forEach(function(x){IB.sel[x.id]=true;});render();}},[nSel===all.length?'Select none':'Select all']),h('span',{class:'note',style:'padding:0;white-space:nowrap',text:nSel+' of '+all.length}),sel]),
-      h('div',{class:'ibtop'},[
+      h('div',{class:'ibtop'},[h('button',{class:'btn',type:'button',onclick:function(){var on=nSel!==all.length;IB.sel={};if(on)all.forEach(function(x){IB.sel[x.id]=true;});render();}},[nSel===all.length?'Select none':'Select all']),h('span',{class:'note',style:'padding:0;white-space:nowrap',text:nSel+' of '+all.length}),nSel?sel:null].filter(Boolean)),
+      /* nothing to choose between until something is ticked (N0.67) */
+      nSel?h('div',{class:'ibtop'},[
         h('button',{class:'btn primary',type:'button',disabled:!nSel,onclick:function(){ibFile(false);}},['Add to Small']),
         h('button',{class:'btn primary',type:'button',disabled:!nSel,onclick:function(){ibFile(true);}},['Add to Big']),
-        h('button',{class:'btn',type:'button',disabled:!nSel,onclick:function(){var p=ibPicked();if(confirm('Dismiss '+p.length+(p.length===1?' item':' items')+'? They are removed from the inbox and not added to any list.')){IB.msg='';ibAck(p.map(function(x){return x.id;}));}}},['Dismiss'])])]));
+        h('button',{class:'btn',type:'button',disabled:!nSel,onclick:function(){var p=ibPicked();if(confirm('Dismiss '+p.length+(p.length===1?' item':' items')+'? They are removed from the inbox and not added to any list.')){IB.msg='';ibAck(p.map(function(x){return x.id;}));}}},['Dismiss'])]):null].filter(Boolean)));
   }
   out.push(navBar('special'));
   return out;
@@ -1960,7 +1972,7 @@ function viewBackup(){
 var gisReady=false,gisLoading=false;
 /* The app's own Google sign-in (the family project, Drive app-data permission only). A client ID is public, not a secret.
    It only ever carries the Drive app-data permission. The Google Tasks features need the user's own client ID. */
-var APP_VERSION='N0.66';
+var APP_VERSION='N0.67';
 var DEFAULT_CID='941879453696-6ob1dsj9mnna0ifiv5dki1h62k78vl3i.apps.googleusercontent.com';
 function getCustomCid(){try{return LS.getItem('gag.clientId')||'';}catch(e){return '';}}
 function getCid(){return getCustomCid()||DEFAULT_CID;}
@@ -3099,10 +3111,10 @@ function addNewSmall(text,activityId){
   var n={id:uid(),text:text,activityId:activityId||null,created:iso(),done:null,updated:iso()};
   S.tasks.unshift(n);addToDay(n);commit();
 }
-function newSmallLink(){
-  return h('div',{style:'padding:6px 0 0'},[h('button',{style:'background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;font-size:13px',
-    onclick:function(){openNew('small',null,{toDay:true});}},['Add a new small task'])]);
+function todayLink(text,fn){
+  return h('div',{style:'padding:6px 0 0'},[h('button',{style:'background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;font-size:13px',onclick:fn},[text])]);
 }
+function newSmallLink(){return todayLink('Add a new small task',function(){openNew('small',null,{toDay:true});});}
 function viewToday(){
   var key=todayKey();
   var pl=planFor(key);
@@ -3111,7 +3123,7 @@ function viewToday(){
   var body=[];
   if(pl)body.push(planView(pl));
   else if(ui.cust)body.push(customView(key));
-  else{var rs0=regStrip();if(rs0)body.push(h('div',{style:'padding:0 16px'},[rs0]));body.push(startView(key));}
+  else{var rs0=specialSec();if(rs0)body.push(h('div',{style:'padding:0 16px'},[rs0]));body.push(startView(key));}
   body.push(pastDays());
   var sb=syncBanner();
   kids.push(h('div',{class:'list',style:'border-top:0'},body));
@@ -3273,6 +3285,7 @@ function planBlocks(pl){
   var vis=visItems(pl);
   var big=vis.filter(function(x){return x.k==='big';}),lit=vis.filter(function(x){return x.k!=='big';});
   var wrap=h('div',{class:'blocks'});
+  wrap.appendChild(dayHead('Big tasks'));
   /* the big task is the heading of its block; its subtasks for today sit inside it */
   var groups=[],byKey={};
   big.forEach(function(it){
@@ -3299,7 +3312,8 @@ function planBlocks(pl){
   if(!big.length)wrap.appendChild(h('div',{class:'bblock',style:'border-style:dashed;border-color:var(--border)'},[
     h('div',{class:'tt',style:'font-weight:400;color:var(--muted)'},[house(true),h('span',null,['No big piece today. ',h('button',{style:'background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit',onclick:function(){ui.swap={pid:pl.id,item:null,kind:'big'};ui.sheet={type:'swap'};render();}},['Add one'])])])]));
   else wrap.appendChild(h('div',{style:'padding:6px 0 0'},[h('button',{style:'background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;font-size:13px',onclick:function(){ui.swap={pid:pl.id,item:null,kind:'big'};ui.sheet={type:'swap'};render();}},['Add another big task or subtask'])]));
-  var rs=regStrip();if(rs)wrap.appendChild(rs);
+  var rs=specialSec();if(rs)wrap.appendChild(rs);
+  wrap.appendChild(dayHead('Small tasks'));
   var grid=h('div',{class:'tgrid'});
   lit.forEach(function(it){
     var r=resolveItem(it),open=!!ui.tileOpen[it.tid];
@@ -3684,9 +3698,32 @@ function newPaySheet(N){
   }
   return fullSheet('New regular payment',cancel,'Save',save,[bandEl('REGULAR PAYMENT','small',ti),h('div',{class:'secgrid'},[secPaste.el,secOften.el,secDate.el,secImp.el,secDet.el])]);
 }
+/* NEW AI task (N0.67): goes to the AI Inbox as a waiting item, like a typed line, so it has a circle on Today and is not in the Small list */
+function newAiSheet(N){
+  var ti=h('textarea',{rows:'1',class:'btt',id:'sheetin','aria-label':'New AI task',placeholder:'What needs doing?',autocomplete:'off',autocapitalize:'sentences',oninput:function(e){N.text=e.target.value.replace(/\n/g,' ');grow(e.target);}});
+  ti.value=N.text;setTimeout(function(){grow(ti);},0);
+  var dt=h('textarea',{id:'nidetails','aria-label':'Details',placeholder:'A list of steps, a web address, a phone number, anything useful',style:'min-height:80px;resize:none',autocapitalize:'sentences',oninput:function(e){N.details=e.target.value;}});
+  dt.value=N.details||'';
+  var secDet=makeSec('details','Details','',h('div',{class:'pbody'},[dt]));
+  var secDate=null,dp=dueParts(N,function(){if(secDate)secDate.setSummary(dateSum(N));},function(){});
+  secDate=makeSec('date','Date',dateSum(N),h('div',{class:'pbody'},[dp.date]));
+  function cancel(){ui.ni=null;closeSheet();}
+  function save(){
+    var txt=(N.text||'').trim();if(!txt){ti.focus();return;}
+    var it={id:'ib'+uid(),title:txt.slice(0,500),at:iso(),n:0};
+    if((N.details||'').trim())it.details=N.details.trim();
+    if(N.due)it.due=N.due;
+    S.box=ibBox().concat([it]);
+    var note='Added “'+it.title+'” to AI Inbox.';ui.refreshNote=note;
+    setTimeout(function(){if(ui.refreshNote===note){ui.refreshNote='';if(!ui.sheet&&ui.view==='today')render();}},6000);
+    ui.ni=null;ui.sheet=null;commit();
+  }
+  return fullSheet('New AI task',cancel,'Save',save,[bandEl('AI TASK','small',ti),h('div',{class:'secgrid'},[secDate.el,secDet.el])]);
+}
 function newItemSheet(){
   var N=ui.ni;if(!N)return null;
   if(N.reg)return newPaySheet(N);
+  if(N.aiAdd)return newAiSheet(N);
   var big=N.kind==='big';
   var bS=h('button',{class:'sb',type:'button','aria-pressed':big?'false':'true',onclick:function(){N.kind='small';render();}},[house(false),'Small']),bB=h('button',{class:'sb',type:'button','aria-pressed':big?'true':'false',onclick:function(){N.kind='big';render();}},[house(true),'Big']);
   var sizeRow=h('div',{class:'ww',style:'padding-bottom:0'},[h('div',{class:'seg segj',role:'group','aria-label':'Size',style:'max-width:240px'},[bS,bB])]);
@@ -4401,6 +4438,7 @@ function updateBanner(){
 }
 /* WHAT’S NEW: plain words, newest first, for people who just see the app change under them */
 var CHANGES=[
+ {v:'N0.67',d:'27 Dec',t:['Today has headings: Big tasks, Special tasks and Small tasks.','Under the special boxes on Today: Add a new regular payment, and Add a new AI task, which goes straight into the AI Inbox.','On the AI Inbox page, Add to Small, Add to Big and Dismiss now appear only once you tick something.']},
  {v:'N0.66',d:'27 Dec',t:['Every AI Inbox box on Today now has a circle, including lines you typed or pasted.']},
  {v:'N0.65',d:'27 Dec',t:['A task sent by an AI now has a circle in its box on Today, so you can tick it there without adding it first. It never goes into the Small list, and is listed on the AI Inbox page under Your AI tasks. Tasks added before this stay where they are.']},
  {v:'N0.64',d:'26 Dec',t:['On Today, only one AI Auto or AI Inbox box is open at a time, and an open box closes when you leave Today, so the little boxes are back each time.']},

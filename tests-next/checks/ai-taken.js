@@ -68,4 +68,16 @@ const B='http://localhost:8765/get-a-grip-household/next/',W0='https://gag-inbox
   await inbox();await p.locator('#ibin').fill('Typed waiting');await p.getByRole('button',{name:'Add to inbox'}).click();await p.waitForTimeout(400);await nav('Today');await p.waitForTimeout(400);
   await p.getByRole('button',{name:'Tick: Typed waiting'}).click();await p.waitForTimeout(900);
   ok(await p.locator('.regdue .aitask.done',{hasText:'Typed waiting'}).count()===1&&!(await small()).includes('Typed waiting')&&await p.evaluate(()=>!(GAGH.S.box||[]).length),'17 a typed line can be ticked in its box, and leaves the inbox');
+  // N0.67: headings, and adding an AI task from Today
+  const heads=(await p.locator('.dayhead').allInnerTexts()).join();ok(heads==='Big tasks,Special tasks,Small tasks','18 Today has its three headings',heads);
+  await p.getByRole('button',{name:'Add a new AI task'}).click();await p.waitForTimeout(400);
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-new.png'});
+  await p.locator('#sheetin').fill('Added from Today');await p.getByRole('button',{name:'Save'}).click();await p.waitForTimeout(700);
+  ok((await p.locator('[role=status]',{hasText:'to AI Inbox'}).count())===1&&!(await small()).includes('Added from Today'),'19 it says where it went, and is not in the small ones (the six special places are full)',await tiles());
+  await inbox();ok((await p.locator('.list').innerText()).includes('Added from Today'),'20 it is waiting on the AI Inbox page');
+  await p.getByRole('button',{name:'Dismiss: AI later'}).click();await p.waitForTimeout(900);await nav('Today');await p.waitForTimeout(400);
+  ok(await p.getByRole('button',{name:'Tick: Added from Today'}).count()===1,'22 with a place free it is in the special box, with a circle',await tiles());
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-today.png',fullPage:true});
+  await nav('Today');await p.getByRole('button',{name:'Add a new regular payment'}).click();await p.waitForTimeout(400);
+  ok(await p.getByRole('textbox',{name:'New regular payment'}).count()===1,'21 the payment link opens New regular payment');
   console.log('errors',JSON.stringify(errs));await b.close();})();

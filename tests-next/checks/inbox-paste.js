@@ -36,7 +36,7 @@ const B='http://localhost:8765/get-a-grip-household/next/';
   ok(JSON.stringify(got)===JSON.stringify(['Buy stamps','Ring the dentist','3 bags of cement','Post the parcel','<b>Fix the tap</b>']),'2 one item per line, bullets off, numbers in the wording kept, repeat skipped',got);
   ok(await A.evaluate(()=>GAGH.S.tasks.length)===n0,'3 no task made');
   ok(await A.locator('.ibitem').count()===5&&await A.locator('.navscroll .ibdot').count()===1&&(await A.inputValue('#ibin'))==='','4 listed, dot shown, box emptied',await A.locator('.ibmsg').innerText());
-  ok(await A.getByRole('button',{name:'Add to Small'}).isDisabled(),'5 buttons wait for a tick');
+  ok(await A.getByRole('button',{name:'Add to Small'}).count()===0&&await A.getByRole('button',{name:'Select all'}).count()===1,'5 Small, Big and Dismiss wait for a tick; Select all is there');
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'-a.png'});
   await A.getByLabel('Select: Buy stamps').check();await A.getByLabel('Select: 3 bags of cement').check();await A.waitForTimeout(150);
   await A.getByRole('button',{name:'Add to Small'}).click();await A.waitForTimeout(300);
